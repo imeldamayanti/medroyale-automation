@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-800.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-600.woff2") format("woff2"); font-weight: 600; }
+
+      :root { --bg: #0b0d16; --primary-hi: #6b7bff; --green: #22c55e; --ink: #f5f6fb; --muted: #a3a9c9; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: "Hanken", sans-serif; color: var(--ink); }
+
+      /* background */
+      #bg { position: absolute; inset: 0; background: var(--bg); }
+      #bg-glow { position: absolute; left: -260px; top: 520px; width: 1600px; height: 1600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(43,59,205,.55) 0%, rgba(43,59,205,.18) 38%, rgba(11,13,22,0) 68%); }
+      #bg-glow2 { position: absolute; left: 520px; top: -380px; width: 1000px; height: 1000px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,108,255,.28) 0%, rgba(11,13,22,0) 65%); }
+      #bg-grid { position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+        background-size: 72px 72px; background-position: center center;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%); }
+
+      /* phone */
+      #stage { position: absolute; inset: 0; perspective: 2200px; }
+      #phone { position: absolute; left: 236px; top: 500px; width: 607px; height: 1291px; border-radius: 86px;
+        background: linear-gradient(160deg, #3a3f55 0%, #1a1d29 30%, #11131c 70%, #2c3142 100%); padding: 12px;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.07) inset, 0 60px 140px rgba(0,0,0,.65), 0 0 120px rgba(43,59,205,.28);
+        transform-origin: 50% 50%; }
+      #screen-mask { position: relative; width: 583px; height: 1267px; border-radius: 74px; overflow: hidden; background: #111; }
+      #screen { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(1.4502); transform-origin: 0 0; }
+      #glare { position: absolute; inset: 0; border-radius: 74px; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.05) 100%); }
+      .scr { position: absolute; left: 0; top: 0; width: 402px; height: 874px; overflow: hidden; background: #1a1a1a; }
+      .scr > img.full { position: absolute; left: 0; top: 0; width: 402px; }
+      .swap { position: absolute; left: 0; top: 0; width: 402px; opacity: 0; }
+      #tick-ring { position: absolute; left: 161px; top: 316px; width: 80px; height: 34px; border-radius: 17px; border: 2px solid var(--primary-hi); opacity: 0; }
+      #opt-cover { position: absolute; left: 13px; top: 457px; width: 376px; height: 56px; background: #1a1a1a; opacity: 0; }
+      #plus20 { position: absolute; left: 150px; top: 88px; font-weight: 800; font-size: 20px; color: var(--green); opacity: 0; }
+      #hist-list { position: absolute; left: 16px; top: 196px; width: 371px; height: 568px; overflow: hidden; }
+      #hist-list img { position: absolute; left: 0; width: 371px; opacity: 0; }
+
+      /* touch */
+      #touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #touch-dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.88); box-shadow: 0 4px 14px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.25); }
+      .ripple { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); opacity: 0; }
+
+      /* breakout layer — elements lifted out of the phone (stage px) */
+      #pop { position: absolute; inset: 0; pointer-events: none; }
+      #bo-opt { position: absolute; left: 0; top: 0; width: 370px; height: 50px; transform-origin: 0 0; opacity: 0; }
+      #bo-opt .card { position: absolute; left: 0; top: 0; width: 370px; height: 50px; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+      #bo-opt .crop { position: absolute; left: 0; top: 0; width: 370px; height: 50px; background-repeat: no-repeat; }
+      #bo-neutral { background-image: url("assets/figma/qA.png"); background-size: 402px auto; background-position: -16px -460px; }
+      #bo-green { clip-path: inset(0 100% 0 0); }
+      #bo-green .g { position: absolute; inset: 0; background: #1e7a3c; }
+      #bo-green .t { position: absolute; inset: 0; background: url("assets/figma/qA.png") no-repeat -16px -460px / 402px auto; mix-blend-mode: lighten; }
+      #bo-check { position: absolute; right: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #178a3f;
+        font: 800 16px/24px "Inter", sans-serif; text-align: center; opacity: 0; }
+      #bo-hint { position: absolute; left: 0; right: 0; top: 60px; text-align: center; font: 600 15px/22px "Inter", sans-serif; color: var(--green); white-space: nowrap; opacity: 0; letter-spacing: .08em; text-transform: uppercase; }
+      #bo-touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #bo-touch .dot { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 6px 20px rgba(0,0,0,.5), 0 0 0 5px rgba(255,255,255,.22); }
+      #bo-trail { position: absolute; left: 0; top: -3px; height: 6px; width: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.6)); }
+      #bo-win { position: absolute; left: 0; top: 0; width: 370px; transform-origin: 0 0; opacity: 0; }
+      #burst { position: absolute; left: 540px; top: 560px; width: 0; height: 0; }
+      .spark { position: absolute; width: 14px; height: 14px; border-radius: 4px; left: -7px; top: -7px; opacity: 0; }
+      #bo-card { position: absolute; left: 0; top: 0; width: 371px; transform-origin: 0 0; opacity: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+
+      /* captions */
+      #scrim { position: absolute; left: 0; right: 0; top: 0; height: 560px; background: linear-gradient(180deg, rgba(11,13,22,.92) 0%, rgba(11,13,22,.75) 55%, rgba(11,13,22,0) 100%); opacity: 0; }
+      #captions { position: absolute; left: 0; right: 0; top: 150px; height: 300px; }
+      .cap { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+      .kick { font-family: "Inter", sans-serif; font-weight: 600; font-size: 26px; letter-spacing: .32em; color: var(--primary-hi); text-transform: uppercase; display: inline-flex; align-items: center; gap: 18px; }
+      .kick i { display: inline-block; width: 44px; height: 2px; background: var(--primary-hi); opacity: .7; }
+      .head { margin-top: 26px; font-weight: 800; font-size: 96px; line-height: 1.02; letter-spacing: -0.035em; }
+      .head .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 4px 22px; margin-bottom: -12px; }
+      .head .m > span { display: inline-block; }
+      .head .acc { color: var(--primary-hi); }
+      #end { position: absolute; left: 0; right: 0; top: 190px; text-align: center; opacity: 0; }
+      #end-logo { width: 560px; display: inline-block; }
+      #end-tag { margin-top: 26px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 34px; color: var(--muted); }
+      #end-tag b { color: var(--ink); font-weight: 600; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-06eg" id="root" data-composition-id="main" data-start="0" data-duration="6.8" data-width="1080" data-height="1920">
+      <div data-hf-id="hf-cmz1" id="bg" class="clip" data-start="0" data-duration="6.8" data-track-index="0">
+        <div data-hf-id="hf-isbq" id="bg-glow"></div><div data-hf-id="hf-0fgo" id="bg-glow2"></div><div data-hf-id="hf-r3kh" id="bg-grid"></div>
+      </div>
+
+      <div data-hf-id="hf-66lx" id="stage" class="clip" data-start="0" data-duration="6.8" data-track-index="1">
+        <div data-hf-id="hf-5iuv" id="phone">
+          <div data-hf-id="hf-r11q" id="screen-mask">
+            <div data-hf-id="hf-ccvt" id="screen">
+              <div data-hf-id="hf-g2my" class="scr" data-layout-allow-overflow="" id="s-home"><img data-hf-id="hf-l3gy" class="full" src="assets/figma/home.png" alt="Home"></div>
+              <div data-hf-id="hf-fcgm" class="scr" data-layout-allow-overflow="" id="s-find">
+                <img data-hf-id="hf-4170" class="full" src="assets/figma/find3.png" alt="Finding match">
+                <img data-hf-id="hf-as7j" class="swap" id="f4" src="assets/figma/find4.png" alt="">
+                <img data-hf-id="hf-37s9" class="swap" id="f5" src="assets/figma/find5.png" alt="">
+                <img data-hf-id="hf-jonv" class="swap" id="f6" src="assets/figma/find6.png" alt="">
+                <img data-hf-id="hf-hx5d" class="swap" id="f7" src="assets/figma/find7.png" alt="">
+                <div data-hf-id="hf-up51" id="tick-ring"></div>
+              </div>
+              <div data-hf-id="hf-cqtg" class="scr" data-layout-allow-overflow="" id="s-q">
+                <img data-hf-id="hf-ekqu" class="full" src="assets/figma/qA.png" alt="Question">
+                <img data-hf-id="hf-ij8g" class="swap" id="qB" src="assets/figma/qB.png" alt="">
+                <div data-hf-id="hf-oa1q" id="opt-cover"></div>
+                <div data-hf-id="hf-8xtm" id="plus20">+20</div>
+              </div>
+              <div data-hf-id="hf-c6bv" class="scr" data-layout-allow-overflow="" id="s-res">
+                <img data-hf-id="hf-0si2" class="full" src="assets/figma/result-base.png" alt="Result">
+                <img data-hf-id="hf-d7je" class="swap" style="left:16px;top:333px;width:370px" id="res-pill1" src="assets/figma/res-pill1.png" alt="">
+                <img data-hf-id="hf-b0tr" class="swap" style="left:16px;top:499px;width:370px" id="res-pill2" src="assets/figma/res-pill2.png" alt="">
+                <img data-hf-id="hf-mkkz" class="swap" style="left:16px;top:390px;width:370px" id="res-win-in" src="assets/figma/res-win.png" alt="">
+              </div>
+              <div data-hf-id="hf-l0qv" class="scr" data-layout-allow-overflow="" id="s-hist">
+                <img data-hf-id="hf-winy" class="full" src="assets/figma/history-base.png" alt="Question history">
+                <div data-hf-id="hf-lnc9" id="hist-list" data-layout-allow-overflow="">
+                  <img data-hf-id="hf-pmfl" id="h1" style="top:0" src="assets/figma/hist1.png" alt="">
+                  <img data-hf-id="hf-45ce" id="h2" style="top:218px" src="assets/figma/hist2.png" alt="">
+                  <img data-hf-id="hf-5xsa" id="h3" style="top:436px" src="assets/figma/hist3.png" alt="">
+                </div>
+              </div>
+              <div data-hf-id="hf-ktmq" id="touch"><div data-hf-id="hf-ganz" class="ripple" id="rp1"></div><div data-hf-id="hf-5f6c" class="ripple" id="rp2"></div><div data-hf-id="hf-cwms" id="touch-dot"></div></div>
+            </div>
+            <div data-hf-id="hf-m8d6" id="glare"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-hf-id="hf-2sij" id="scrim" class="clip" data-start="0" data-duration="6.8" data-track-index="3"></div>
+
+      <div data-hf-id="hf-s3wf" id="pop" class="clip" data-start="0" data-duration="6.8" data-track-index="2">
+        <div data-hf-id="hf-x0u1" id="bo-opt" data-layout-allow-overflow="">
+          <div data-hf-id="hf-vn2y" class="card"><div data-hf-id="hf-h6v3" class="crop" id="bo-neutral"></div><div data-hf-id="hf-tgof" class="crop" id="bo-green"><div data-hf-id="hf-80mv" class="g"></div><div data-hf-id="hf-i7y4" class="t"></div></div><div data-hf-id="hf-mp74" id="bo-check">✓</div></div>
+          <div data-hf-id="hf-jjc9" id="bo-hint">Swipe right to answer →</div>
+        </div>
+        <div data-hf-id="hf-swne" id="bo-touch"><div data-hf-id="hf-fx87" id="bo-trail"></div><div data-hf-id="hf-lu65" class="dot"></div></div>
+        <img data-hf-id="hf-e2mc" id="bo-win" src="assets/figma/res-win.png" alt="You win">
+        <div data-hf-id="hf-eftt" id="burst"></div>
+        <img data-hf-id="hf-i02b" id="bo-card" src="assets/figma/hist1.png" alt="">
+      </div>
+
+      <div data-hf-id="hf-6wvt" id="captions" class="clip" data-start="0" data-duration="6.8" data-track-index="4">
+        <div data-hf-id="hf-h5qz" class="cap" id="cap1"><div data-hf-id="hf-81oz" class="kick"><i data-hf-id="hf-wt6k"></i>Step 01<i data-hf-id="hf-zeb8"></i></div>
+          <div data-hf-id="hf-z992" class="head"><span data-hf-id="hf-7yfe" class="m"><span data-hf-id="hf-3gj2">Find</span></span> <span data-hf-id="hf-48ge" class="m"><span data-hf-id="hf-zhz4">a</span></span> <span data-hf-id="hf-4mrf" class="m"><span data-hf-id="hf-0kup" class="acc">match</span></span></div></div>
+        <div data-hf-id="hf-8hv4" class="cap" id="cap2"><div data-hf-id="hf-7ndy" class="kick"><i data-hf-id="hf-y7e5"></i>Step 02<i data-hf-id="hf-ylp6"></i></div>
+          <div data-hf-id="hf-gwvu" class="head"><span data-hf-id="hf-512g" class="m"><span data-hf-id="hf-7n2u">No</span></span> <span data-hf-id="hf-28x9" class="m"><span data-hf-id="hf-ge67">match?</span></span> <span data-hf-id="hf-2n8a" class="m"><span data-hf-id="hf-hxpw" class="acc">Play a bot</span></span></div></div>
+        <div data-hf-id="hf-99ix" class="cap" id="cap3"><div data-hf-id="hf-792x" class="kick"><i data-hf-id="hf-0l8b"></i>Step 03<i data-hf-id="hf-0zjc"></i></div>
+          <div data-hf-id="hf-hb6v" class="head"><span data-hf-id="hf-31jb" class="m"><span data-hf-id="hf-li25">Swipe</span></span> <span data-hf-id="hf-3fuc" class="m"><span data-hf-id="hf-43u5" class="acc">to answer</span></span></div></div>
+        <div data-hf-id="hf-0ln2" class="cap" id="cap4"><div data-hf-id="hf-6urw" class="kick"><i data-hf-id="hf-zsm9"></i>Step 04<i data-hf-id="hf-06xa"></i></div>
+          <div data-hf-id="hf-hphw" class="head"><span data-hf-id="hf-70ll" class="m"><span data-hf-id="hf-ksct">Win</span></span> <span data-hf-id="hf-7ewm" class="m"><span data-hf-id="hf-5pk8">or</span></span> <span data-hf-id="hf-ydwa" class="m"><span data-hf-id="hf-4g52" class="acc">learn</span></span></div></div>
+        <div data-hf-id="hf-4jr3" class="cap" id="cap5"><div data-hf-id="hf-6ggv" class="kick"><i data-hf-id="hf-26gf"></i>Step 05<i data-hf-id="hf-2krg"></i></div>
+          <div data-hf-id="hf-i3sx" class="head"><span data-hf-id="hf-xzl9" class="m"><span data-hf-id="hf-l8rh">Review</span></span> <span data-hf-id="hf-z6ic" class="m"><span data-hf-id="hf-6vkx" class="acc">every question</span></span></div></div>
+      </div>
+
+      <div data-hf-id="hf-svxg" id="end" class="clip" data-start="0" data-duration="6.8" data-track-index="5">
+        <img data-hf-id="hf-9nco" id="end-logo" src="assets/figma/logo.png" alt="MedRoyale">
+        <div data-hf-id="hf-wk2m" id="end-tag">1v1 UKMLA battles. <b data-hf-id="hf-nkwq">Win or learn.</b></div>
+      </div>
+
+      <div data-hf-id="hf-uyls" id="flash" class="clip" data-start="0" data-duration="6.8" data-track-index="6"></div>
+
+      <audio data-hf-id="hf-s127" id="bed" src="assets/audio/beat.wav" data-start="0" data-duration="6.8" data-track-index="10" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-zrw3" id="sx-in" src="assets/sfx/whoosh-short.mp3" data-start="0.05" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-om80" id="sx-t1" src="assets/sfx/click.mp3" data-start="0.66" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-g1q0" id="sx-w1" src="assets/sfx/whoosh-short.mp3" data-start="0.8" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-fmru" id="sx-k1" src="assets/sfx/pop.mp3" data-start="1.12" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-emay" id="sx-k2" src="assets/sfx/pop.mp3" data-start="1.3" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-rnzn" id="sx-k3" src="assets/sfx/pop.mp3" data-start="1.48" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-vrdr" id="sx-k4" src="assets/sfx/pop.mp3" data-start="1.66" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-qzsc" id="sx-zo" src="assets/sfx/whoosh-short.mp3" data-start="1.72" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-1216" id="sx-t2" src="assets/sfx/click.mp3" data-start="2.18" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-99ud" id="sx-w2" src="assets/sfx/whoosh.mp3" data-start="2.3" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-yy20" id="sx-lift" src="assets/sfx/pop.mp3" data-start="2.86" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-w7y8" id="sx-swipe" src="assets/sfx/whoosh-short.mp3" data-start="3.05" data-duration="0.57" data-track-index="14" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-q4ag" id="sx-ok" src="assets/sfx/ping.mp3" data-start="3.42" data-duration="1.0" data-track-index="15" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-l0wl" id="sx-w3" src="assets/sfx/whoosh-short.mp3" data-start="4.18" data-duration="0.57" data-track-index="11" data-volume="0.35"></audio>
+      <audio data-hf-id="hf-ipap" id="sx-imp" src="assets/sfx/impact-bass-1.mp3" data-start="4.34" data-duration="1.4" data-track-index="16" data-volume="0.5"></audio>
+      <audio data-hf-id="hf-gpdm" id="sx-spk" src="assets/sfx/sparkle.mp3" data-start="4.38" data-duration="1.2" data-track-index="17" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-lk1h" id="sx-t4" src="assets/sfx/click.mp3" data-start="5.12" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-jvl0" id="sx-w4" src="assets/sfx/whoosh-short.mp3" data-start="5.22" data-duration="0.57" data-track-index="14" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-c5uw" id="sx-end" src="assets/sfx/chime.mp3" data-start="5.95" data-duration="0.85" data-track-index="15" data-volume="0.35"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const W = 402, SC = 1.4502, CX = 201, CY = 437, PX = 539.5, PY = 1145.5;
+
+      // camera — frame screen point (sx, sy) at stage (540, ty) with zoom s
+      const camState = (sx, sy, s, ty = 1145.5) => ({ scale: s, x: 540 - PX - (sx - CX) * SC * s, y: ty - PY - (sy - CY) * SC * s });
+      const cam = (sx, sy, s, t, d, ease = "power3.inOut", ty) => { tl.to("#phone", Object.assign(camState(sx, sy, s, ty), { duration: d, ease }), t); };
+      const camWide = (t, d, ease = "expo.out") => tl.to("#phone", { scale: 1, x: 0, y: 0, duration: d, ease }, t);
+      // screen px → stage px for a given camera state
+      const toStage = (sx, sy, c) => [PX + (sx - CX) * SC * c.scale + c.x, PY + (sy - CY) * SC * c.scale + c.y];
+
+      // sparks
+      const burst = document.getElementById("burst");
+      const colors = ["#6b7bff", "#22c55e", "#ffffff", "#9db4ff", "#ffcf4a"];
+      const sparks = [];
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("div"); s.className = "spark"; s.style.background = colors[i % 5]; burst.appendChild(s);
+        const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.2, r = 260 + (i % 4) * 70;
+        sparks.push({ el: s, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.6, rot: (i % 2 ? 1 : -1) * (120 + i * 17) });
+      }
+
+      // initial
+      gsap.set(["#s-find", "#s-q", "#s-res", "#s-hist"], { x: W });
+      gsap.set("#phone", { y: 160, scale: 0.9, rotationX: 14, rotationY: -10, opacity: 0 });
+      gsap.set(".head .m > span", { yPercent: 110 });
+      gsap.set("#touch", { x: 330, y: 820 });
+
+      const capIn = (id, t) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo(id + " .kick", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, t);
+        tl.to(id + " .head .m > span", { yPercent: 0, duration: 0.42, ease: "power4.out", stagger: 0.05 }, t + 0.04);
+      };
+      const capOut = (id, t) => tl.to(id, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in" }, t);
+      const tap = (x, y, tMove, tTap) => {
+        tl.to("#touch", { opacity: 1, duration: 0.1 }, tMove);
+        tl.to("#touch", { x, y, duration: tTap - tMove, ease: "power3.inOut" }, tMove);
+        tl.to("#touch-dot", { scale: 0.72, duration: 0.07 }, tTap);
+        tl.to("#touch-dot", { scale: 1, duration: 0.16, ease: "back.out(3)" }, tTap + 0.07);
+        tl.fromTo("#rp1", { scale: 1, opacity: 0.9 }, { scale: 3.2, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, tTap);
+        tl.fromTo("#rp2", { scale: 1, opacity: 0.6 }, { scale: 2.2, opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, tTap + 0.06);
+        tl.to("#touch", { opacity: 0, duration: 0.12 }, tTap + 0.18);
+      };
+      const push = (from, to, t, d = 0.34) => {
+        tl.to(to, { x: 0, duration: d, ease: "power3.inOut" }, t);
+        tl.to(from, { x: -W * 0.3, filter: "brightness(0.45)", duration: d, ease: "power3.inOut" }, t);
+        tl.set(from, { opacity: 0 }, t + d);
+      };
+
+      tl.fromTo("#bg-glow", { scale: 0.85, opacity: 0.6 }, { scale: 1.1, opacity: 1, duration: 6.8, ease: "none" }, 0);
+      tl.fromTo("#bg-glow2", { x: 0, y: 0 }, { x: -220, y: 120, duration: 6.8, ease: "none" }, 0);
+      tl.to("#scrim", { opacity: 1, duration: 0.3 }, 0.3);
+
+      // ===== S1 Home — wide intro, punch into the "Find match" card, tap
+      tl.to("#phone", { y: 0, scale: 1, rotationX: 0, rotationY: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, 0);
+      capIn("#cap1", 0.06);
+      cam(201, 504, 2.0, 0.4, 0.26, "power3.inOut", 1260);
+      tap(201, 504, 0.44, 0.66);
+
+      // ===== S2 Finding — push while camera pans to the timer, tight 2.8x
+      push("#s-home", "#s-find", 0.8);
+      cam(201, 333, 2.8, 0.8, 0.34, "power3.inOut", 1080);
+      capOut("#cap1", 0.78);
+      capIn("#cap2", 0.92);
+      [["#f4", 1.12], ["#f5", 1.3], ["#f6", 1.48], ["#f7", 1.66]].forEach(([id, t]) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo("#tick-ring", { scale: 1, opacity: 0.9 }, { scale: 1.4, opacity: 0, duration: 0.16, ease: "power2.out", immediateRender: false }, t);
+      });
+      camWide(1.72, 0.26);                                   // ZOOM OUT — "taking too long?"
+      cam(200, 732, 2.0, 1.98, 0.2, "power3.inOut", 1300);   // punch into the bot link
+      tap(200, 732, 1.98, 2.18);
+
+      // ===== S3 Question — zoom-through, swipe-right answer lifted OUT of the phone
+      tl.set("#s-q", { x: 0, scale: 1.12, opacity: 0, transformOrigin: "50% 80%" }, 2.3);
+      tl.to("#s-q", { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, 2.3);
+      tl.to("#s-find", { opacity: 0, duration: 0.2 }, 2.3);
+      camWide(2.3, 0.28);
+      capOut("#cap2", 2.26);
+      capIn("#cap3", 2.38);
+      const QC = camState(201, 520, 1.3, 1180);
+      tl.to("#phone", Object.assign({}, QC, { duration: 0.28, ease: "power3.inOut" }), 2.58);
+      // breakout: card starts exactly over its slot in the phone, lifts forward
+      const [ox, oy] = toStage(16, 460, QC), os = SC * QC.scale;
+      tl.set("#bo-opt", { x: ox, y: oy, scale: os, opacity: 1 }, 2.86);
+      tl.set("#opt-cover", { opacity: 1 }, 2.86);
+      tl.to("#stage", { filter: "brightness(0.5)", duration: 0.2 }, 2.86);
+      const LIFT = 2.2, lx = 540 - 185 * LIFT, ly = 1060;
+      tl.to("#bo-opt", { x: lx, y: ly, scale: LIFT, duration: 0.2, ease: "back.out(1.6)" }, 2.86);
+      tl.to("#bo-hint", { opacity: 1, duration: 0.1 }, 2.96);
+      // finger lands, drags right, card follows with green reveal
+      const fx = lx + 60 * LIFT, fy = ly + 25 * LIFT, DX = 120;
+      tl.set("#bo-touch", { x: fx, y: fy + 40 }, 2.9);
+      tl.to("#bo-touch", { opacity: 1, y: fy, duration: 0.12, ease: "power2.out" }, 2.94);
+      tl.to("#bo-touch .dot", { scale: 0.8, duration: 0.06 }, 3.05);
+      tl.to("#bo-touch", { x: fx + DX, duration: 0.34, ease: "power2.inOut" }, 3.08);
+      tl.to("#bo-trail", { width: 220, x: -220, duration: 0.3, ease: "power2.inOut" }, 3.08);
+      tl.to("#bo-opt", { x: lx + DX, rotation: 2.5, duration: 0.34, ease: "power2.inOut" }, 3.08);
+      tl.to("#bo-hint", { opacity: 0, duration: 0.12 }, 3.08);
+      tl.to("#bo-green", { clipPath: "inset(0 0% 0 0)", duration: 0.34, ease: "power2.inOut" }, 3.08);
+      tl.to("#bo-trail", { opacity: 0, duration: 0.12 }, 3.38);
+      tl.to("#bo-touch", { opacity: 0, duration: 0.12 }, 3.42);
+      tl.fromTo("#bo-check", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(3)" }, 3.42);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.08, duration: 0.04 }, 3.42);
+      tl.to("#flash", { opacity: 0, duration: 0.2 }, 3.46);
+      // snap back and drop into the phone slot (now green in qB)
+      tl.to("#bo-opt", { x: lx, rotation: 0, duration: 0.16, ease: "back.out(2)" }, 3.56);
+      tl.to("#bo-opt", { x: ox, y: oy, scale: os, duration: 0.24, ease: "power3.in" }, 3.72);
+      tl.to("#stage", { filter: "brightness(1)", duration: 0.2 }, 3.76);
+      tl.set("#qB", { opacity: 1 }, 3.96);
+      tl.set("#opt-cover", { opacity: 0 }, 3.96);
+      tl.set("#bo-opt", { opacity: 0 }, 3.96);
+      cam(90, 115, 2.3, 3.92, 0.2, "power3.inOut", 1180);    // punch to the score
+      tl.fromTo("#plus20", { y: 8, opacity: 0, scale: 0.6 }, { y: -6, opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.5)" }, 3.98);
+
+      // ===== S4 Result — zoom out, "YOU WIN!" breaks out big above the phone
+      tl.set("#s-res", { x: 0, opacity: 0 }, 4.18);
+      tl.to("#s-res", { opacity: 1, duration: 0.14 }, 4.18);
+      tl.to("#s-q", { opacity: 0, duration: 0.14 }, 4.18);
+      const RC = { scale: 0.82, x: 0, y: 150 };
+      tl.to("#phone", Object.assign({}, RC, { duration: 0.34, ease: "expo.out" }), 4.18);
+      capOut("#cap3", 4.14);
+      const [wx, wy] = toStage(16, 390, RC), ws = SC * RC.scale;
+      const WS = 2.3, wxBig = 540 - 185 * WS, wyBig = 360;
+      tl.set("#bo-win", { x: wx, y: wy, scale: ws, opacity: 0 }, 4.3);
+      tl.to("#bo-win", { opacity: 1, x: wxBig, y: wyBig, scale: WS, duration: 0.34, ease: "back.out(1.8)" }, 4.32);
+      tl.set("#burst", { y: -80 }, 4.3);
+      sparks.forEach((p, i) => tl.fromTo(p.el, { x: 0, y: 0, opacity: 1, rotation: 0, scale: 1 },
+        { x: p.x, y: p.y + 60, rotation: p.rot, opacity: 0, scale: 0.5, duration: 0.8, ease: "power3.out", immediateRender: false }, 4.36 + (i % 3) * 0.02));
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.14, duration: 0.05, immediateRender: false }, 4.34);
+      tl.to("#flash", { opacity: 0, duration: 0.3 }, 4.39);
+      tl.to("#res-pill1", { opacity: 1, duration: 0.2 }, 4.45);
+      tl.to("#res-pill2", { opacity: 1, duration: 0.2 }, 4.5);
+      // win text drops back into the phone, camera punches to "Question history"
+      tl.to("#bo-win", { x: wx, y: wy, scale: ws, duration: 0.2, ease: "power3.in" }, 4.68);
+      tl.set("#bo-win", { opacity: 0 }, 4.88);
+      tl.set("#res-win-in", { opacity: 1 }, 4.88);
+      cam(145, 802, 1.9, 4.92, 0.22, "power3.inOut", 1320);
+      tap(145, 802, 4.92, 5.12);
+
+      // ===== S5 History — push, first card lifts out, zoom out to end
+      push("#s-res", "#s-hist", 5.22, 0.3);
+      const HC = camState(201, 290, 1.5, 1150);
+      tl.to("#phone", Object.assign({}, HC, { duration: 0.3, ease: "power3.inOut" }), 5.22);
+      capIn("#cap5", 5.3);
+      ["#h1", "#h2", "#h3"].forEach((id, i) => tl.fromTo(id, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 5.36 + i * 0.07));
+      const [hx, hy] = toStage(16, 196, HC), hs = SC * HC.scale;
+      tl.set("#bo-card", { x: hx, y: hy, scale: hs }, 5.6);
+      tl.set("#bo-card", { opacity: 1 }, 5.66);
+      tl.set("#h1", { opacity: 0 }, 5.66);
+      tl.to("#bo-card", { x: hx - 40, y: hy - 30, scale: hs * 1.18, rotation: -2, duration: 0.24, ease: "back.out(1.8)" }, 5.66);
+      tl.to("#bo-card", { x: hx, y: hy, scale: hs, rotation: 0, duration: 0.18, ease: "power3.in" }, 5.9);
+      tl.set("#bo-card", { opacity: 0 }, 6.08);
+      tl.set("#h1", { opacity: 1 }, 6.08);
+
+      // ===== End — zoom out, logo
+      capOut("#cap5", 5.95);
+      tl.to("#phone", { scale: 0.86, x: 0, y: 110, duration: 0.55, ease: "power3.inOut" }, 6.08);
+      tl.fromTo("#end", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.14);
+      tl.to({}, { duration: 0.01 }, 6.79);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
