@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-800.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-600.woff2") format("woff2"); font-weight: 600; }
+
+      :root { --bg: #0b0d16; --primary-hi: #6b7bff; --green: #16a34a; --ink: #f5f6fb; --muted: #a3a9c9; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: "Hanken", sans-serif; color: var(--ink); }
+
+      /* background */
+      #bg { position: absolute; inset: 0; background: var(--bg); }
+      #bg-glow { position: absolute; left: -260px; top: 520px; width: 1600px; height: 1600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(43,59,205,.55) 0%, rgba(43,59,205,.18) 38%, rgba(11,13,22,0) 68%); }
+      #bg-glow2 { position: absolute; left: 520px; top: -380px; width: 1000px; height: 1000px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,108,255,.28) 0%, rgba(11,13,22,0) 65%); }
+      #bg-grid { position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+        background-size: 72px 72px; background-position: center center;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%); }
+
+      /* phone */
+      #stage { position: absolute; inset: 0; perspective: 2200px; }
+      #phone { position: absolute; left: 236px; top: 500px; width: 607px; height: 1291px; border-radius: 86px;
+        background: linear-gradient(160deg, #3a3f55 0%, #1a1d29 30%, #11131c 70%, #2c3142 100%); padding: 12px;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.07) inset, 0 60px 140px rgba(0,0,0,.65), 0 0 120px rgba(43,59,205,.28);
+        transform-origin: 50% 50%; }
+      #screen-mask { position: relative; width: 583px; height: 1267px; border-radius: 74px; overflow: hidden; background: #fff; }
+      #screen { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(1.4502); transform-origin: 0 0; }
+      #glare { position: absolute; inset: 0; border-radius: 74px; background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.05) 100%); }
+      .scr { position: absolute; left: 0; top: 0; width: 402px; height: 874px; overflow: hidden; background: #ffffff; }
+      .scr > img.full { position: absolute; left: 0; top: 0; width: 402px; }
+      .swap { position: absolute; left: 0; top: 0; width: 402px; opacity: 0; }
+      #tick-ring { position: absolute; left: 161px; top: 316px; width: 80px; height: 34px; border-radius: 17px; border: 2px solid var(--primary-hi); opacity: 0; }
+      #opt-cover { position: absolute; left: 13px; top: 453px; width: 376px; height: 56px; background: #ffffff; opacity: 0; }
+      #plus20 { position: absolute; left: 150px; top: 88px; font-weight: 800; font-size: 20px; color: var(--green); opacity: 0; }
+      #hist-list { position: absolute; left: 16px; top: 196px; width: 371px; height: 568px; overflow: hidden; }
+      #hist-list img { position: absolute; left: 0; width: 371px; opacity: 0; }
+
+      .sb-bat { position: absolute; left: 344px; top: 26px; width: 25px; height: 13px; border: 1.2px solid rgba(17,17,17,.4); border-radius: 4px; }
+      .sb-bat::before { content: ""; position: absolute; left: 1.5px; top: 1.5px; right: 1.5px; bottom: 1.5px; background: #111; border-radius: 2px; }
+      .sb-bat::after { content: ""; position: absolute; right: -3.5px; top: 4px; width: 1.5px; height: 4px; background: rgba(17,17,17,.4); border-radius: 0 1px 1px 0; }
+      .sb-time { opacity: 0; position: absolute; left: 16px; top: 21px; width: 108px; text-align: center; font: 600 17px/22px "Inter", sans-serif; color: #111; letter-spacing: -0.02em; }
+      /* touch */
+      #touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #touch-dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(15,18,34,.55); box-shadow: 0 4px 14px rgba(15,18,34,.25), 0 0 0 3px rgba(255,255,255,.9); }
+      .ripple { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(43,59,205,.8); opacity: 0; }
+
+      /* breakout layer — elements lifted out of the phone (stage px) */
+      #pop { position: absolute; inset: 0; pointer-events: none; }
+      #bo-opt { position: absolute; left: 0; top: 0; width: 371px; height: 51px; transform-origin: 0 0; opacity: 0; }
+      #bo-opt .card { position: absolute; left: 0; top: 0; width: 371px; height: 51px; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+      #bo-opt .crop { position: absolute; left: 0; top: 0; width: 371px; height: 51px; background-repeat: no-repeat; }
+      #bo-neutral { background-image: url("assets/figma-light/qA.png"); background-size: 402px auto; background-position: -15.5px -455px; }
+      #bo-green { clip-path: inset(0 100% 0 0); }
+      #bo-green .g { position: absolute; inset: 0; background: #fff; }
+      #bo-green .t { position: absolute; inset: 0; background: url("assets/figma-light/qB.png") no-repeat -15.5px -455px / 402px auto; }
+      #bo-check { position: absolute; right: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff;
+        font: 800 16px/24px "Inter", sans-serif; text-align: center; opacity: 0; }
+      #bo-hint { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: rgba(255,255,255,.94); padding: 4px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(15,18,34,.18); text-align: center; font: 600 15px/22px "Inter", sans-serif; color: var(--green); white-space: nowrap; opacity: 0; letter-spacing: .08em; text-transform: uppercase; }
+      #bo-touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #bo-touch .dot { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 6px 20px rgba(0,0,0,.5), 0 0 0 5px rgba(43,59,205,.55); }
+      #bo-trail { position: absolute; left: 0; top: -3px; height: 6px; width: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7)); }
+      #bo-win { position: absolute; left: 0; top: 0; width: 370px; transform-origin: 0 0; opacity: 0; }
+      #burst { position: absolute; left: 540px; top: 560px; width: 0; height: 0; }
+      .spark { position: absolute; width: 14px; height: 14px; border-radius: 4px; left: -7px; top: -7px; opacity: 0; }
+      #bo-card { position: absolute; left: 0; top: 0; width: 371px; transform-origin: 0 0; opacity: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+
+      /* eliminate (swipe left) */
+      #bo-elim { position: absolute; left: 0; top: 0; width: 371px; height: 51px; transform-origin: 0 0; opacity: 0; }
+      #bo-elim .track { position: absolute; inset: 0; border-radius: 12px; background: #e8e8ed; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+      #bo-elim .x { position: absolute; right: 20px; top: 12px; width: 26px; height: 26px; }
+      #bo-elim .slide { position: absolute; left: 0; top: 0; width: 371px; height: 51px; border-radius: 12px; overflow: hidden;
+        background: url("assets/figma-light/qA.png") no-repeat -15.5px -397px / 402px auto; box-shadow: 0 2px 10px rgba(15,18,34,.12); }
+      #bo-elim .dim { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      #bo-elim .strike { position: absolute; left: 13.5px; top: 25px; height: 2px; width: 0; background: #6b7280; border-radius: 1px; }
+      #bo-elim .undo { position: absolute; right: 12px; bottom: 6px; width: 20px; height: 20px; opacity: 0; }
+      #bo-hint2 { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: rgba(255,255,255,.94); padding: 4px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(15,18,34,.18); text-align: center; font: 600 15px/22px "Inter", sans-serif; color: #dc2626; white-space: nowrap; opacity: 0; letter-spacing: .08em; text-transform: uppercase; }
+      #elim-cover { position: absolute; left: 13px; top: 395px; width: 376px; height: 56px; background: #ffffff; opacity: 0; }
+      #q-elim { position: absolute; left: 15.5px; top: 397px; width: 371px; height: 51px; border-radius: 12px; overflow: hidden; opacity: 0;
+        background: url("assets/figma-light/qA.png") no-repeat -15.5px -397px / 402px auto; }
+      #q-elim .dim { position: absolute; inset: 0; background: #fff; opacity: .5; }
+      #q-elim .strike { position: absolute; left: 13.5px; top: 25px; height: 2px; width: 317px; background: #6b7280; border-radius: 1px; }
+
+      /* Step 06–08: details, bottom sheets, review-mode flip */
+      #flip { position: absolute; left: 16px; top: 550px; width: 181px; height: 48px; border-radius: 12px; opacity: 0;
+        background: url("assets/figma-light/hist-remove.png") no-repeat -16px -550px / 402px 874px; }
+      #dim { position: absolute; left: 0; top: 0; width: 402px; height: 874px; background: #000; opacity: 0; }
+      .sheet { position: absolute; left: 0; top: 526px; width: 402px; height: 348px; background-repeat: no-repeat; background-size: 402px 874px; background-position: 0 -526px; }
+      #sheet-e { background-image: url("assets/figma-light/expl-sheet.png"); }
+      #sheet-h { background-image: url("assets/figma-light/hist-sheet.png"); }
+
+      /* Step 15–17: leaderboards, university filter, profile */
+      #dim2 { position: absolute; left: 0; top: 0; width: 402px; height: 874px; background: #000; opacity: 0; }
+      #sheet-u { position: absolute; left: 0; top: 286px; width: 402px; height: 588px; background: url("assets/figma-light/lb-uni.png") no-repeat 0 -286px / 402px 874px; }
+      #pick { position: absolute; left: 16px; top: 252px; width: 370px; height: 40px; border-radius: 8px; background: rgba(43,59,205,.14); opacity: 0; }
+
+      /* Step 12–14: two textbooks open */
+      #ring2 { position: absolute; left: 319.5px; top: 80px; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #f59e0b; opacity: 0; }
+
+      /* Step 09–11: review mode, rate Easy */
+      #lab4 { position: absolute; left: 301px; top: 692px; width: 85px; height: 18px; background: #fff; text-align: center; font: 500 13px/18px "Inter", sans-serif; color: #111; }
+      #easy-on { position: absolute; left: 301px; top: 718px; width: 85px; height: 38px; border-radius: 10px; background: #111; color: #fff; font: 500 14px/38px "Inter", sans-serif; text-align: center; opacity: 0; }
+      #tip { position: absolute; left: 236px; top: 646px; width: 150px; height: 32px; border-radius: 16px; background: #16a34a; color: #fff; font: 600 13px/32px "Inter", sans-serif; text-align: center; opacity: 0; box-shadow: 0 6px 16px rgba(22,163,74,.35); }
+
+      /* captions */
+      #scrim { position: absolute; left: 0; right: 0; top: 0; height: 620px; background: linear-gradient(180deg, rgba(11,13,22,.97) 0%, rgba(11,13,22,.9) 58%, rgba(11,13,22,0) 100%); opacity: 0; }
+      #captions { position: absolute; left: 0; right: 0; top: 150px; height: 300px; }
+      .cap { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+      .kick { font-family: "Inter", sans-serif; font-weight: 600; font-size: 26px; letter-spacing: .32em; color: var(--primary-hi); text-transform: uppercase; display: inline-flex; align-items: center; gap: 18px; }
+      .kick i { display: inline-block; width: 44px; height: 2px; background: var(--primary-hi); opacity: .7; }
+      .head { margin-top: 26px; font-weight: 800; font-size: 96px; line-height: 1.02; letter-spacing: -0.035em; }
+      .head .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 4px 22px; margin-bottom: -12px; }
+      .head .m > span { display: inline-block; }
+      .head .acc { color: var(--primary-hi); }
+      #end { position: absolute; left: 0; right: 0; top: 190px; text-align: center; opacity: 0; }
+      #end-logo { width: 560px; display: block; }
+      #end-chip { display: inline-block; }
+      #end-tag { margin-top: 26px; font-family: "Inter", sans-serif; font-weight: 500; font-size: 34px; color: var(--muted); }
+      #end-tag b { color: var(--ink); font-weight: 600; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-06eg" id="root" data-composition-id="main" data-start="0" data-duration="43.9" data-width="1080" data-height="1920">
+      <div data-hf-id="hf-cmz1" id="bg" class="clip" data-start="0" data-duration="43.9" data-track-index="0">
+        <div data-hf-id="hf-isbq" id="bg-glow"></div><div data-hf-id="hf-0fgo" id="bg-glow2"></div><div data-hf-id="hf-r3kh" id="bg-grid"></div>
+      </div>
+
+      <div data-hf-id="hf-66lx" id="stage" class="clip" data-start="0" data-duration="43.9" data-track-index="1">
+        <div data-hf-id="hf-5iuv" id="phone">
+          <div data-hf-id="hf-r11q" id="screen-mask">
+            <div data-hf-id="hf-ccvt" id="screen">
+              <div data-hf-id="hf-g2my" class="scr" data-layout-allow-overflow="" id="s-home"><img data-hf-id="hf-l3gy" class="full" src="assets/figma-light/home-12.png" alt="Home"></div>
+              <div data-hf-id="hf-fcgm" class="scr" data-layout-allow-overflow="" id="s-find">
+                <img data-hf-id="hf-4170" class="full" src="assets/figma-light/find3.png" alt="Finding match">
+                <img data-hf-id="hf-as7j" class="swap" id="f4" src="assets/figma-light/find4.png" alt="">
+                <img data-hf-id="hf-37s9" class="swap" id="f5" src="assets/figma-light/find5.png" alt="">
+                <img data-hf-id="hf-jonv" class="swap" id="f6" src="assets/figma-light/find6.png" alt="">
+                <img data-hf-id="hf-hx5d" class="swap" id="f7" src="assets/figma-light/find7.png" alt="">
+                <div data-hf-id="hf-up51" id="tick-ring"></div><div data-hf-id="hf-7ttp" class="sb-bat"></div>
+              </div>
+              <div data-hf-id="hf-cqtg" class="scr" data-layout-allow-overflow="" id="s-q">
+                <img data-hf-id="hf-ekqu" class="full" src="assets/figma-light/qA.png" alt="Question">
+                <img data-hf-id="hf-ij8g" class="swap" id="qB" src="assets/figma-light/qB.png" alt="">
+                <div data-hf-id="hf-oa1q" id="opt-cover"></div>
+                <div data-hf-id="hf-c1ki" id="elim-cover"></div>
+                <div data-hf-id="hf-nv3e" id="q-elim"><div data-hf-id="hf-y8te" class="dim"></div><div data-hf-id="hf-ofni" class="strike"></div></div>
+                <div data-hf-id="hf-8xtm" id="plus20">+20</div>
+              </div>
+              <div data-hf-id="hf-c6bv" class="scr" data-layout-allow-overflow="" id="s-res">
+                <img data-hf-id="hf-0si2" class="full" src="assets/figma-light/result-base.png" alt="Result"><div data-hf-id="hf-03gw" class="sb-bat" style="left:158px"></div><div data-hf-id="hf-4o2n" class="sb-time" style="left:14px;width:90px">9:41</div>
+                <img data-hf-id="hf-d7je" class="swap" style="left:16px;top:333px;width:370px" id="res-pill1" src="assets/figma-light/res-pill1.png" alt="">
+                <img data-hf-id="hf-b0tr" class="swap" style="left:16px;top:499px;width:370px" id="res-pill2" src="assets/figma-light/res-pill2.png" alt="">
+                <img data-hf-id="hf-mkkz" class="swap" style="left:16px;top:390px;width:370px" id="res-win-in" src="assets/figma-light/res-win.png" alt="">
+              </div>
+              <div data-hf-id="hf-l0qv" class="scr" data-layout-allow-overflow="" id="s-hist">
+                <img data-hf-id="hf-winy" class="full" src="assets/figma-light/history-base-f.png" alt="Question history">
+                <div data-hf-id="hf-lnc9" id="hist-list" data-layout-allow-overflow="">
+                  <img data-hf-id="hf-pmfl" id="h1" style="top:0" src="assets/figma-light/hist1.png" alt="">
+                  <img data-hf-id="hf-45ce" id="h2" style="top:218px" src="assets/figma-light/hist2-review.png" alt="">
+                  <img data-hf-id="hf-5xsa" id="h3" style="top:436px" src="assets/figma-light/hist3.png" alt="">
+                </div>
+              </div>
+              <div class="scr" data-layout-allow-overflow="" id="s-hist2"><img class="full" src="assets/figma-light/hist-review.png" alt="Question history"><div id="flip"></div></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-det"><img class="full" src="assets/figma-light/qd-default.png" alt="Question details"></div>
+              <div id="dim"></div>
+              <div class="sheet" id="sheet-e"></div>
+              <div class="sheet" id="sheet-h"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-home2"><img class="full" src="assets/figma-light/home-12.png" alt="Home"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-rn"><img class="full" src="assets/figma-light/rm-new.png" alt="Review mode"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-ra"><img class="full" src="assets/figma-light/rm-answer.png" alt="Answer revealed">
+                <div id="lab4">4d</div><div id="easy-on">Easy</div><div id="tip">Back in 4 days</div></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-hist4"><img class="full" src="assets/figma-light/hist-remove.png" alt="Question history"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-tb1"><img class="full" src="assets/figma-light/tb-chf.png" alt="Textbook: Chronic heart failure"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-list1"><img class="full" src="assets/figma-light/tb-list1.png" alt="Textbook list"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-list2"><img class="full" src="assets/figma-light/tb-list2.png" alt="Textbook list, two open"><div id="ring2"></div></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-tb2"><img class="full" src="assets/figma-light/tb-acs.png" alt="Textbook: Acute coronary syndrome"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-lbw"><img class="full" src="assets/figma-light/lb-weekly.png" alt="Leaderboards"></div>
+              <div id="dim2"></div>
+              <div id="sheet-u"><div id="pick"></div></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-lba"><img class="full" src="assets/figma-light/lb-applied.png" alt="Leaderboards, Brunel University London"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-prof"><img class="full" src="assets/figma-light/profile-ik.png" alt="Profile"></div>
+              <div class="scr" data-layout-allow-overflow="" id="s-home3"><img class="full" src="assets/figma-light/home-12.png" alt="Home"></div>
+              <div data-hf-id="hf-ktmq" id="touch"><div data-hf-id="hf-ganz" class="ripple" id="rp1"></div><div data-hf-id="hf-5f6c" class="ripple" id="rp2"></div><div data-hf-id="hf-cwms" id="touch-dot"></div></div>
+            </div>
+            <div data-hf-id="hf-m8d6" id="glare"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-hf-id="hf-2sij" id="scrim" class="clip" data-start="0" data-duration="43.9" data-track-index="3"></div>
+
+      <div data-hf-id="hf-s3wf" id="pop" class="clip" data-start="0" data-duration="43.9" data-track-index="2">
+        <div data-hf-id="hf-x0u1" id="bo-opt" data-layout-allow-overflow="">
+          <div data-hf-id="hf-vn2y" class="card"><div data-hf-id="hf-h6v3" class="crop" id="bo-neutral"></div><div data-hf-id="hf-tgof" class="crop" id="bo-green"><div data-hf-id="hf-80mv" class="g"></div><div data-hf-id="hf-i7y4" class="t"></div></div><div data-hf-id="hf-mp74" id="bo-check">✓</div></div>
+          <div data-hf-id="hf-jjc9" id="bo-hint">Swipe right to answer →</div>
+        </div>
+        <div data-hf-id="hf-9vjn" id="bo-elim" data-layout-allow-overflow="">
+          <div data-hf-id="hf-64lp" class="track"><svg data-hf-id="hf-lfhy" class="x" viewBox="0 0 26 26"><path data-hf-id="hf-v4im" d="M5 5 L21 21 M21 5 L5 21" stroke="#e03a3a" stroke-width="3.2" stroke-linecap="round" fill="none" /></svg></div>
+          <div data-hf-id="hf-1zdz" class="slide"><div data-hf-id="hf-cphi" class="dim"></div><div data-hf-id="hf-g5ya" class="strike"></div>
+            <svg data-hf-id="hf-yora" class="undo" viewBox="0 0 24 24"><path data-hf-id="hf-aqby" d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg></div>
+          <div data-hf-id="hf-9lew" id="bo-hint2">← Swipe left to eliminate</div>
+        </div>
+        <div data-hf-id="hf-swne" id="bo-touch"><div data-hf-id="hf-fx87" id="bo-trail"></div><div data-hf-id="hf-lu65" class="dot"></div></div>
+        <img data-hf-id="hf-e2mc" id="bo-win" src="assets/figma-light/res-win.png" alt="You win">
+        <div data-hf-id="hf-eftt" id="burst"></div>
+        <img data-hf-id="hf-i02b" id="bo-card" src="assets/figma-light/hist1.png" alt="">
+      </div>
+
+      <div data-hf-id="hf-6wvt" id="captions" class="clip" data-start="0" data-duration="43.9" data-track-index="4">
+        <div data-hf-id="hf-h5qz" class="cap" id="cap1"><div data-hf-id="hf-81oz" class="kick"><i data-hf-id="hf-wt6k"></i>Step 01<i data-hf-id="hf-zeb8"></i></div>
+          <div data-hf-id="hf-z992" class="head"><span data-hf-id="hf-7yfe" class="m"><span data-hf-id="hf-3gj2">Find</span></span> <span data-hf-id="hf-48ge" class="m"><span data-hf-id="hf-zhz4">a</span></span> <span data-hf-id="hf-4mrf" class="m"><span data-hf-id="hf-0kup" class="acc">match</span></span></div></div>
+        <div data-hf-id="hf-8hv4" class="cap" id="cap2"><div data-hf-id="hf-7ndy" class="kick"><i data-hf-id="hf-y7e5"></i>Step 02<i data-hf-id="hf-ylp6"></i></div>
+          <div data-hf-id="hf-gwvu" class="head"><span data-hf-id="hf-512g" class="m"><span data-hf-id="hf-7n2u">No</span></span> <span data-hf-id="hf-28x9" class="m"><span data-hf-id="hf-ge67">match?</span></span> <span data-hf-id="hf-2n8a" class="m"><span data-hf-id="hf-hxpw" class="acc">Play a bot</span></span></div></div>
+        <div data-hf-id="hf-99ix" class="cap" id="cap3"><div data-hf-id="hf-792x" class="kick"><i data-hf-id="hf-0l8b"></i>Step 03<i data-hf-id="hf-0zjc"></i></div>
+          <div data-hf-id="hf-hb6v" class="head"><span data-hf-id="hf-31jb" class="m"><span data-hf-id="hf-li25">Swipe</span></span> <span data-hf-id="hf-3fuc" class="m"><span data-hf-id="hf-43u5" class="acc">to answer</span></span></div></div>
+        <div data-hf-id="hf-0ln2" class="cap" id="cap4"><div data-hf-id="hf-6urw" class="kick"><i data-hf-id="hf-zsm9"></i>Step 04<i data-hf-id="hf-06xa"></i></div>
+          <div data-hf-id="hf-hphw" class="head"><span data-hf-id="hf-70ll" class="m"><span data-hf-id="hf-ksct">Win</span></span> <span data-hf-id="hf-7ewm" class="m"><span data-hf-id="hf-5pk8">or</span></span> <span data-hf-id="hf-ydwa" class="m"><span data-hf-id="hf-4g52" class="acc">learn</span></span></div></div>
+        <div data-hf-id="hf-4jr3" class="cap" id="cap5"><div data-hf-id="hf-6ggv" class="kick"><i data-hf-id="hf-26gf"></i>Step 05<i data-hf-id="hf-2krg"></i></div>
+          <div data-hf-id="hf-i3sx" class="head"><span data-hf-id="hf-xzl9" class="m"><span data-hf-id="hf-l8rh">Review</span></span> <span data-hf-id="hf-z6ic" class="m"><span data-hf-id="hf-6vkx" class="acc">every question</span></span></div></div>
+        <div class="cap" id="cap6"><div class="kick"><i></i>Step 06<i></i></div>
+          <div class="head"><span class="m"><span>Tap</span></span> <span class="m"><span class="acc">a question</span></span></div></div>
+        <div class="cap" id="cap7"><div class="kick"><i></i>Step 07<i></i></div>
+          <div class="head"><span class="m"><span>Open</span></span> <span class="m"><span class="acc">the flashcard</span></span></div></div>
+        <div class="cap" id="cap8"><div class="kick"><i></i>Step 08<i></i></div>
+          <div class="head"><span class="m"><span>Add to</span></span> <span class="m"><span class="acc">review mode</span></span></div></div>
+        <div class="cap" id="cap9"><div class="kick"><i></i>Step 09<i></i></div>
+          <div class="head"><span class="m"><span>Open</span></span> <span class="m"><span class="acc">review mode</span></span></div></div>
+        <div class="cap" id="cap10"><div class="kick"><i></i>Step 10<i></i></div>
+          <div class="head"><span class="m"><span>Flip the</span></span> <span class="m"><span class="acc">flashcard</span></span></div></div>
+        <div class="cap" id="cap11"><div class="kick"><i></i>Step 11<i></i></div>
+          <div class="head"><span class="m"><span>Rate it:</span></span> <span class="m"><span class="acc">Easy</span></span></div></div>
+        <div class="cap" id="cap12"><div class="kick"><i></i>Step 12<i></i></div>
+          <div class="head"><span class="m"><span>Open</span></span> <span class="m"><span class="acc">the textbook</span></span></div></div>
+        <div class="cap" id="cap13"><div class="kick"><i></i>Step 13<i></i></div>
+          <div class="head"><span class="m"><span>Open</span></span> <span class="m"><span class="acc">another one</span></span></div></div>
+        <div class="cap" id="cap14"><div class="kick"><i></i>Step 14<i></i></div>
+          <div class="head"><span class="m"><span>Two</span></span> <span class="m"><span class="acc">at once</span></span></div></div>
+        <div class="cap" id="cap15"><div class="kick"><i></i>Step 15<i></i></div>
+          <div class="head"><span class="m"><span>Check the</span></span> <span class="m"><span class="acc">leaderboards</span></span></div></div>
+        <div class="cap" id="cap16"><div class="kick"><i></i>Step 16<i></i></div>
+          <div class="head"><span class="m"><span>Find your</span></span> <span class="m"><span class="acc">university</span></span></div></div>
+        <div class="cap" id="cap17"><div class="kick"><i></i>Step 17<i></i></div>
+          <div class="head"><span class="m"><span>Show your</span></span> <span class="m"><span class="acc">badges</span></span></div></div>
+      </div>
+
+      <div data-hf-id="hf-svxg" id="end" class="clip" data-start="0" data-duration="43.9" data-track-index="5">
+        <div data-hf-id="hf-4ssz" id="end-chip"><img data-hf-id="hf-9nco" id="end-logo" src="assets/figma/logo.png" alt="MedRoyale"></div>
+        <div data-hf-id="hf-wk2m" id="end-tag">1v1 UKMLA battles. <b data-hf-id="hf-nkwq">Win or learn.</b></div>
+      </div>
+
+      <div data-hf-id="hf-uyls" id="flash" class="clip" data-start="0" data-duration="43.9" data-track-index="6"></div>
+
+      <audio data-hf-id="hf-s127" id="bed" src="assets/audio/beat-439.wav" data-start="0" data-duration="43.9" data-track-index="10" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-zrw3" id="sx-in" src="assets/sfx/whoosh-short.mp3" data-start="0.05" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-om80" id="sx-t1" src="assets/sfx/click.mp3" data-start="1.15" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-g1q0" id="sx-w1" src="assets/sfx/whoosh-short.mp3" data-start="1.35" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-fmru" id="sx-k1" src="assets/sfx/pop.mp3" data-start="2" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-emay" id="sx-k2" src="assets/sfx/pop.mp3" data-start="2.3" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-rnzn" id="sx-k3" src="assets/sfx/pop.mp3" data-start="2.6" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-vrdr" id="sx-k4" src="assets/sfx/pop.mp3" data-start="2.9" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-1216" id="sx-t2" src="assets/sfx/click.mp3" data-start="3.3" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-99ud" id="sx-w2" src="assets/sfx/whoosh.mp3" data-start="3.45" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-gdiv" id="sx-elift" src="assets/sfx/pop.mp3" data-start="4.2" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-5b70" id="sx-eswipe" src="assets/sfx/whoosh-short.mp3" data-start="4.55" data-duration="0.57" data-track-index="14" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-ieid" id="sx-estrike" src="assets/sfx/click.mp3" data-start="4.98" data-duration="0.36" data-track-index="12" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-yy20" id="sx-lift" src="assets/sfx/pop.mp3" data-start="5.6" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-w7y8" id="sx-swipe" src="assets/sfx/whoosh-short.mp3" data-start="5.98" data-duration="0.57" data-track-index="14" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-q4ag" id="sx-ok" src="assets/sfx/ping.mp3" data-start="6.55" data-duration="1.0" data-track-index="15" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-l0wl" id="sx-w3" src="assets/sfx/whoosh-short.mp3" data-start="7.7" data-duration="0.57" data-track-index="11" data-volume="0.35"></audio>
+      <audio data-hf-id="hf-ipap" id="sx-imp" src="assets/sfx/impact-bass-1.mp3" data-start="7.82" data-duration="1.4" data-track-index="16" data-volume="0.5"></audio>
+      <audio data-hf-id="hf-gpdm" id="sx-spk" src="assets/sfx/sparkle.mp3" data-start="7.86" data-duration="1.2" data-track-index="17" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-lk1h" id="sx-t4" src="assets/sfx/click.mp3" data-start="9.38" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-jvl0" id="sx-w4" src="assets/sfx/whoosh-short.mp3" data-start="9.5" data-duration="0.57" data-track-index="14" data-volume="0.38"></audio>
+      <audio id="sx-t5" src="assets/sfx/click.mp3" data-start="11.3" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w5" src="assets/sfx/whoosh-short.mp3" data-start="11.45" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-sh1" src="assets/sfx/pop.mp3" data-start="12.4" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio id="sx-sd1" src="assets/sfx/whoosh-short.mp3" data-start="13.45" data-duration="0.57" data-track-index="11" data-volume="0.22"></audio>
+      <audio id="sx-t6" src="assets/sfx/click.mp3" data-start="14.15" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w6" src="assets/sfx/whoosh-short.mp3" data-start="14.3" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-t7" src="assets/sfx/click.mp3" data-start="15" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-sh2" src="assets/sfx/pop.mp3" data-start="15.15" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio id="sx-sd2" src="assets/sfx/whoosh-short.mp3" data-start="16.2" data-duration="0.57" data-track-index="11" data-volume="0.22"></audio>
+      <audio id="sx-t8" src="assets/sfx/click.mp3" data-start="16.95" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-add" src="assets/sfx/pop.mp3" data-start="17" data-duration="0.4" data-track-index="13" data-volume="0.32"></audio>
+      <audio id="sx-ok2" src="assets/sfx/ping.mp3" data-start="17.05" data-duration="1.0" data-track-index="15" data-volume="0.4"></audio>
+      <audio id="sx-t9" src="assets/sfx/click.mp3" data-start="18.8" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w9" src="assets/sfx/whoosh-short.mp3" data-start="18.95" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio id="sx-t10" src="assets/sfx/click.mp3" data-start="19.8" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w10" src="assets/sfx/whoosh-short.mp3" data-start="19.95" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-t11" src="assets/sfx/click.mp3" data-start="21.2" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-flip" src="assets/sfx/whoosh-short.mp3" data-start="21.35" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio id="sx-t12" src="assets/sfx/click.mp3" data-start="23.1" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-easy" src="assets/sfx/pop.mp3" data-start="23.15" data-duration="0.4" data-track-index="13" data-volume="0.32"></audio>
+      <audio id="sx-ok3" src="assets/sfx/ping.mp3" data-start="23.3" data-duration="1.0" data-track-index="16" data-volume="0.4"></audio>
+      <audio id="sx-t13" src="assets/sfx/click.mp3" data-start="24.8" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w13" src="assets/sfx/whoosh-short.mp3" data-start="24.95" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio id="sx-t14" src="assets/sfx/click.mp3" data-start="25.8" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w14" src="assets/sfx/whoosh-short.mp3" data-start="25.95" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-t15" src="assets/sfx/click.mp3" data-start="28.1" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w15" src="assets/sfx/whoosh-short.mp3" data-start="28.25" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-t16" src="assets/sfx/click.mp3" data-start="29" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w16" src="assets/sfx/whoosh-short.mp3" data-start="29.15" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio id="sx-t17" src="assets/sfx/click.mp3" data-start="30.05" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w17" src="assets/sfx/whoosh-short.mp3" data-start="30.2" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-t18" src="assets/sfx/click.mp3" data-start="31.55" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w18" src="assets/sfx/whoosh-short.mp3" data-start="31.7" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio id="sx-two" src="assets/sfx/pop.mp3" data-start="32.35" data-duration="0.4" data-track-index="13" data-volume="0.32"></audio>
+      <audio id="sx-two2" src="assets/sfx/sparkle.mp3" data-start="32.4" data-duration="1.0" data-track-index="16" data-volume="0.25"></audio>
+      <audio id="sx-t19" src="assets/sfx/click.mp3" data-start="33.95" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w19" src="assets/sfx/whoosh-short.mp3" data-start="34.1" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio id="sx-t20" src="assets/sfx/click.mp3" data-start="36.85" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-sh3" src="assets/sfx/pop.mp3" data-start="37" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio id="sx-t21" src="assets/sfx/click.mp3" data-start="37.85" data-duration="0.36" data-track-index="12" data-volume="0.45"></audio>
+      <audio id="sx-t22" src="assets/sfx/click.mp3" data-start="38.7" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-sd3" src="assets/sfx/whoosh-short.mp3" data-start="38.9" data-duration="0.57" data-track-index="11" data-volume="0.22"></audio>
+      <audio id="sx-t23" src="assets/sfx/click.mp3" data-start="40.5" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio id="sx-w23" src="assets/sfx/whoosh-short.mp3" data-start="40.65" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio id="sx-badge" src="assets/sfx/sparkle.mp3" data-start="41.65" data-duration="1.0" data-track-index="16" data-volume="0.25"></audio>
+      <audio id="sx-w24" src="assets/sfx/whoosh.mp3" data-start="42.85" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-c5uw" id="sx-end" src="assets/sfx/chime.mp3" data-start="43.55" data-duration="0.85" data-track-index="15" data-volume="0.35"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+gsap.set("#glare", { x: -172, y: -376 });
+      const tl = gsap.timeline({ paused: true });
+      const W = 402, SC = 1.4502, CX = 201, CY = 437, PX = 539.5, PY = 1145.5;
+
+      // camera — frame screen point (sx, sy) at stage (540, ty) with zoom s
+      const camState = (sx, sy, s, ty = 1145.5) => ({ scale: s, x: 540 - PX - (sx - CX) * SC * s, y: ty - PY - (sy - CY) * SC * s });
+      const cam = (sx, sy, s, t, d, ease = "power3.inOut", ty) => { tl.to("#phone", Object.assign(camState(sx, sy, s, ty), { duration: d, ease }), t); };
+      const camWide = (t, d, ease = "expo.out") => tl.to("#phone", { scale: 1, x: 0, y: 0, duration: d, ease }, t);
+      // screen px → stage px for a given camera state
+      const toStage = (sx, sy, c) => [PX + (sx - CX) * SC * c.scale + c.x, PY + (sy - CY) * SC * c.scale + c.y];
+
+      // sparks
+      const burst = document.getElementById("burst");
+      const colors = ["#6b7bff", "#22c55e", "#ffffff", "#9db4ff", "#ffcf4a"];
+      const sparks = [];
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("div"); s.className = "spark"; s.style.background = colors[i % 5]; burst.appendChild(s);
+        const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.2, r = 260 + (i % 4) * 70;
+        sparks.push({ el: s, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.6, rot: (i % 2 ? 1 : -1) * (120 + i * 17) });
+      }
+
+      // initial
+      gsap.set(["#s-find", "#s-q", "#s-res", "#s-hist"], { x: W });
+      gsap.set("#phone", { y: 160, scale: 0.9, rotationX: 14, rotationY: -10, opacity: 0 });
+      gsap.set(".head .m > span", { yPercent: 110 });
+      gsap.set("#touch", { x: 330, y: 820 });
+
+      const capIn = (id, t) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo(id + " .kick", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, t);
+        tl.to(id + " .head .m > span", { yPercent: 0, duration: 0.42, ease: "power4.out", stagger: 0.05 }, t + 0.04);
+      };
+      const capOut = (id, t) => tl.to(id, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in" }, t);
+      const tap = (x, y, tMove, tTap) => {
+        tl.to("#touch", { opacity: 1, duration: 0.1 }, tMove);
+        tl.to("#touch", { x, y, duration: tTap - tMove, ease: "power3.inOut" }, tMove);
+        tl.to("#touch-dot", { scale: 0.72, duration: 0.07 }, tTap);
+        tl.to("#touch-dot", { scale: 1, duration: 0.16, ease: "back.out(3)" }, tTap + 0.07);
+        tl.fromTo("#rp1", { scale: 1, opacity: 0.9 }, { scale: 3.2, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, tTap);
+        tl.fromTo("#rp2", { scale: 1, opacity: 0.6 }, { scale: 2.2, opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, tTap + 0.06);
+        tl.to("#touch", { opacity: 0, duration: 0.12 }, tTap + 0.18);
+      };
+      const push = (from, to, t, d = 0.34) => {
+        tl.to(to, { x: 0, duration: d, ease: "power3.inOut" }, t);
+        tl.to(from, { x: -W * 0.3, filter: "brightness(0.45)", duration: d, ease: "power3.inOut" }, t);
+        tl.set(from, { opacity: 0 }, t + d);
+      };
+
+      tl.fromTo("#bg-glow", { scale: 0.85, opacity: 0.6 }, { scale: 1.1, opacity: 1, duration: 43.9, ease: "none" }, 0);
+      tl.fromTo("#bg-glow2", { x: 0, y: 0 }, { x: -220, y: 120, duration: 43.9, ease: "none" }, 0);
+      tl.to("#scrim", { opacity: 1, duration: 0.4 }, 0.3);
+
+      // ===== S1 Home (0.0–1.4) — phone arrives, one slow push toward "Find match", tap
+      tl.to("#phone", { y: 0, scale: 1, rotationX: 0, rotationY: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 0);
+      capIn("#cap1", 0.1);
+      cam(201, 504, 1.35, 0.45, 0.65, "power2.inOut", 1200);
+      tap(201, 504, 0.75, 1.15);
+
+      // ===== S2 Finding match (1.4–3.5) — stays framed, timer counts up, drift to the bot link
+      push("#s-home", "#s-find", 1.35, 0.4);
+      cam(201, 420, 1.3, 1.35, 0.5, "power2.inOut", 1200);
+      capOut("#cap1", 1.3);
+      capIn("#cap2", 1.45);
+      [["#f4", 2.0], ["#f5", 2.3], ["#f6", 2.6], ["#f7", 2.9]].forEach(([id, t]) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo("#tick-ring", { scale: 1, opacity: 0.9 }, { scale: 1.4, opacity: 0, duration: 0.25, ease: "power2.out", immediateRender: false }, t);
+      });
+      cam(200, 600, 1.3, 2.0, 1.2, "sine.inOut", 1200);
+      tap(200, 732, 2.95, 3.3);
+
+      // ===== S3 Question (3.5–6.3) — one move to the options, swipe-right lifted out of the phone
+      tl.set("#s-q", { x: 0, scale: 1.08, opacity: 0, transformOrigin: "50% 80%" }, 3.45);
+      tl.to("#s-q", { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 3.45);
+      tl.to("#s-find", { opacity: 0, duration: 0.25 }, 3.45);
+      const QC = camState(201, 520, 1.3, 1180);
+      tl.to("#phone", Object.assign({}, QC, { duration: 0.55, ease: "power2.inOut" }), 3.45);
+      capOut("#cap2", 3.4);
+      capIn("#cap3", 3.55);
+      const [ox, oy] = toStage(15.5, 455, QC), os = SC * QC.scale;
+      tl.set("#bo-opt", { x: ox, y: oy, scale: os, opacity: 1 }, 4.2);
+      tl.set("#opt-cover", { opacity: 1 }, 4.2);
+      tl.to("#stage", { filter: "brightness(0.55)", duration: 0.3 }, 4.2);
+      const LIFT = 2.2, lx = 540 - 185 * LIFT, ly = 1060;
+      tl.to("#bo-opt", { x: lx, y: ly, scale: LIFT, duration: 0.3, ease: "back.out(1.5)" }, 4.2);
+      tl.to("#bo-hint", { opacity: 1, duration: 0.15 }, 4.35);
+      const fx = lx + 60 * LIFT, fy = ly + 25 * LIFT, DX = 120;
+      tl.set("#bo-touch", { x: fx, y: fy + 40 }, 4.3);
+      tl.to("#bo-touch", { opacity: 1, y: fy, duration: 0.15, ease: "power2.out" }, 4.4);
+      tl.to("#bo-touch .dot", { scale: 0.8, duration: 0.08 }, 4.52);
+      tl.to("#bo-touch", { x: fx + DX, duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-trail", { width: 220, x: -220, duration: 0.45, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-opt", { x: lx + DX, rotation: 2.5, duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-hint", { opacity: 0, duration: 0.15 }, 4.6);
+      tl.to("#bo-green", { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-trail", { opacity: 0, duration: 0.15 }, 5.05);
+      tl.to("#bo-touch", { opacity: 0, duration: 0.15 }, 5.12);
+      tl.fromTo("#bo-check", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(3)" }, 5.15);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.08, duration: 0.05 }, 5.15);
+      tl.to("#flash", { opacity: 0, duration: 0.25 }, 5.2);
+      tl.to("#bo-opt", { x: lx, rotation: 0, duration: 0.2, ease: "back.out(2)" }, 5.55);
+      tl.to("#bo-opt", { x: ox, y: oy, scale: os, duration: 0.28, ease: "power3.in" }, 5.75);
+      tl.to("#stage", { filter: "brightness(1)", duration: 0.25 }, 5.8);
+      tl.set("#qB", { opacity: 1 }, 6.03);
+      tl.set("#opt-cover", { opacity: 0 }, 6.03);
+      tl.set("#bo-opt", { opacity: 0 }, 6.03);
+      tl.fromTo("#plus20", { y: 8, opacity: 0, scale: 0.6 }, { y: -6, opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, 6.05);
+
+      // ===== S4 Result (6.3–8.1) — the ONE zoom-out: phone steps back, "YOU WIN!" breaks out
+      tl.set("#s-res", { x: 0, opacity: 0 }, 6.3);
+      tl.set(".sb-time", { opacity: 1 }, 6.3);
+      tl.to("#s-res", { opacity: 1, duration: 0.2 }, 6.3);
+      tl.to("#s-q", { opacity: 0, duration: 0.2 }, 6.3);
+      const RC = { scale: 1.05, x: 0, y: 152 };
+      tl.to("#phone", Object.assign({}, RC, { duration: 0.5, ease: "power3.inOut" }), 6.3);
+      capOut("#cap3", 6.25);
+      const [wx, wy] = toStage(16, 390, RC), ws = SC * RC.scale;
+      const WS = 2.5, wxBig = 540 - 185 * WS, wyBig = 360;
+      tl.set("#bo-win", { x: wx, y: wy, scale: ws, opacity: 0, filter: "brightness(0) invert(1)" }, 6.4);
+      tl.to("#bo-win", { opacity: 1, x: wxBig, y: wyBig, scale: WS, duration: 0.45, ease: "back.out(1.6)" }, 6.42);
+      tl.set("#burst", { y: -80 }, 6.4);
+      sparks.forEach((p, i) => tl.fromTo(p.el, { x: 0, y: 0, opacity: 1, rotation: 0, scale: 1 },
+        { x: p.x, y: p.y + 60, rotation: p.rot, opacity: 0, scale: 0.5, duration: 0.9, ease: "power3.out", immediateRender: false }, 6.46 + (i % 3) * 0.02));
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.12, duration: 0.05, immediateRender: false }, 6.44);
+      tl.to("#flash", { opacity: 0, duration: 0.3 }, 6.49);
+      tl.to("#res-pill1", { opacity: 1, duration: 0.25 }, 6.6);
+      tl.to("#res-pill2", { opacity: 1, duration: 0.25 }, 6.68);
+      tl.to("#bo-win", { x: wx, y: wy, scale: ws, filter: "brightness(1) invert(0)", duration: 0.25, ease: "power3.in" }, 7.4);
+      tl.set("#bo-win", { opacity: 0 }, 7.65);
+      tl.set("#res-win-in", { opacity: 1 }, 7.65);
+      cam(201, 802, 1.35, 7.62, 0.4, "power3.inOut", 1400);
+      tl.to("#scrim", { height: 800, duration: 0.4, ease: "power3.inOut" }, 7.62);
+      tl.to("#scrim", { height: 620, duration: 0.4 }, 8.1);
+      tap(145, 802, 7.7, 7.98);
+      capIn("#cap4", 7.55);
+      capOut("#cap4", 8.05);
+
+      // ===== S5 History (8.1–9.1) — push in, phone settles back to normal size, cards stagger
+      push("#s-res", "#s-hist", 8.1, 0.4);
+      tl.to("#phone", { scale: 1, x: 0, y: 0, duration: 0.55, ease: "power2.inOut" }, 8.1);
+      capIn("#cap5", 8.2);
+      ["#h1", "#h2", "#h3"].forEach((id, i) => tl.fromTo(id, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 8.35 + i * 0.1));
+
+      // ===== End timing marker (pushed to the very end by the later shiftChildren calls)
+      capOut("#cap5", 9.05);
+      tl.to({}, { duration: 0.01 }, 9.98);
+
+      // ===== Eliminate demo (swipe left) — inserted at 4.2, rest of the timeline shifted by DT
+      const DT = 1.4;
+      tl.shiftChildren(DT, false, 4.15);
+      const [ex, ey] = toStage(15.5, 397, QC);
+      const LIFT2 = 2.0, eLX = 540 - 185.5 * LIFT2, eLY = ly, SL = 55, efx = eLX + 300 * LIFT2, efy = eLY + 25 * LIFT2;
+      tl.set("#elim-cover", { opacity: 1 }, 4.2);
+      tl.set("#bo-elim", { x: ex, y: ey, scale: os, rotation: 0, opacity: 1 }, 4.2);
+      tl.to("#stage", { filter: "brightness(0.93) saturate(0.85)", duration: 0.3 }, 4.2);
+      tl.to("#bo-elim", { x: eLX, y: eLY, scale: LIFT2, duration: 0.3, ease: "back.out(1.5)" }, 4.2);
+      tl.to("#bo-hint2", { opacity: 1, duration: 0.15 }, 4.35);
+      tl.set("#bo-touch", { x: efx, y: efy + 40 }, 4.3);
+      tl.to("#bo-touch", { opacity: 1, y: efy, duration: 0.15, ease: "power2.out" }, 4.4);
+      tl.to("#bo-touch .dot", { scale: 0.8, duration: 0.08 }, 4.52);
+      tl.to("#bo-touch", { x: efx - SL * LIFT2, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-elim .slide", { x: -SL, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-elim", { rotation: -2.5, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-hint2", { opacity: 0, duration: 0.15 }, 4.55);
+      tl.to("#bo-elim .strike", { width: 317, duration: 0.3, ease: "none" }, 4.98);
+      tl.to("#bo-elim .dim", { opacity: 0.5, duration: 0.3 }, 4.98);
+      tl.to("#bo-touch", { opacity: 0, duration: 0.12 }, 5.0);
+      tl.to("#bo-touch .dot", { scale: 1, duration: 0.1 }, 5.0);
+      tl.to("#bo-elim .undo", { opacity: 1, duration: 0.2 }, 5.25);
+      tl.to("#bo-elim .slide", { x: 0, duration: 0.2, ease: "power2.out" }, 5.35);
+      tl.to("#bo-elim", { rotation: 0, duration: 0.2, ease: "power2.out" }, 5.35);
+      tl.to("#bo-elim", { x: ex, y: ey, scale: os, duration: 0.25, ease: "power3.in" }, 5.5);
+      tl.set("#q-elim", { opacity: 1 }, 5.75);
+      tl.set("#bo-elim", { opacity: 0 }, 5.75);
+
+      // ===== Step 06–08 (10.6–18.2) — inserted after the history; end card shifted by DT2
+      const DT2 = 7.7;
+      tl.shiftChildren(DT2, false, 10.4);
+      gsap.set(["#s-hist2", "#s-det"], { x: W });
+      gsap.set(".sheet", { y: 360 });
+      const HC = (sx, sy) => camState(sx, sy, 1.3, 1250);
+      const WIDE = { scale: 1.1, x: 0, y: 60 };
+      const camTo = (c, t, d = 0.55, ease = "power2.inOut") => tl.to("#phone", Object.assign({}, c, { duration: d, ease }), t);
+      const pop = (from, to, t, d = 0.36) => {
+        tl.set(to, { opacity: 1, x: -W * 0.3, filter: "brightness(0.45)" }, t);
+        tl.to(to, { x: 0, filter: "brightness(1)", duration: d, ease: "power3.inOut" }, t);
+        tl.to(from, { x: W, duration: d, ease: "power3.inOut" }, t);
+      };
+      const sheetUp = (id, t) => {
+        tl.to("#dim", { opacity: 0.25, duration: 0.35, ease: "power2.out" }, t);
+        tl.to(id, { y: 0, duration: 0.5, ease: "expo.out" }, t);
+      };
+      const sheetDown = (id, t) => {
+        tl.to(id, { y: 360, duration: 0.32, ease: "power3.in" }, t);
+        tl.to("#dim", { opacity: 0, duration: 0.3 }, t + 0.05);
+      };
+
+      // S6 Tap a question → details → explanation sheet
+      tl.set("#s-hist2", { x: 0 }, 10.5);
+      capOut("#cap5", 10.45);
+      capIn("#cap6", 10.6);
+      camTo(HC(200, 490), 10.55, 0.6);
+      tap(200, 490, 10.9, 11.3);
+      push("#s-hist2", "#s-det", 11.45, 0.4);
+      camTo(WIDE, 11.45, 0.6);
+      sheetUp("#sheet-e", 12.4);
+
+      // S7 back → history → View flashcard → flashcard sheet
+      sheetDown("#sheet-e", 13.4);
+      capOut("#cap6", 13.45);
+      capIn("#cap7", 13.6);
+      camTo(camState(110, 94, 1.2, 1000), 13.55, 0.5);
+      tap(24, 92, 13.8, 14.15);
+      pop("#s-det", "#s-hist2", 14.3);
+      camTo(HC(295, 574), 14.3, 0.6);
+      tap(295, 574, 14.65, 15.0);
+      camTo(WIDE, 15.15, 0.55);
+      sheetUp("#sheet-h", 15.15);
+
+      // S8 add the same question to review mode
+      sheetDown("#sheet-h", 16.15);
+      capOut("#cap7", 16.25);
+      capIn("#cap8", 16.4);
+      camTo(HC(107, 574), 16.3, 0.55);
+      tap(107, 574, 16.6, 16.95);
+      tl.fromTo("#flip", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, 17.0);
+      camTo({ scale: 1, x: 0, y: 0 }, 17.65, 0.45);
+      capOut("#cap8", 18.15);
+
+      // ===== Step 09–11 (18.2–24.2) — review mode; end card shifted by DT3
+      const DT3 = 6.0;
+      tl.shiftChildren(DT3, false, 18.1);
+      gsap.set("#s-home2", { opacity: 0 });
+      gsap.set("#s-rn", { x: W });
+      gsap.set("#s-ra", { opacity: 0, clipPath: "inset(560px 0px 0px 0px)" });
+
+      // S9 Home tab → Review mode row
+      capOut("#cap8", 18.15);
+      capIn("#cap9", 18.3);
+      camTo(camState(201, 803, 1.3, 1150), 18.2, 0.5);
+      tap(201, 803, 18.45, 18.8);
+      tl.to("#s-home2", { opacity: 1, duration: 0.2, ease: "power1.out" }, 18.95);
+      camTo(HC(201, 732), 19.0, 0.5);
+      tap(201, 732, 19.45, 19.8);
+      push("#s-home2", "#s-rn", 19.95, 0.4);
+
+      // S10 Show answer → answer sheet expands up
+      camTo(camState(200, 740, 1.25, 1250), 20.0, 0.55);
+      capOut("#cap9", 20.25);
+      capIn("#cap10", 20.4);
+      tap(200, 740, 20.85, 21.2);
+      tl.set("#s-ra", { opacity: 1 }, 21.35);
+      tl.to("#s-ra", { clipPath: "inset(0px 0px 0px 0px)", duration: 0.5, ease: "expo.out" }, 21.35);
+      camTo(WIDE, 21.35, 0.55);
+
+      // S11 rate it Easy → back in 4 days
+      capOut("#cap10", 21.85);
+      capIn("#cap11", 22.0);
+      camTo(HC(201, 737), 22.3, 0.55);
+      tap(344, 737, 22.75, 23.1);
+      tl.fromTo("#easy-on", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)", immediateRender: false }, 23.15);
+      tl.fromTo("#tip", { opacity: 0, y: 10, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2.2)", immediateRender: false }, 23.3);
+      camTo({ scale: 1, x: 0, y: 0 }, 23.7, 0.45);
+      capOut("#cap11", 24.15);
+
+      // ===== Step 12–14 (24.2–33.5) — textbook from history + from the nav = two open; end card shifted by DT4
+      const DT4 = 9.3;
+      tl.shiftChildren(DT4, false, 24.1);
+      gsap.set(["#s-hist4", "#s-list1", "#s-list2"], { opacity: 0 });
+      gsap.set(["#s-tb1", "#s-tb2"], { x: W });
+
+      // S12 History tab → topic link → CHF textbook
+      capOut("#cap11", 24.15);
+      capIn("#cap12", 24.3);
+      camTo(camState(120, 803, 1.3, 1150), 24.2, 0.5);
+      tap(120, 803, 24.45, 24.8);
+      tl.to("#s-hist4", { opacity: 1, duration: 0.2, ease: "power1.out" }, 24.95);
+      camTo(HC(112, 216), 25.0, 0.55);
+      tap(112, 216, 25.4, 25.8);
+      push("#s-hist4", "#s-tb1", 25.95, 0.4);
+      camTo(WIDE, 25.95, 0.6);
+
+      // S13 back → Textbook tab → Cardiology → ACS textbook
+      capOut("#cap12", 27.45);
+      capIn("#cap13", 27.6);
+      camTo(camState(110, 94, 1.2, 1000), 27.5, 0.5);
+      tap(24, 92, 27.75, 28.1);
+      pop("#s-tb1", "#s-hist4", 28.25);
+      camTo(camState(40, 803, 1.3, 1150), 28.25, 0.55);
+      tap(40, 803, 28.65, 29.0);
+      tl.to("#s-list1", { opacity: 1, duration: 0.2, ease: "power1.out" }, 29.15);
+      camTo(HC(300, 230), 29.2, 0.55);
+      tap(300, 230, 29.7, 30.05);
+      push("#s-list1", "#s-tb2", 30.2, 0.4);
+      camTo(WIDE, 30.2, 0.6);
+
+      // S14 back to the list — badge now 2
+      tap(24, 92, 31.2, 31.55);
+      pop("#s-tb2", "#s-list2", 31.7);
+      capOut("#cap13", 31.85);
+      capIn("#cap14", 32.0);
+      camTo(camState(250, 200, 1.35, 1050), 31.9, 0.55);
+      tl.fromTo("#ring2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.5)", immediateRender: false }, 32.35);
+      tl.to("#ring2", { scale: 1.25, duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, 32.75);
+      camTo({ scale: 1, x: 0, y: 0 }, 33.1, 0.4);
+      capOut("#cap14", 33.45);
+
+      // ===== Step 15–17 (33.5–43.0) — leaderboards, university filter, profile; new end card at 43.0
+      const DT5 = 9.5;
+      tl.shiftChildren(DT5, false, 33.4);
+      gsap.set(["#s-lbw", "#s-lba", "#s-prof"], { opacity: 0 });
+      gsap.set("#s-home3", { x: W });
+      gsap.set("#sheet-u", { y: 600 });
+      gsap.set("#end-chip", { display: "none" });
+
+      // S15 trophy → weekly leaderboard
+      capOut("#cap14", 33.45);
+      capIn("#cap15", 33.6);
+      camTo(camState(281, 803, 1.2, 1150), 33.5, 0.45);
+      tap(281, 803, 33.6, 33.95);
+      tl.to("#s-lbw", { opacity: 1, duration: 0.2, ease: "power1.out" }, 34.1);
+      camTo(WIDE, 34.1, 0.6);
+      camTo(camState(201, 470, 1.15, 1200), 34.9, 1.2, "sine.inOut");
+
+      // S16 View by… → university sheet → Brunel → filter applied
+      capOut("#cap15", 36.25);
+      capIn("#cap16", 36.4);
+      camTo(camState(201, 94, 1.2, 1000), 36.2, 0.5);
+      tap(300, 94, 36.5, 36.85);
+      tl.to("#dim2", { opacity: 0.25, duration: 0.35, ease: "power2.out" }, 37.0);
+      tl.to("#sheet-u", { y: 0, duration: 0.5, ease: "expo.out" }, 37.0);
+      camTo(camState(201, 398, 1.25, 1250), 37.1, 0.5);
+      tap(200, 396, 37.5, 37.85);
+      camTo(camState(201, 558, 1.2, 1250), 38.0, 0.45);
+      tap(150, 558, 38.35, 38.7);
+      tl.fromTo("#pick", { opacity: 0 }, { opacity: 1, duration: 0.12, immediateRender: false }, 38.7);
+      tl.to("#sheet-u", { y: 600, duration: 0.32, ease: "power3.in" }, 38.9);
+      tl.to("#dim2", { opacity: 0, duration: 0.3 }, 38.95);
+      tl.to("#s-lba", { opacity: 1, duration: 0.25, ease: "power1.out" }, 39.1);
+      camTo(WIDE, 39.0, 0.55);
+
+      // S17 profile → badges
+      capOut("#cap16", 39.85);
+      capIn("#cap17", 40.0);
+      camTo(camState(361, 803, 1.2, 1150), 39.9, 0.45);
+      tap(361, 803, 40.15, 40.5);
+      tl.to("#s-prof", { opacity: 1, duration: 0.2, ease: "power1.out" }, 40.65);
+      camTo(WIDE, 40.65, 0.55);
+      camTo(camState(201, 330, 1.5, 1150), 41.6, 0.5);
+      capOut("#cap17", 42.75);
+
+      // End card (43.0–43.9) — back to Home, push into the MedRoyale banner, tagline above
+      push("#s-prof", "#s-home3", 42.85, 0.4);
+      tl.to("#scrim", { opacity: 0, duration: 0.3 }, 42.85);
+      camTo({ scale: 1.05, x: 0, y: 60 }, 42.85, 0.4);
+      camTo(camState(201, 357, 1.9, 1380), 43.2, 0.55, "power3.inOut");
+      tl.fromTo("#end", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", immediateRender: false }, 43.5);
+tl.set("#glare", { width: 756, height: 1644 }, 0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
