@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MedRoyale Light Storyboard</title>
+<title>MedRoyale Light Storyboard v2</title>
 <style>
   :root { --bg: #f3f5fb; --card: #ffffff; --ink: #0f1222; --muted: #5b6180; --line: #e3e5ec; --primary: #2b3bcd; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1120; --card: #181b2e; --ink: #eef0fa; --muted: #9aa0c0; --line: #2a2e48; --primary: #7b8bff; } }
@@ -39,13 +39,13 @@
   <h1>MedRoyale flow: light screens, dark background</h1>
   <div class="sub">Frame-by-frame preview before rendering the video. Click any frame to enlarge.</div>
   <div class="meta">
-    <div class="pill"><b>43.9s</b> · 9:16 · 1080×1920</div>
+    <div class="pill"><b>58.25s</b> · 9:16 · 1080×1920</div>
     <div class="pill">Source: Figma “Ngalcer” (light theme)</div>
     <div class="pill">Camera: gentle 1.3× moves, one zoom-out</div>
     <div class="pill">Audio: 120bpm beat + tap/whoosh/ping SFX</div>
   </div>
 
-  <section class="scene"><h2><span>Step 01</span> Home <em>0.0 – 1.4s</em></h2>
+  <section class="scene"><h2><span>Step 01</span> Home <em>8 – 9.4s</em></h2>
     <div class="grid">
       <div class="f"><img src="frames/f00.jpg" alt="0.3s"><div class="b"><span class="t">0.3s</span><p>Phone rises in, headline “Find a match” wipes up.</p><div class="cam">Camera: wide</div></div></div>
       <div class="f"><img src="frames/f01.jpg" alt="0.9s"><div class="b"><span class="t">0.9s</span><p>Slow push toward the Find match card, finger moves in.</p><div class="cam">Camera: 1.0 → 1.35×</div></div></div>
@@ -53,7 +53,7 @@
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 02</span> Finding match <em>1.4 – 3.5s</em></h2>
+  <section class="scene"><h2><span>Step 02</span> Finding match <em>9.4 – 11.5s</em></h2>
     <div class="grid">
       <div class="f"><img src="frames/f03.jpg" alt="1.6s"><div class="b"><span class="t">1.6s</span><p>iOS-style push to Finding Match. Headline “No match? Play a bot”.</p><div class="cam">Camera: holds 1.3×</div></div></div>
       <div class="f"><img src="frames/f04.jpg" alt="2.1s"><div class="b"><span class="t">2.1s</span><p>Timer counts 3s → 7s, pill pulses on each tick.</p><div class="cam">SFX: tick every 0.3s</div></div></div>
@@ -62,132 +62,164 @@
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 03</span> Swipe to answer <em>3.5 – 7.7s</em></h2>
+  <section class="scene"><h2><span>Step 03</span> Swipe to answer <em>11.5 – 17.7s · question = the 72-year-old (CHF), layout from Figma 463:4414 (no gap under the header)</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f07.jpg" alt="3.8s"><div class="b"><span class="t">3.8s</span><p>Zoom-through into the question, headline “Swipe to answer”.</p><div class="cam">Camera: one move to options</div></div></div>
-      <div class="f"><img src="frames/f20.jpg" alt="4.8s"><div class="b"><span class="t">4.8s</span><p>NEW — swipe left to eliminate: first answer lifts out, finger drags left, card slides to reveal a red ✕. Hint: “Swipe left to eliminate”.</p><div class="cam">Breakout ×2.0</div></div></div>
-      <div class="f"><img src="frames/f21.jpg" alt="5.3s"><div class="b"><span class="t">5.3s</span><p>NEW — a strikethrough draws across the answer, text dims, undo ↺ appears. Card drops back into its slot, still struck.</p><div class="cam">SFX: soft swipe</div></div></div>
-      <div class="f"><img src="frames/f08.jpg" alt="5.9s"><div class="b"><span class="t">5.9s</span><p>“Transabdominal ultrasound” lifts out, hint “Swipe right to answer” (now in a white pill so it doesn’t clash with the text under it). Eliminated answer stays struck.</p><div class="cam">Breakout ×2.2</div></div></div>
-      <div class="f"><img src="frames/f09.jpg" alt="6.2s"><div class="b"><span class="t">6.2s</span><p>Finger drags right, green fills from the left.</p><div class="cam">SFX: swipe whoosh</div></div></div>
-      <div class="f"><img src="frames/f10.jpg" alt="6.6s"><div class="b"><span class="t">6.6s</span><p>Swipe completes, ✓ pops. Card is now cropped exactly to the Figma option (455–506px, full green stroke, no white line underneath).</p><div class="cam">SFX: ping</div></div></div>
-      <div class="f"><img src="frames/f11.jpg" alt="7.3s"><div class="b"><span class="t">7.3s</span><p>Card snaps back and drops into its slot.</p><div class="cam">Camera: holds</div></div></div>
-      <div class="f"><img src="frames/f12.jpg" alt="7.6s"><div class="b"><span class="t">7.6s</span><p>Answer locked green, “+20” pops by the score.</p><div class="cam">Score 0 → 20</div></div></div>
+      <div class="f"><img src="frames/f07.jpg" alt="3.9s"><div class="b"><span class="t">3.9s</span><p>Zoom-through into the question, headline “Swipe to answer”.</p><div class="cam">Camera: one move to options</div></div></div>
+      <div class="f"><img src="frames/f20.jpg" alt="4.9s"><div class="b"><span class="t">4.9s</span><p>NEW — swipe left to eliminate: first answer (COPD) lifts out, finger drags left, card slides to reveal a red ✕. Hint: “Swipe left to eliminate”.</p><div class="cam">Breakout ×2.0</div></div></div>
+      <div class="f"><img src="frames/f21.jpg" alt="6.4s"><div class="b"><span class="t">6.4s</span><p>A thin strikethrough draws across the answer (like the Figma “Excluded” frame, text stays dark), undo ↺ appears. Card drops back into its slot, still struck.</p><div class="cam">SFX: soft swipe</div></div></div>
+      <div class="f"><img src="frames/f08.jpg" alt="7.0s"><div class="b"><span class="t">7.0s</span><p>“Congestive cardiac failure” (the correct answer) lifts out, hint “Swipe right to answer” (now in a white pill so it doesn’t clash with the text under it). Eliminated answer stays struck.</p><div class="cam">Breakout ×2.2</div></div></div>
+      <div class="f"><img src="frames/f09.jpg" alt="8.1s"><div class="b"><span class="t">8.1s</span><p>Finger drags right, green fills from the left.</p><div class="cam">SFX: swipe whoosh</div></div></div>
+      <div class="f"><img src="frames/f10.jpg" alt="8.7s"><div class="b"><span class="t">8.7s</span><p>Swipe completes, ✓ pops. Card is now cropped exactly to the Figma option (455–506px, full green stroke, no white line underneath).</p><div class="cam">SFX: ping</div></div></div>
+      <div class="f"><img src="frames/f11.jpg" alt="9.2s"><div class="b"><span class="t">9.2s</span><p>Card snaps back and drops into its slot.</p><div class="cam">Camera: holds</div></div></div>
+      <div class="f"><img src="frames/f12.jpg" alt="9.6s"><div class="b"><span class="t">9.6s</span><p>Answer locked green, “+20” pops by the score.</p><div class="cam">Score 0 → 20</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 04</span> Result <em>7.7 – 9.5s</em></h2>
+  <section class="scene"><h2><span>Result</span> YOU WIN <em>17.7 – 20.15s · simplified, no caption</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f13.jpg" alt="8.3s"><div class="b"><span class="t">8.3s</span><p>The one zoom-out: phone steps back (now scale 1.05, ~59% of frame width), “YOU WIN!” bursts out bigger (2.5×, was 2.3×) with sparks.</p><div class="cam">SFX: bass impact + sparkle</div></div></div>
-      <div class="f"><img src="frames/f14.jpg" alt="8.6s"><div class="b"><span class="t">8.6s</span><p>“YOU WIN!” holds for about a second.</p><div class="cam">Camera: holds 1.05× (was 0.82×)</div></div></div>
-      <div class="f"><img src="frames/f19.jpg" alt="9.2s"><div class="b"><span class="t">9.2s</span><p>YOU WIN text returns into the phone, headline “Win or learn”. Finger moves toward “Question history”, camera starts pushing in.</p><div class="cam">Camera: 1.05× → 1.35×, centered on the button</div></div></div>
-      <div class="f"><img src="frames/f15.jpg" alt="9.4s"><div class="b"><span class="t">9.4s</span><p>Focus on the tap: phone fills ~76% of frame width, ripple on “Question history”. Top scrim gets taller so the headline stays clean.</p><div class="cam">SFX: click</div></div></div>
+      <div class="f"><img src="frames/v00.jpg" alt="10.4s"><div class="b"><span class="t">10.4s</span><p>Straight from the answer into the phone’s result screen, camera goes directly to the middle (no zoom-out). <b>YOU WIN!</b> pops in with the score pills.</p><div class="cam">Camera: 1.45× on the YOU WIN area · SFX: pop + sparkle</div></div></div>
+      <div class="f"><img src="frames/v01.jpg" alt="11.9s"><div class="b"><span class="t">11.9s</span><p>Camera moves down to the buttons, finger heads to <b>Question history</b>.</p><div class="cam">Camera: 1.35× on the button</div></div></div>
+      <div class="f"><img src="frames/v02.jpg" alt="12.05s"><div class="b"><span class="t">12.05s</span><p>Tap on Question history, then push to the history screen.</p><div class="cam">SFX: click</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 05</span> Question history <em>9.5 – 10.6s</em></h2>
+  <section class="scene"><h2><span>Step 04</span> Review every question <em>20.15 – 21.25s · release-6 history layout</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f16.jpg" alt="10.2s"><div class="b"><span class="t">10.2s</span><p>Push to Question History, cards stagger in. Headline “Review every question”. Filter is now blue and the 64-year-old man card shows “Review mode +”, matching the boss’s frame for Step 06–08.</p><div class="cam">Camera: back to 1.0×</div></div></div>
+      <div class="f"><img src="frames/r00.jpg" alt="12.9s"><div class="b"><span class="t">12.9s</span><p>Question history in the new layout (no Sort/Filter row). Headline “Review every question”. Card 1 is <b>Acute cholangitis</b> (64-year-old man, 20 ✓), card 2 is <b>Chronic heart failure</b> (72-year-old woman, 0 ✗). Both show Review mode +.</p><div class="cam">Camera: 1.0×</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 06</span> Tap a question <em>10.6 – 13.6s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 05</span> Tap a question <em>21.25 – 26.75s · REVISED (release 6)</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f22.jpg" alt="11.25s"><div class="b"><span class="t">11.3s</span><p>Camera pushes in on the question card (the 64-year-old man, score 0). Finger taps it, ripple. Caption “Tap a question”.</p><div class="cam">Camera: 1.0× → 1.3× on the card</div></div></div>
-      <div class="f"><img src="frames/f23.jpg" alt="12s"><div class="b"><span class="t">12.0s</span><p>iOS push to <b>Question details</b> (Figma 308:237). Shows the answer he picked in red and the correct one in green.</p><div class="cam">Camera: back to 1.1×</div></div></div>
-      <div class="f"><img src="frames/f24.jpg" alt="12.95s"><div class="b"><span class="t">12.4s</span><p>The <b>explanation</b> sheet slides up over the details (Figma 310:2756), background dims. Text rewritten to fit this question: “Ultrasound comes first: it is quick, non-invasive and radiation-free…”.</p><div class="cam">SFX: soft pop</div></div></div>
+      <div class="f"><img src="frames/r01.jpg" alt="13.95s"><div class="b"><span class="t">13.95s</span><p>Camera pushes onto the second card (Chronic heart failure, 72-year-old woman, 0 ✗) and the finger taps the question. Caption “Tap a question”.</p><div class="cam">Camera: 1.3× on the card · SFX: click</div></div></div>
+      <div class="f"><img src="frames/r02.jpg" alt="14.85s"><div class="b"><span class="t">14.85s</span><p>Push to <b>Question details</b> with the 72-year-old woman’s question. The bottom sheet peeks up with its three tabs: Explanation, Flashcard, Comments (14).</p><div class="cam">Camera: 1.1× · SFX: soft pop</div></div></div>
+      <div class="f"><img src="frames/r03.jpg" alt="15.35s"><div class="b"><span class="t">15.35s</span><p>Finger swipes the sheet up, background dims.</p><div class="cam">SFX: soft swipe</div></div></div>
+      <div class="f"><img src="frames/r04.jpg" alt="16.3s"><div class="b"><span class="t">16.3s</span><p><b>Explanation</b> tab, fully open: the real explanation for every answer (Figma 448:3427 text). Held ~1.1s so it can be read.</p><div class="cam">Camera: 1.2× on the text</div></div></div>
+      <div class="f"><img src="frames/r05.jpg" alt="17.9s"><div class="b"><span class="t">17.9s</span><p>Finger taps the <b>comments</b> tab (14): meera_y5’s tip, replies from ikhsansdq and jkwan.med (Figma 448:3540).</p><div class="cam">Camera: 1.2× · SFX: click + pop</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 07</span> Open the flashcard <em>13.6 – 16.4s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 06</span> Open the flashcard <em>26.75 – 28.85s · REVISED</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f25.jpg" alt="14.1s"><div class="b"><span class="t">14.15s</span><p>Sheet slides down, finger taps the back arrow ‹ (zoom on the top-left). Caption “Open the flashcard”.</p><div class="cam">Camera: 1.2× on the arrow</div></div></div>
-      <div class="f"><img src="frames/f26.jpg" alt="14.95s"><div class="b"><span class="t">15.0s</span><p>Back on Question history. Finger taps <b>View flashcard</b> on the same question’s card (the 64-year-old man).</p><div class="cam">Camera: 1.3× on the button</div></div></div>
-      <div class="f"><img src="frames/f27.jpg" alt="15.75s"><div class="b"><span class="t">15.15s</span><p>The <b>flashcard</b> sheet slides up over the history (Figma 310:2836). Text rewritten to match: “What is the first-line imaging test for suspected ascending cholangitis?”</p><div class="cam">Camera: 1.1×</div></div></div>
+      <div class="f"><img src="frames/r06.jpg" alt="19.0s"><div class="b"><span class="t">19.0s</span><p>Sheet slides down, finger taps the back arrow ‹. Caption “Open the flashcard”.</p><div class="cam">Camera: 1.2× on the arrow</div></div></div>
+      <div class="f"><img src="frames/r07.jpg" alt="19.8s"><div class="b"><span class="t">19.8s</span><p>Back on Question history. Finger taps <b>View flashcard</b> on the same card (72-year-old woman).</p><div class="cam">Camera: 1.3× on the button</div></div></div>
+      <div class="f"><img src="frames/r08.jpg" alt="20.6s"><div class="b"><span class="t">20.6s</span><p>The flashcard sheet peeks up and shows <b>only the front</b>: “What are the typical chest X-ray findings in heart failure?” (Figma 413:1212). The bottom nav stays visible under the sheet, like on every other screen.</p><div class="cam">Camera: 1.15× · SFX: pop</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 08</span> Add to review mode <em>16.4 – 18.2s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 07</span> Like it? <em>28.85 – 31.05s · NEW</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f28.jpg" alt="16.9s"><div class="b"><span class="t">16.95s</span><p>Sheet slides down. Finger taps <b>Review mode +</b> on the same question (the 64-year-old man). Caption “Add to review mode”.</p><div class="cam">Camera: 1.3× on the button</div></div></div>
-      <div class="f"><img src="frames/f29.jpg" alt="17.5s"><div class="b"><span class="t">17.0s</span><p>The button flips to red <b>Remove −</b> with a small pop (pixels from the original Figma frame 308:299). Camera eases back to 1.0×.</p><div class="cam">SFX: pop + confirm</div></div></div>
+      <div class="f"><img src="frames/r09.jpg" alt="21.3s"><div class="b"><span class="t">21.3s</span><p>Finger swipes the flashcard sheet up.</p><div class="cam">SFX: soft swipe</div></div></div>
+      <div class="f"><img src="frames/r10.jpg" alt="22.4s"><div class="b"><span class="t">22.4s</span><p>The <b>answer</b> is revealed under the question: alveolar oedema, B-lines, cardiomegaly, upper lobe diversion, effusions, fissure fluid (Figma 413:1390). No more blank space, and the bottom nav stays visible.</p><div class="cam">Camera: 1.15×</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 09</span> Back, open review mode <em>18.2 – 20.4s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 08</span> Add it to review mode <em>31.05 – 33.25s · REVISED</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f30.jpg" alt="18.75s"><div class="b"><span class="t">18.8s</span><p>Back out of the history: finger taps Home in the bottom nav. Caption “Open review mode”.</p><div class="cam">Camera: 1.3× on the nav bar</div></div></div>
-      <div class="f"><img src="frames/f31.jpg" alt="19.75s"><div class="b"><span class="t">19.8s</span><p>Home (Figma 308:2340). Finger taps the <b>Review mode</b> row (“Spaced-repetition made effortless”). Weekly Rank now reads #12.</p><div class="cam">Camera: 1.3× on the row</div></div></div>
+      <div class="f"><img src="frames/r11.jpg" alt="23.7s"><div class="b"><span class="t">23.7s</span><p>Sheet slides down. Finger taps <b>Review mode +</b> on the same card. Caption “Add it to review mode”.</p><div class="cam">Camera: 1.3× on the button · SFX: click</div></div></div>
+      <div class="f"><img src="frames/r12.jpg" alt="24.3s"><div class="b"><span class="t">24.3s</span><p>The button flips to red <b>Remove −</b> with a small pop.</p><div class="cam">SFX: pop + confirm</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 10</span> Flip the flashcard <em>20.4 – 22.0s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 09</span> Open review mode <em>33.25 – 35.15s</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f32.jpg" alt="21.15s"><div class="b"><span class="t">21.2s</span><p>Review mode (Figma 308:2507): the flashcard question, “Remove flashcard” pill, “Show answer” sheet. Finger taps <b>Show answer</b>.</p><div class="cam">Camera: 1.25×</div></div></div>
+      <div class="f"><img src="frames/r13.jpg" alt="25.6s"><div class="b"><span class="t">25.6s</span><p>Finger taps Home in the bottom nav. Caption “Open review mode”.</p><div class="cam">Camera: 1.3× on the nav bar</div></div></div>
+      <div class="f"><img src="frames/r14.jpg" alt="26.4s"><div class="b"><span class="t">26.4s</span><p>Home. Finger taps the <b>Review mode</b> row, then push to review mode.</p><div class="cam">Camera: 1.3× on the row</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 11</span> Rate it: Easy <em>22.0 – 24.2s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 10</span> Open it <em>35.15 – 37.05s · RENAMED, swipe matched to the real app recording</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f33.jpg" alt="21.9s"><div class="b"><span class="t">21.35s</span><p>The answer sheet expands up from “Show answer”. Answer revealed (Figma 308:2582) with the rating buttons at the bottom: Again 20m, Hard 15d, Good 1mo, Easy. Caption “Rate it: Easy”.</p><div class="cam">Camera: back to 1.1×</div></div></div>
-      <div class="f"><img src="frames/f34.jpg" alt="23.05s"><div class="b"><span class="t">23.1s</span><p>Camera pushes toward the buttons, finger taps <b>Easy</b>. Label above it reads <b>4d</b>.</p><div class="cam">Camera: 1.3× on the buttons</div></div></div>
-      <div class="f"><img src="frames/f35.jpg" alt="23.6s"><div class="b"><span class="t">23.3s</span><p>Easy pressed (dark fill), a green pill confirms <b>“Back in 4 days”</b>. SFX: pop + ping.</p><div class="cam">SFX: pop + ping</div></div></div>
+      <div class="f"><img src="frames/r15.jpg" alt="27.6s"><div class="b"><span class="t">27.6s</span><p>Review mode (Figma 448:3979) with the <b>same flashcard</b> we just viewed. The finger rests on the “Show answer” handle. Caption “Open it”.</p><div class="cam">Camera: 1.25×</div></div></div>
+      <div class="f"><img src="frames/r22.jpg" alt="27.92s"><div class="b"><span class="t">27.92s</span><p>The <b>sheet itself rises</b> with its title and answer, covering the question; the rating row (20m / 15d / 1mo / 2.2mo) fades in underneath, like in the recording (Screen Recording 22-25-41).</p><div class="cam">Motion: 0.52s, fast in the middle, slow at the top · SFX: soft swipe</div></div></div>
+      <div class="f"><img src="frames/r16.jpg" alt="28.7s"><div class="b"><span class="t">28.7s</span><p>The sheet settles (tiny overshoot, ~8pt) and shows the same six findings.</p><div class="cam">Camera: 1.1×</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 12</span> Open the textbook <em>24.2 – 27.6s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 11</span> Rate it: Easy <em>37.05 – 38.85s</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f36.jpg" alt="24.6s"><div class="b"><span class="t">24.6s</span><p>Back out of review mode: finger taps the History icon in the bottom nav. Caption “Open the textbook”.</p><div class="cam">Camera: 1.3× on the nav bar</div></div></div>
-      <div class="f"><img src="frames/f37.jpg" alt="25.6s"><div class="b"><span class="t">25.6s</span><p>Question history. Finger taps the topic link <b>Chronic heart failure</b> (book icon) on the first card.</p><div class="cam">Camera: 1.3× on the link</div></div></div>
-      <div class="f"><img src="frames/f38.jpg" alt="26.8s"><div class="b"><span class="t">25.95s</span><p>The <b>Chronic heart failure</b> textbook opens. Built on a temp clone of Figma 313:3591 (menu hidden): the title is changed and the page content is rebuilt as CHF notes (causes, symptoms, chest X-ray ABCDE, investigations, first-line management) so it reads differently from the ACS textbook.</p><div class="cam">Camera: 1.1×</div></div></div>
+      <div class="f"><img src="frames/r17.jpg" alt="29.6s"><div class="b"><span class="t">29.6s</span><p>Camera pushes to the buttons, finger taps <b>Easy</b>. Labels above read 20m / 15d / 1mo / <b>2.2mo</b> (Figma 448:4054).</p><div class="cam">Camera: 1.3× on the buttons · SFX: click</div></div></div>
+      <div class="f"><img src="frames/r18.jpg" alt="30.4s"><div class="b"><span class="t">30.4s</span><p>Easy pressed (dark fill), a green pill confirms <b>“Back in 2.2 months”</b>.</p><div class="cam">SFX: pop + ping</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 13</span> Open another textbook <em>27.6 – 32.0s · NEW, in the composition</em></h2>
+  <section class="scene"><h2><span>Step 12</span> Open the textbook <em>38.85 – 42.25s</em></h2>
     <div class="grid">
-      <div class="f"><img src="frames/f39.jpg" alt="28.0s"><div class="b"><span class="t">28.0s</span><p>Finger taps back ‹ on the textbook. Caption “Open another one”.</p><div class="cam">Camera: 1.2× on the arrow</div></div></div>
-      <div class="f"><img src="frames/f40.jpg" alt="29.0s"><div class="b"><span class="t">29.0s</span><p>Back on Question history. Finger taps <b>Textbook</b> in the bottom nav (book icon, far left).</p><div class="cam">Camera: 1.2× on the nav bar</div></div></div>
-      <div class="f"><img src="frames/f41.jpg" alt="30.0s"><div class="b"><span class="t">30.0s</span><p>Textbook list “Speciality” (Figma 313:3733). The book icon at the top already shows a <b>1</b> (the textbook opened from history). Finger taps <b>Cardiology</b>.</p><div class="cam">Camera: 1.2×</div></div></div>
-      <div class="f"><img src="frames/f42.jpg" alt="31.0s"><div class="b"><span class="t">31.0s</span><p>A different textbook opens: Acute coronary syndrome (Figma 313:3591, menu hidden), with the Original / Editable tabs and the formatting bar.</p><div class="cam">Camera: 1.1×</div></div></div>
+      <div class="f"><img src="frames/r19.jpg" alt="31.85s"><div class="b"><span class="t">31.5s</span><p>Finger taps the <b>Question History</b> button in the bottom nav. Caption “Open the textbook”.</p><div class="cam">Camera: 1.3× on the nav bar</div></div></div>
+      <div class="f"><img src="frames/r20.jpg" alt="32.7s"><div class="b"><span class="t">32.35s</span><p>Question history. Finger taps the topic link <b>Chronic heart failure</b>.</p><div class="cam">Camera: 1.3× on the link</div></div></div>
+      <div class="f"><img src="frames/r21.jpg" alt="33.9s"><div class="b"><span class="t">33.55s</span><p>The real <b>Chronic heart failure</b> textbook (Figma 413:2112). Bottom nav stays, Question History highlighted.</p><div class="cam">Camera: 1.1×</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>Step 13</span> Open another textbook <em>42.25 – 46.85s · UPDATED</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/h00.jpg" alt="35.2s"><div class="b"><span class="t">34.85s</span><p>Finger taps the <b>Textbook</b> button in the bottom nav. Caption “Open another one”.</p><div class="cam">Camera: 1.3× on the nav bar</div></div></div>
+      <div class="f"><img src="frames/h01.jpg" alt="36.2s"><div class="b"><span class="t">35.85s</span><p>Speciality list (Figma 413:1960). Finger taps <b>Cardiology</b>.</p><div class="cam">Camera: 1.3×</div></div></div>
+      <div class="f"><img src="frames/h02.jpg" alt="37.2s"><div class="b"><span class="t">36.85s</span><p>Cardiology topics (Figma 413:2246). Finger taps <b>Acute coronary syndrome</b>.</p><div class="cam">Camera: 1.2×</div></div></div>
+      <div class="f"><img src="frames/h03.jpg" alt="38.4s"><div class="b"><span class="t">38.05s</span><p>The <b>real Acute coronary syndrome</b> textbook (Figma 423:2988, menu hidden, bottom nav added from the other textbook frame). Replaces the rewritten Acute heart failure page. Nav stays, Textbook highlighted.</p><div class="cam">Camera: 1.1×</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>Step 14</span> Two at once <em>46.85 – 50.05s</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/h04.jpg" alt="39.8s"><div class="b"><span class="t">39.45s</span><p>Tap the <b>Question History</b> button. Caption “Two at once”.</p><div class="cam">Camera: 1.2× on the two nav buttons</div></div></div>
+      <div class="f"><img src="frames/h05.jpg" alt="40.4s"><div class="b"><span class="t">40.05s</span><p>Chronic heart failure again (opened from history).</p><div class="cam">Camera: holds</div></div></div>
+      <div class="f"><img src="frames/h06.jpg" alt="40.7s"><div class="b"><span class="t">40.35s</span><p>Tap the <b>Textbook</b> button.</p><div class="cam">SFX: click</div></div></div>
+      <div class="f"><img src="frames/h07.jpg" alt="41.5s"><div class="b"><span class="t">41.15s</span><p>Acute coronary syndrome again. The two textbooks stay open, one per nav button.</p><div class="cam">Camera: 1.1×</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>Step 15</span> Check the leaderboards <em>50.05 – 52.95s</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/g11.jpg" alt="42.95s"><div class="b"><span class="t">42.6s</span><p>Tap the trophy in the bottom nav. Caption “Check the leaderboards”.</p><div class="cam">Camera: 1.2× on the nav bar</div></div></div>
+      <div class="f"><img src="frames/g12.jpg" alt="44s"><div class="b"><span class="t">43.65s</span><p>Leaderboards / Weekly (Figma 325:4249).</p><div class="cam">Camera: 1.1×</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>Step 16</span> Find your university <em>52.95 – 57.15s · TYPING ADDED</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/h08.jpg" alt="46.7s"><div class="b"><span class="t">46.35s</span><p>The “Choose leaderboard view” sheet is up. Finger taps the search field.</p><div class="cam">Camera: 1.25×</div></div></div>
+      <div class="f"><img src="frames/h09.jpg" alt="46.95s"><div class="b"><span class="t">46.6s</span><p>Empty field with a blinking caret.</p><div class="cam">Typing starts at 43.0s</div></div></div>
+      <div class="f"><img src="frames/h10.jpg" alt="47.2s"><div class="b"><span class="t">46.85s</span><p>Typing: “m”, “ma”… one character every 0.14s (soft key ticks).</p><div class="cam">Camera: 1.25×</div></div></div>
+      <div class="f"><img src="frames/h11.jpg" alt="47.5s"><div class="b"><span class="t">47.15s</span><p>“manc” typed. The list is still the full list, results have not appeared yet.</p><div class="cam">Hold ~0.25s</div></div></div>
+      <div class="f"><img src="frames/h12.jpg" alt="47.9s"><div class="b"><span class="t">47.55s</span><p>Results appear: University of Manchester, Manchester Metropolitan University.</p><div class="cam">Camera: 1.2× on the first result</div></div></div>
+      <div class="f"><img src="frames/h13.jpg" alt="48.35s"><div class="b"><span class="t">48s</span><p>Finger taps <b>University of Manchester</b>, the row highlights.</p><div class="cam">SFX: click</div></div></div>
+      <div class="f"><img src="frames/h14.jpg" alt="49s"><div class="b"><span class="t">48.65s</span><p>Filter applied: chip reads <b>University of Manchester</b>.</p><div class="cam">Camera: back to 1.1×</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>Step 17</span> Display your badges → tier climb <em>57.15 – 60.55s · NEW TRANSITION</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/h15.jpg" alt="49.5s"><div class="b"><span class="t">49.15s</span><p>Tap Profile. Caption “Display your badges”.</p><div class="cam">Camera: 1.2× on the nav bar</div></div></div>
+      <div class="f"><img src="frames/h16.jpg" alt="50.9s"><div class="b"><span class="t">50.55s</span><p>Profile (Figma 415:2444). Camera pushes into the banner with the three badges.</p><div class="cam">Camera: 1.5× on the banner</div></div></div>
+      <div class="f"><img src="frames/h17.jpg" alt="51.6s"><div class="b"><span class="t">51.25s</span><p>Banner fills the view, badges are the focus.</p><div class="cam">Camera: 1.5×</div></div></div>
+      <div class="f"><img src="frames/h18.jpg" alt="52.05s"><div class="b"><span class="t">51.7s</span><p><b>Badges lift out of the phone</b> as one strip (same breakout language as the answer card and YOU WIN). Phone dims.</p><div class="cam">Breakout 3.2×</div></div></div>
+      <div class="f"><img src="frames/h19.jpg" alt="52.55s"><div class="b"><span class="t">52.2s</span><p>A navy circle grows from the badges (iris, same trick as the 15s promo) while the strip moves to the center.</p><div class="cam">Iris scale 0 → 18</div></div></div>
+      <div class="f"><img src="frames/h20.jpg" alt="52.8s"><div class="b"><span class="t">52.45s</span><p>The circle fills the frame, the strip swells and fades, the background becomes the tier scene.</p><div class="cam">SFX: pop + whoosh</div></div></div>
+      <div class="f"><img src="frames/h21.jpg" alt="53.05s"><div class="b"><span class="t">52.7s</span><p>Stone badge pops in, caption “Make your way to Diamond”.</p><div class="cam">Full-frame scene</div></div></div>
+    </div>
+    <div class="note"><h3>Transition ideas, profile → badges (A is built in this preview)</h3><ul>
+      <li><b>A. Lift-out + iris (built):</b> the three badges lift out of the banner, a navy circle grows from them and becomes the tier-climb background, the first badge “becomes” the Stone tier. It reuses two moves the video already has (breakout, iris from the 15s promo), so it feels like the same piece.</li>
+      <li><b>B. Dive into one badge:</b> camera keeps zooming into the left badge until its shield fills the frame (8×), then cross-dissolves into the big Stone badge. Fastest and simplest, but the zoom shows the badge art at low resolution.</li>
+      <li><b>C. Ribbon unroll:</b> the blue ribbon stretches wider and wider until it becomes the full navy background, badges slide to the center and scale up. Most graphic, but it needs the ribbon redrawn as vector, more work.</li>
+      <li>Recommendation: A. If it feels too long, I can shave 0.3s off the lift.</li></ul></div>
+  </section>
+  <section class="scene"><h2><span>Step 18</span> Make your way to Diamond <em>56.55 – 59s</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/h22.jpg" alt="53.6s"><div class="b"><span class="t">53.25s</span><p>Bronze, then Silver, Gold (one tier every 0.5s, a pop each). Streak line fills.</p><div class="cam">SFX: pop on each tier</div></div></div>
+      <div class="f"><img src="frames/h23.jpg" alt="54.2s"><div class="b"><span class="t">53.85s</span><p>Gold tier.</p><div class="cam">Full-frame scene</div></div></div>
+      <div class="f"><img src="frames/h24.jpg" alt="54.95s"><div class="b"><span class="t">54.6s</span><p>Diamond payoff: flash, shockwave, sparks, light rays.</p><div class="cam">SFX: impact + sparkle</div></div></div>
+    </div>
+  </section>
+  <section class="scene"><h2><span>End</span> All features merge into the logo <em>55 – 58.25s · game-y build-up, logo-only ending</em></h2>
+    <div class="grid">
+      <div class="f"><img src="frames/k00.jpg" alt="55.5s"><div class="b"><span class="t">55.15s</span><p>Caption out. The Diamond badge shrinks into a glowing core in the center, tier info fades.</p><div class="cam">SFX: whoosh</div></div></div>
+      <div class="f"><img src="frames/k01.jpg" alt="55.75s"><div class="b"><span class="t">55.4s</span><p>Feature cards start slamming in from off-screen, one every 0.1s. Collectible-card style: bronze / silver / gold / diamond borders, screenshot + label.</p><div class="cam">Each slam: flash + small screen shake + pop</div></div></div>
+      <div class="f"><img src="frames/k02.jpg" alt="56.2s"><div class="b"><span class="t">55.85s</span><p>BATTLE, YOU WIN, HISTORY, FLASHCARDS, REVIEW MODE, TEXTBOOKS land around the core.</p><div class="cam">8 cards total</div></div></div>
+      <div class="f"><img src="frames/k03.jpg" alt="56.65s"><div class="b"><span class="t">56.3s</span><p>All 8 cards in (LEADERBOARDS, BADGES last). Charge-up: cards tremble, core glows, streak lines rush inward.</p><div class="cam">SFX: riser</div></div></div>
+      <div class="f"><img src="frames/k04.jpg" alt="56.97s"><div class="b"><span class="t">56.62s</span><p>Implosion: every card is sucked into the core, spinning and shrinking.</p><div class="cam">SFX: reverse whoosh</div></div></div>
+      <div class="f"><img src="frames/k05.jpg" alt="57.1s"><div class="b"><span class="t">56.75s</span><p>White flash. Under it the rays are swapped for a plain dark navy background.</p><div class="cam">—</div></div></div>
+      <div class="f"><img src="frames/k06.jpg" alt="57.3s"><div class="b"><span class="t">56.95s</span><p><b>Clean logo reveal</b>: the MedRoyale logo settles in (1.15× → 1×) over a soft blue glow. No rays, stars, shockwaves or shake.</p><div class="cam">SFX: soft bass hit</div></div></div>
+      <div class="f"><img src="frames/k07.jpg" alt="57.7s"><div class="b"><span class="t">57.35s</span><p>The MedRoyale logo alone, centered on the navy background. No tagline, no other text.</p><div class="cam">—</div></div></div>
+      <div class="f"><img src="frames/k08.jpg" alt="58.55s"><div class="b"><span class="t">58.2s</span><p>Final frame: only the MedRoyale logo on plain dark navy. A soft shine passes over it.</p><div class="cam">Hold, ends at 58.25s · SFX: chime</div></div></div>
     </div>
   </section>
 
-  <section class="scene"><h2><span>Step 14</span> Two at once <em>32.0 – 33.5s · NEW, in the composition</em></h2>
-    <div class="grid">
-      <div class="f"><img src="frames/f43.jpg" alt="32.6s"><div class="b"><span class="t">32.6s</span><p>Back on the Speciality list, the book icon now reads <b>2</b> (ringed). The “2” is patched in (Figma only shows “1”), confirmed by Imelda. Camera 1.35× on the top bar, orange ring pops and pulses. Caption “Two at once”.</p><div class="cam">Camera: 1.1×</div></div></div>
-    </div>
-  </section>
-
-  <section class="scene"><h2><span>Step 15</span> Check the leaderboards <em>33.5 – 36.4s · NEW, in the composition</em></h2>
-    <div class="grid">
-      <div class="f"><img src="frames/f44.jpg" alt="33.9s"><div class="b"><span class="t">33.9s</span><p>Finger taps the trophy in the bottom nav. Caption “Check the leaderboards”.</p><div class="cam">Camera: 1.2× on the nav bar</div></div></div>
-      <div class="f"><img src="frames/f45.jpg" alt="34.9s"><div class="b"><span class="t">34.9s</span><p>Leaderboards / Weekly (Figma 325:4249): top 3 podium, ranked list, “Time remaining”, “Go to my position”.</p><div class="cam">Camera: 1.1×</div></div></div>
-    </div>
-  </section>
-
-  <section class="scene"><h2><span>Step 16</span> Find your university <em>36.4 – 40.0s · NEW, in the composition</em></h2>
-    <div class="grid">
-      <div class="f"><img src="frames/f46.jpg" alt="36.8s"><div class="b"><span class="t">36.8s</span><p>Finger taps <b>View by…</b> at the top right. Caption “Find your university”.</p><div class="cam">Camera: 1.2× on the header</div></div></div>
-      <div class="f"><img src="frames/f47.jpg" alt="37.8s"><div class="b"><span class="t">37.8s</span><p>The “Choose leaderboard view” sheet slides up (Figma 325:4475). Finger taps the university search field.</p><div class="cam">Camera: 1.25×</div></div></div>
-      <div class="f"><img src="frames/f48.jpg" alt="38.8s"><div class="b"><span class="t">38.8s</span><p>Finger picks <b>Brunel University London</b> from the list (the university shown in the applied state). Reset / Apply at the bottom.</p><div class="cam">Camera: 1.2×</div></div></div>
-      <div class="f"><img src="frames/f52.jpg" alt="39.4s"><div class="b"><span class="t">39.4s</span><p>State after choosing (Figma 325:4842 “Filter Applied”): chips “Brunel University London” and “Years: 2, 4, 5”, list filtered.</p><div class="cam">Camera: back to 1.1×</div></div></div>
-    </div>
-  </section>
-
-  <section class="scene"><h2><span>Step 17</span> Show your badges <em>40.0 – 43.0s · NEW, in the composition</em></h2>
-    <div class="grid">
-      <div class="f"><img src="frames/f49.jpg" alt="40.4s"><div class="b"><span class="t">40.4s</span><p>Finger taps Profile in the bottom nav (from the filtered leaderboard). Caption “Show your badges”.</p><div class="cam">Camera: 1.2× on the nav bar</div></div></div>
-      <div class="f"><img src="frames/f50.jpg" alt="41.4s"><div class="b"><span class="t">41.4s</span><p>Profile: <b>ikhsansdq</b>, Rank 12, University of Manchester, photo from the Result frame (based on Figma 325:4755, edited on a temp clone). The badges row is untouched.</p><div class="cam">Camera: 1.1×</div></div></div>
-      <div class="f"><img src="frames/f51.jpg" alt="42.2s"><div class="b"><span class="t">42.2s</span><p>Quick push on the banner: “The Conqueror” and the three Neurology badges.</p><div class="cam">Camera: 1.5× on the badges</div></div></div>
-    </div>
-  </section>
-
-  <section class="scene"><h2><span>End</span> End card: back to Home, zoom on the logo <em>43.0 – 43.9s · REVISED, in the composition</em></h2>
-    <div class="grid">
-      <div class="f"><img src="frames/f53.jpg" alt="43.2s"><div class="b"><span class="t">43.2s</span><p>Back to Home (push transition). No caption. Weekly Rank #12.</p><div class="cam">Camera: wide, 1.05×</div></div></div>
-      <div class="f"><img src="frames/f54.jpg" alt="43.5s"><div class="b"><span class="t">43.5s</span><p>Camera pushes in on the MedRoyale banner.</p><div class="cam">Camera: 1.05× → 1.5×</div></div></div>
-      <div class="f"><img src="frames/f55.jpg" alt="43.8s"><div class="b"><span class="t">43.8s</span><p>Final: the banner logo fills the frame width, tagline “1v1 UKMLA battles. Win or learn.” above it. SFX: chime.</p><div class="cam">Camera: 1.9× on the logo</div></div></div>
-    </div>
-  </section>
 
   <div class="note">
     <h3>Notes</h3>
@@ -198,14 +230,13 @@
       <li><b>Step 15–17 (leaderboards, university search, profile badges):</b> trophy tab → weekly leaderboard → “View by…” sheet with university search → Profile tab → badges. Pushes the end card to ~43s (total ~43.9s). Preview only.</li>
       <li><b>Gaps in Figma:</b> no frame for the user’s own Profile tab (I edited “Leaderboards / Profile Detail” into ikhsansdq). The applied state (325:4842) lists HarryMcAlley33 etc. as top players, not the user.</li>
       <li><b>Step 12–14 (textbooks):</b> back from review mode → question history → open the textbook from the topic link → Textbook tab → open a different textbook → show two open at once. Moves the end card to 33.5s (total 34.4s). Built into the composition (not rendered).</li>
+      <li><b>Steps 05–11 rebuilt from the release-6 frames</b> (448:3427, 448:3540, 413:1212, 413:1390, 448:3979, 448:4054). Same question all the way through: the 72-year-old woman (CHF) → details with 3-tab sheet (explanation, then comments) → flashcard front → “Like it?” answer → added to review mode → the same card in review mode → Easy. The numbering is now continuous (no Step 04 gap): Review every question is Step 04 and Textbook stays Step 12. Total is 58.25s (+4.0s).</li>
+      <li><b>Gap in Figma:</b> there is no frame with the Explanation tab fully open. I made it on a temp clone of 448:3540 (comments hidden, tab row and explanation text copied from 448:3427). The clone was deleted; the original frames are unchanged. The history base without the sheet and the “Remove” state for the first card were also made from the frames (clone / pixel copy).</li>
+      <li><b>Easy = 2.2mo, not 4 days.</b> The brief says “back in 4 days”, but the new review-mode frame (448:4054) shows 2.2mo on Easy. The old 4d override is removed, so the video follows the screen. Needs the boss’s confirmation if the brief wins.</li>
+      <li><b>Old history frames elsewhere:</b> Step 12 now uses the release-6 history layout too (topic link at the top of the first card).</li>
       <li><b>Gaps in Figma:</b> only one textbook-details frame exists (ACS, 313:3591) and its menu was open; I used a temp clone with the menu hidden (deleted afterwards, Figma unchanged). It stands in for the textbook opened from history (title patched). There is no frame showing two textbooks open, and no frame for the cardiology list; the “2” badge is mine.</li>
       <li><b>Frame fit:</b> the Textbook list frame is 951px tall (others 874px), so I cut 77px of list content and kept the nav bar.</li>
-      <li><b>Step 09–11 (review mode):</b> back out → Home → Review mode → flip the flashcard → rate it Easy, comes back in 4 days. Moves the end card to 24.2s (total 25.1s). Built into the composition (not rendered).</li>
-      <li><b>Easy = 4 days is an override.</b> The Figma frame (308:2582) says <b>2.2mo</b> for Easy (Again 20m, Hard 15d, Good 1mo). Preview patches that one label to “4d” per the brief. Needs the boss’s confirmation.</li>
-      <li><b>Other mismatches in the review frames:</b> the flashcard in 308:2507 is about endocarditis antibiotics (not the CHF card we added), 308:2507 shows tab “New (1)” while 308:2582 shows “Due (1)”, and the Home frame is 888px tall (the others are 874px; stretched 1.6% to fit).</li>
-      <li><b>New scenes from the brief (Step 06–08):</b> tap a question → details + explanation → back → view flashcard → add to review mode. They sit between the history and the end card, which moves the end card to 18.2s (total 19.1s). Now built into the composition (not rendered).</li>
-      <li><b>Frames from the boss:</b> explanation = <code>310:2756</code>, flashcard = <code>310:2836</code>. The original text (“Which pathogen… pneumonia in COPD”) didn’t match the question, so it was rewritten on temporary copies (explanation sheet = an explanation, flashcard sheet = a related question). The Figma originals are unchanged.</li>
-      <li><b>New: swipe left to eliminate.</b> Adds ~1.4s (4.2–5.6s) before the answer swipe, so the video is now 11.4s and everything after 4.2s moved +1.4s. Frames from Step 03 onward are labelled with the new times.</li>
+                                    <li><b>New: swipe left to eliminate.</b> Adds ~1.4s (4.2–5.6s) before the answer swipe, so the video is now 11.4s and everything after 4.2s moved +1.4s. Frames from Step 03 onward are labelled with the new times.</li>
       <li>Home, Question, and Question History use the file’s own Light Mode theme.</li>
       <li>Finding Match and Result have hardcoded dark colors in Figma (no light variant), so they were remapped to the light palette on temporary copies. The Figma file is unchanged.</li>
       <li>The status bar on those two screens is missing its battery icon after the remap (minor, fixable).</li>

@@ -1,6 +1,65 @@
 # MedRoyale: flow video (light screens) — scene doc untuk review
 
-Status: **Durasi 25.1s (sampai Step 11) DISETUJUI; Step 12–17 (textbook, leaderboards, profile) baru ditambah, total preview ~43.9s (background gelap, screen terang).** Step 01–08 sudah di komposisi HyperFrames (`index.html`, saat ini 19.1s). **Step 09–17 baru di preview** (`storyboard/index.html`), belum di komposisi. Belum ada yang dirender.
+## 0. STATUS v2 — BACA INI DULU (update 2026-10-04 malam, release 6)
+
+Project ini (`videos/medroyale-flow-light-v2/`) = duplikat dari `videos/medroyale-flow-light/` (versi 43.9s, **jangan disentuh**, sudah dirender `renders/medroyale-flow-light-44s.mp4`).
+v2 **belum pernah dirender**. Durasi sekarang **58.25s** (+4.0s = 2 bar @120bpm dari revisi release 6). `npm run check` lolos (0 error). Bagian bawah dokumen (§1–§13) = riwayat; yang berlaku adalah tabel di bawah ini.
+
+### Timeline v2 (waktu final)
+
+| Waktu | Step | Isi | Status |
+|---|---|---|---|
+| 0.0–1.4 | 01 Find a match | Home (Weekly Rank #12), tap Find match | final |
+| 1.4–3.5 | 02 No match? Play a bot | Finding match, timer, tap Play against a bot | final |
+| 3.5–9.7 | 03 Swipe to answer | Swipe kiri eliminate, swipe kanan jawab, +20 | final (soal masih biliary 64 th, lihat "Yang masih kebuka" #1) |
+| 9.7–12.15 | (tanpa caption) | Result di phone, YOU WIN, tap Question history | final |
+| 12.15–13.25 | 04 Review every question | Question history layout release 6 (tanpa baris Sort/Filter) | final |
+| 13.25–18.75 | 05 Tap a question | Tap kartu CHF 72 th → Question details → sheet 3 tab: **swipe up → Explanation** (tahan ~1.1s) → tap tab **Comments (14)** (tahan ~1.2s) | release 6 |
+| 18.75–20.85 | 06 Open the flashcard | Sheet turun, back, View flashcard → sheet ngintip, **hanya soal (front)** | release 6 |
+| 20.85–23.05 | 07 Like it? | Swipe up → jawaban muncul (6 temuan X-ray), tidak ada ruang kosong lagi | release 6 (baru) |
+| 23.05–25.25 | 08 Add it to review mode | Sheet turun, tap Review mode + (kartu CHF yang sama) → jadi Remove − | release 6 |
+| 25.25–27.15 | 09 Open review mode | Home tab → Review mode | release 6 |
+| 27.15–29.05 | 10 Open it | Review mode, flashcard yang sama, **swipe up** "Show answer" | release 6 (dulu "Flip the flashcard") |
+| 29.05–30.85 | 11 Rate it: Easy | Easy → pill "Back in 2.2 months" | release 6 |
+| 30.85–34.25 | 12 Open the textbook | History tab (layout baru) → link Chronic heart failure → textbook CHF | final |
+| 34.25–38.85 | 13 Open another one | Textbook tab → Cardiology → Acute coronary syndrome | final |
+| 38.85–42.05 | 14 Two at once | Toggle History ↔ Textbook di bottom nav | final |
+| 42.05–44.95 | 15 Check the leaderboards | Trophy tab → Weekly | final |
+| 44.95–49.15 | 16 Find your university | View by… → sheet → ketik "manc" → University of Manchester | final |
+| 49.15–52.55 | 17 Display your badges | Profile ikhsansdq, badge keangkat → iris navy | final |
+| 52.55–55.0 | 18 Make your way to Diamond | Tier climb Stone→Diamond | final |
+| 55.0–58.25 | End card | 8 kartu fitur slam → implode → logo clean | final |
+
+Nomor step sekarang urut (Step 04 yang dulu dibuang sudah ditutup: Review every question = 04, Textbook tetap 12).
+
+### Yang masih kebuka
+1. ~~Step 03 soal biliary~~ **Sudah diganti**: semua soal sekarang 72 th (CHF). `qA.png`/`qB.png` dibuat ulang dari clone Figma 280:718 (teks soal + 5 opsi dari 448:3427; opsi 1 COPD di-eliminate, opsi 2 Congestive cardiac failure = benar). **Revisi:** `qA`/`qB` dibuat ulang dari frame Imelda `463:4414` (Question • Excluded): teks soal nempel di bawah baris "Question 1", opponent `alexander.arnold`, opsi 58.5pt lebih tinggi dari layout lama, jadi semua koordinat Step 03 (opt-cover, elim-cover, q-elim, crop breakout, toStage, kamera QC) digeser −58.5. Status eliminated = crop dari `qB` (COPD sudah tercoret di Figma); coret yang digambar live dibikin tipis gelap selebar teks (262px), tanpa dim. Catatan: layar Result masih menyebut opponent lama (imeldaa). Kartu end card BATTLE (`c0`) di-crop ulang dari `qA` baru. Catatan: layar Details (448:3427) menampilkan COPD merah + CCF hijau (seolah user jawab COPD), sementara video menjawab CCF benar; itu desain dari Figma, belum disamain.
+2. **Easy = 2.2mo, bukan 4 hari.** Brief Aamir bilang "come back in 4 days", tapi frame release 6 (448:4054) menulis 2.2mo; override "4d" dibuang, pill sekarang "Back in 2.2 months". Perlu konfirmasi bos kalau brief yang menang.
+3. Sheet "View by…" (Step 16) masih tap (dibuka lewat tombol). Sheet lain sudah swipe up.
+4. End card: kartu HISTORY (`c2`) dan FLASHCARDS (`c3`) sudah di-crop ulang dari layar baru. Kartu BATTLE (`c0`) masih soal biliary (ikut poin 1). Frame storyboard end card (`k00–k08`) masih menampilkan kartu lama.
+5. Storyboard (`storyboard/index.html`) Step 04–12 sudah diperbarui (frame `r00–r21`); Step 13–End cuma label waktunya digeser +4.0s.
+
+### Aset release 6 (`assets/figma-light/`)
+- Dari Figma 2×: `qd72` (details tanpa menu/sheet), `expl-open` (sheet Explanation penuh, clone 448:3540 + tab row/teks dari 448:3427), `comm-open` (448:3540), `hist-clean` (history tanpa sheet), `hf-open`/`hf-peek` (413:1390/413:1212), `rm-front` (448:3979), `rm-ans` (448:4054).
+- Turunan PIL: `hist-rm1` (kartu 1 jadi Remove), `history-base-new` + `hist-n1..3` (potongan list Step 04).
+- **Swipe up Step 10 dicocokkan dengan rekaman asli** (`ScreenRecording_10-04-2026 22-25-41_1.MP4`, 60fps, diukur per frame): sheet jawaban (`#rsheet`, crop rm-ans y174–680) beneran naik bareng isinya (dulu clip-path reveal), durasi 31/60s, kurva easing hasil sampling (`SWP` + `swipeEase` di script), overshoot ~8pt lalu settle ke y=174, baris rating (`#rrate`, crop y680–768) fade-in 0.097→0.317s setelah mulai. `#s-ra` sekarang transparan setinggi 768 (nav tetap dari `#s-rn`) dan disembunyiin lagi di F32.0. Di rekaman, setelah Easy ditekan (tombol jadi abu muda) sheet turun cepat ±0.25s lalu kartu baru muncul; Step 11 belum meniru itu.
+- **Nama user (permintaan Imelda): semua nama di video cuma `imeldaa` atau `ikhsansdq`.** Game screen: opponent `imeldaa` + avatar imeldaa lama (clone 463:4414); komentar: commenter `imeldaa`, balasan `ikhsansdq` (mention jadi `@imeldaa`); Finding match dan Result: `ikhsansdqq` → `ikhsansdq` (q berlebih dihapus langsung di PNG); leaderboard Weekly dan filter Manchester: nama diganti selang-seling (`lb-weekly.png`, `lb-applied-m.png`, teks ditulis ulang di PNG pakai Inter yang sama, wajah AI tetap); kartu end card BATTLE (`c0`) dan LEADERBOARDS (`c6`) di-crop ulang. Catatan: kartu Finding match masih pakai avatar/universitas lain (MIT, France) padahal profil ikhsansdq = Manchester, UK.
+- **Ending cuma logo MedRoyale** (tanpa tagline "1v1 UKMLA battles. Win or learn." atau teks lain), di tengah frame (760px). Blok tagline (`#tg`) dan blok `#end` lama yang gak pernah tampil dihapus dari `index.html`; glow + kilau tipis pada logo masih ada.
+- **Question history (permintaan Imelda, urutan baru):** kartu 1 = **Acute cholangitis** (soal 64 th, 20 ✓), kartu 2 = **Chronic heart failure** (soal 72 th, 0 ✗), kartu 3 COPD. Tema tetap terang, cuma konten. Diedit langsung di PNG (Figma lagi read-only/Dev Mode): `hist-clean.png` = awal (kedua kartu "Review mode +"), `hist-rm2.png` = akhir (kartu 2 "Remove", dipakai Step 12 dan `#flip`), plus turunan `history-base-new`/`hist-n1..3` dan kartu end card HISTORY (`c2`). Koordinat tap ikut pindah ke kartu 2: Step 05 (200,448), Step 06 View flashcard (295,520), Step 08 Review mode + (107,520), Step 12 link (112,380). Catatan: di Step 03 user menjawab benar (+20) soal 72 th, tapi riwayat nunjukin soal itu 0 ✗ (sesuai screenshot Imelda; nyambung ke layar Details yang COPD merah).
+- **Leaderboard (revisi Imelda):** podium #1 = `imeldaa` + foto profil imeldaa (dari kartu Result), podium #2 = `ikhsansdq` + foto profil ikhsansdq; semua lainnya nama acak + wajah diacak ulang (Weekly: marcus.hale, tessa_wren, ollie.j, priya.nair, dr.kamara, sam_ellis; filter Manchester: noah.briggs, hannah_osei, l.fernandez, **ikhsansdq (rank 4, foto dia)**, jess.whitcombe, rahul.m, chloe_dunn). Dibangun ulang dari PNG asli yang bersih lewat `scratchpad/lb_build.py` (nama pakai Inter, foto ditempel bulat, cincin + badge angka podium utuh). Kartu end card LEADERBOARDS (`c6`) di-crop ulang. **Result:** bendera kartu ikhsansdq (Prancis) diganti bendera UK, nyalin dari kartu imeldaa. Belum diubah: kartu Finding match masih MIT/France.
+- Sheet flashcard (`hf-open`/`hf-peek`) diekspor ulang setelah Imelda nambahin bottom nav di Figma (413:1212 dan 413:1390): sheet sekarang berhenti di y=768, nav kelihatan dan gak ke-dim. Sheet dibungkus `#sheetwrap2` (clip 768px), ngintip y=320, penuh y=0, sembunyi y=468; `#dim` tingginya 768.
+- Beat: `assets/audio/beat-5825.wav` (= beat-5425 + 4.0s, dua bar [26–30s] diduplikasi). `beat-5425.wav` tidak dipakai lagi.
+
+### Cara kerja / gotcha
+- Studio: `npx hyperframes@0.8.96 preview --background` → http://localhost:3003/#project/medroyale-flow-light-v2 (port 3002 dipakai project lain). **Studio otomatis nambahin `data-hf-id` dan ngubah `<svg></svg>` jadi self-closing di `index.html`** — matiin Studio (`preview "<path>" --stop`) dan strip `data-hf-id` sebelum edit pakai script. (Studio sekarang dalam keadaan mati, `index.html` bersih.)
+- Timeline disusun bertingkat pakai `tl.shiftChildren`. Blok Step 04–05 + pacing (+3.0) ditulis di koordinat lama; Step 12–End ditulis di koordinat final+0.35 lalu digeser **+4.0 di ≥26.9** (`tl.shiftChildren(4.0, false, 26.9)`); blok Step 05–11 release 6 ditulis SETELAH geser itu pakai helper `f(t)=t+0.35` (waktu final di dalam `f(...)`). Shift −0.35 di akhir script berlaku untuk semuanya. Audio `data-start` = waktu final (SFX Step 12–End sudah +4.0, SFX Step 05–11 baru pakai id `r-*`).
+- Sheet details: `#sheet-d` (isi `#sl-e` Explanation, `#sl-c` Comments) di dalam `#sheetwrap` (clip 768px supaya bottom nav tetap kelihatan); sheet flashcard `#sheet-h` menutup nav (top 300, ngintip y=392, penuh y=0).
+- Nama class baru wajib unik (pernah tabrakan `.card`; end card sekarang `.fcard`).
+- Aset Figma dibuat dari clone sementara (rescale 2×, export, clone dihapus). File Figma asli gak pernah diubah.
+- Render cuma kalau Imelda minta: `npx hyperframes@0.8.96 render -o renders/<nama>.mp4 --quiet`.
+
+---
+
 
 ## 1. Konsep (brief awal dari Aamir)
 
@@ -298,3 +357,63 @@ SFX: click (33.95, 36.85, 37.85, 38.7, 40.5), whoosh (34.1, 38.9, 40.65 pelan; 4
 
 Masih kebuka (dari bagian 10/11): profile gak punya bottom nav, jadi ke Home pakai push tanpa tap; belum ada beat ngetik di search universitas.
 
+
+---
+
+## 13. v2 (2026-10-04): revisi bos, bagian textbook sampai end card
+
+Project: `videos/medroyale-flow-light-v2/` (duplikat; video 43.9s di `medroyale-flow-light/` gak disentuh). Yang dikerjakan sekarang cuma bagian di bawah ini; bagian lain (Step 06–11 dan kontennya) lagi diperbaiki orang lain, jadi belum diubah.
+
+Durasi v2 sekarang **52.5s** (belum dirender).
+
+Sudah diubah:
+- **Step 03 / 04 (pacing)**: pill "Swipe left to eliminate" dan "Swipe right to answer" ditahan ~1.2s, "Win or learn" ditahan ~2.5s (+3.0s total).
+- **Step 12 Open the textbook (27.2–30.6)**: History tab → tap link Chronic heart failure → **textbook CHF asli** (Figma `413:2112`, menu disembunyiin). Bottom nav tetap ada, tab History aktif (variant "Active / Question History").
+- **Step 13 Open another one (30.6–35.2)**: tap tab Textbook → Speciality (`413:1960`) → Cardiology → list topik (`413:2246`) → **Acute heart failure**. Bottom nav tetap ada, tab Textbook aktif.
+- **Step 14 Two at once (35.2–38.4)**: toggle antara tombol **Question History** dan **Textbook** di bottom nav (3 tap): CHF ↔ AHF. Badge "2" yang kemarin dihapus.
+- **Step 15 Check the leaderboards (38.4–41.3)**: sama, geser waktu.
+- **Step 16 Find your university (41.3–44.8)**: ketik "Manchester" di search, list terfilter, pilih **University of Manchester**, chip jadi "University of Manchester".
+- **Step 17 Display your badges (44.8–47.5)**: caption diganti. Pakai frame profile baru `415:2444` (tanpa kartu stats tambahan dari frame lama). Pill "Weekly #15" gue ganti "Weekly #12" biar sama dengan Home.
+- **Step 18 Make your way to Diamond (47.5–50.9)**: baru. Animasi tier dari video promo lama (`medroyale-motion`): Stone → Bronze → Silver → Gold → Diamond, flash + shockwave + sparks. Aset badge dicopy ke `assets/tiers/`, font mono ke `assets/fonts/`.
+- **End card (50.9–52.5)**: balik ke Home, zoom ke logo, tagline. Sama kayak sebelumnya, cuma geser waktu.
+
+Aset baru di `assets/figma-light/`: `tb-chf-hist.png`, `tb-ahf.png`, `tb-cardio.png`, `uni-a.png`, `uni-b.png`, `lb-applied-m.png`, `profile-m.png`. Semua dibuat dari clone sementara di Figma (sudah dihapus, file asli gak berubah). Beat `beat-525.wav`.
+
+Perlu dicek ke bos:
+1. **Textbook Acute heart failure = STAND-IN.** Di Figma cuma ada halaman CHF asli (gambar). Halaman AHF gue tulis ulang dengan gaya sama (EXPLANATION / CLINICAL FEATURES / INITIAL MANAGEMENT). Kalau ada halaman AHF asli, tinggal ganti `tb-ahf.png`.
+2. Link `415-2430` (toggle button) gak ketemu di file Figma (node-nya gak ada). Gue artikan "dua tombol di nav bar" = tombol **Question History** dan **Textbook** di bottom nav (varian "Active / Textbook Editor" dan "Active / Question History"). Screen recording dari lu belum gue terima; kalau maksudnya beda, bilang.
+3. Layar profile `415:2444` tab-nya **Stats** (Current streak, W/L Ratio, Best streak). Bos bilang gak mau stats tambahan; frame ini yang dia kasih, jadi gue pakai apa adanya. Kalau mau tab Badges, framenya belum ada.
+4. Animasi tier mulai dari **Stone** (kayak di promo), bukan langsung Bronze. Mau mulai dari Bronze?
+5. Universitas di list leaderboard (HarryMcAlley33 dll) bukan ikhsansdq; filter Manchester tapi user belum muncul di list.
+6. Kontras angka dot streak "15" di scene tier 2.86:1 (batas 3:1), bawaan desain lama.
+
+
+### Update v2 (2026-10-04, revisi ke-2) — belum dirender, preview dulu
+
+Durasi sekarang **54.3s**.
+
+- **Step 13**: textbook kedua = **Acute coronary syndrome asli** (Figma `423:2988`, menu disembunyiin, bottom nav ditambah dari frame textbook lain). Halaman Acute heart failure yang gue tulis sendiri dibuang. Di list Cardiology yang di-tap sekarang "Acute coronary syndrome". Catatan: frame 423:2988 isinya halaman ACS, jadi "Acute" yang dimaksud bos kemungkinan ACS bukan AHF.
+- **Step 16**: efek ketik. Tap search → caret kedip → "m", "ma", "man", "manc" (0.14s per huruf, bunyi tick halus) → tahan ~0.25s → baru hasil muncul → tap University of Manchester.
+- **Step 17 → 18 (transisi profile → badges/tier)**: saran A dipakai di preview: tiga badge di banner keangkat keluar dari phone (breakout), lingkaran navy tumbuh dari badge (iris, sama kayak promo 15s) jadi background scene tier, Stone badge muncul. Alternatif B (zoom nyelam ke satu badge) dan C (ribbon melebar jadi background) ada di storyboard.
+- **End card**: Home screen dihapus. Setelah Diamond, 9 layar fitur (question, result, history, flashcard, review mode, 2 textbook, leaderboard, profile) terbang melingkar di sekitar badge, lalu semuanya ditarik ke satu titik (badge ikut terserap), flash + shockwave, **logo MedRoyale muncul dari titik itu** + tagline "1v1 UKMLA battles. Win or learn." Link Figma `423:3390` = logo MedRoyale (314×53), sama dengan logo yang dipakai (`assets/figma/logo.png`).
+- Audio: SFX baru buat ketik, lift, iris, tiles, logo. Beat `beat-543.wav`.
+
+Perlu dicek ke bos: layar-layar yang terbang di end card masih pakai konten lama (history/flashcard/review mode) sampai bagian Step 06–11 selesai diperbaiki orang lain; nanti diganti otomatis kalau aset di `assets/figma-light/` diganti.
+
+### End card v3 (2026-10-04, dibuat ulang, gaya energik/game-y) — belum dirender
+
+Imelda: end card versi sebelumnya jelek → dibuat ulang (cuma end card; bagian lain tetap). Durasi **54.6s**.
+- 51.35 Diamond mengecil jadi inti bercahaya di tengah.
+- 51.6–52.5 delapan kartu fitur (gaya kartu koleksi: border bronze/silver/gold/diamond, screenshot + label BATTLE, YOU WIN, HISTORY, FLASHCARDS, REVIEW MODE, TEXTBOOKS, LEADERBOARDS, BADGES) slam masuk satu per 0.1s, tiap slam ada flash + goyang kecil + pop.
+- 52.35–52.88 charge-up: kartu gemetar, inti makin terang, garis kecepatan nyedot ke tengah, riser.
+- 52.88 semua kartu kesedot ke inti → 53.0 flash putih.
+- 53.05 logo SLAM (1.9× → 1×) + RGB split + 2 shockwave + ledakan bintang + goyang keras.
+- 53.35 "1v1 UKMLA battles." naik, 53.6 "Win or learn." punch + glow, 53.95 kilau nyapu logo, tahan sampai 54.6.
+- Aset kartu: `assets/endcards/c0–c7.jpg` (crop dari layar yang ada).
+
+- **Revisi (2026-10-04):** bagian logo dibuat clean/profesional: setelah flash, sunburst diganti background navy polos + glow lembut; bintang, shockwave, RGB split, goyang layar di logo dihapus. Logo masuk halus (1.15× → 1×), tagline fade-up, kilau tipis di logo. SFX glitch/sparkle/ping di logo dihapus. Bagian kartu slam tetap game-y.
+
+- **Revisi (2026-10-04): Step 04 diganti VS knockout** (gaya fighting game, tanpa caption "Win or learn"): panel biru vs pink + garis diagonal, kartu ikhsansdq vs imeldaa slam masuk, "VS" menghantam, skor balapan 0→72 vs 0→65, imeldaa jadi abu-abu, stempel emas "YOU WIN!" + confetti + "+17 XP", lalu balik ke phone dan tap Question history. 9.68–12.15s. Step 04 jadi 0.35s lebih pendek, semua setelahnya maju 0.35s; durasi **54.25s**. Foto pemain diexport 4x dari Figma ke `assets/vs/`.
+- **Fix bug**: kartu jawaban Step 03 ("Transabdominal ultrasound") sempat hilang karena class `.card` end card tabrakan; class end card diganti `.fcard`.
+- **Revisi (2026-10-04): VS knockout dibuang** (Imelda: aneh). Step 04 sekarang: dari jawaban langsung ke layar result di phone, camera langsung fokus ke tengah (1.45×, tanpa zoom-out), YOU WIN pop + pill skor, lalu camera turun dan tap Question history. Tanpa caption. Timing tetap 9.7–12.15s, durasi 54.25s.
+- **Revisi (2026-10-04): bottom sheet dibuka dengan swipe up.** Explanation (Step 06) dan flashcard (Step 07, setelah tap View flashcard) sekarang ngintip dulu di bawah, lalu jari tekan dan drag ke atas, sheet ikut naik. "Show answer" (Step 10) juga swipe up dari handle (bukan tap). Sheet "View by…" (Step 16) tetap tap karena dibuka lewat tombol.
