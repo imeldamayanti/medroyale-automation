@@ -1,3 +1,5 @@
+# v4 (2026-10-06): model eleven_v4; baris 3/4/9/10 diganti (Swipe left to eliminate. / Swipe right to answer. / Swipe up for the answer. / Like it? Add it to review mode.); baris 5 dan 20 pakai tag [excited]. Waktu mulai tabel di bawah SUDAH TIDAK BERLAKU, lihat data-start di index.html.
+
 # MedRoyale flow v3 — voiceover script (DRAFT, belum digenerate)
 
 Suara: ElevenLabs, British, energik tapi santai (sebelumnya "Verity", upbeat). Bahasa Inggris, satu klip per baris.

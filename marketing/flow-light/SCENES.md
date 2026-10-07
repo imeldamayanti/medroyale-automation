@@ -1,3 +1,8 @@
+# V4-VO (2026-10-06/07) — revisi dari bos, BACA DULU
+Round 2 (Aamir): VO5 = "Now, review it." (tanpa "You win"), VO20 = "Make your way to Diamond." (tanpa [excited]), VO21 = "Med Royale." (v4 salah baca "MedHoyale"), textbook AHF isi teks dari screenshot Imelda, pause AHF di Step 13 dipotong ~1.0s (−1.0 ≥34.5 di script; AHF tampil 36.95–38.1). Bed = `beat-5675-duck.wav`. Semua VO = file terpisah `assets/vo/voNN.wav`, tiap clip punya `data-start` sendiri.
+`videos/medroyale-flow-light-v4-vo/` = duplikat `v3-vo` r3 (renders kosong). **56.75s**, belum dirender. VO ElevenLabs **`eleven_v4`** (voice Verity), `tools/gen_vo.py` (`--reprocess` = ffmpeg ulang dari raw mp3 tanpa kredit; TEMPO clip 5,6,10,11). Bed baru `assets/audio/beat-5775-duck.wav` (potong 0.5s di 20.0s + duck ulang).
+Perubahan: (1) swipe mulai bareng kata "swipe" (swipe kiri 4.55, kanan 6.5; hint tetap tampil selama swipe lalu fade pelan; −1.5s total); VO "Swipe left to eliminate." / "Swipe right to answer." (2) Step 06 "Open its flashcard" → Step 07 "Swipe up for the answer" (swipe 19.5) → Step 08 "Like it? Add it to review mode". (3) Step 10 review mode: tahan ~1s di atas flashcard (front kelihatan), lalu zoom bawah + swipe (27.2). (4) Textbook ke-2 = **Acute heart failure** (`tb-ahf.png`, tap baris AHF di `tb-cardio`). (5) Step 14 tanpa zoom: seluruh phone. Waktu VO/SFX di bawah (§0 lama) sudah geser −1.5s s/d Step 10 dan −0.5s sesudahnya.
+
 # MedRoyale: flow video (light screens) — scene doc untuk review
 
 ## 0. STATUS v2 — BACA INI DULU (update 2026-10-04 malam, release 6)
