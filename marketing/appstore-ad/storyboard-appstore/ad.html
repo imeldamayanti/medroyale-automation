@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale App Store Ad Storyboard</title>
+<style>
+  :root { --bg: #f3f5fb; --card: #fff; --ink: #0f1222; --muted: #5b6180; --line: #e3e5ec; --primary: #2b3bcd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1120; --card: #181b2e; --ink: #eef0fa; --muted: #9aa0c0; --line: #2a2e48; --primary: #7b8bff; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Inter", system-ui, sans-serif; padding: 40px 16px 80px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 30px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  h2 { font-size: 13px; color: var(--primary); letter-spacing: .08em; text-transform: uppercase; margin: 30px 0 12px; }
+  h2 em { font-style: normal; color: var(--muted); text-transform: none; letter-spacing: 0; margin-left: 8px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .f { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .f img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; cursor: zoom-in; }
+  .b { padding: 12px 14px 14px; }
+  .t { display: inline-block; font: 600 12px/1 ui-monospace, "SF Mono", monospace; background: var(--primary); color: #fff; padding: 5px 8px; border-radius: 6px; }
+  .f p { margin-top: 8px; font-size: 14px; }
+  .f .m { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .note { margin-top: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .note h3 { font-size: 15px; margin-bottom: 8px; }
+  .note li { margin-left: 18px; color: var(--muted); font-size: 14px; }
+  #lb { position: fixed; inset: 0; background: rgba(10,12,24,.85); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #lb img { max-height: 94vh; max-width: 94vw; border-radius: 14px; }
+  #lb.on { display: flex; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MedRoyale: App Store ad, storyboard v2</h1>
+  <div class="sub">Hook, twist, gameplay, logo close, seamless loop. Click a frame to enlarge.</div>
+  <div class="meta">
+    <div class="pill"><b>28s</b> · 3:2 · 3840×2560</div>
+    <div class="pill">30 fps · muted · on-screen text only</div>
+    <div class="pill">Same blue background on every frame, so the loop has no visible seam</div>
+  </div>
+  <div id="sections"></div>
+  <div class="note"><h3>Motion plan</h3><ul>
+    <li>Hook: words slam in one at a time, study cards drift in and pile up until the screen is crowded.</li>
+    <li>Twist: the pile blows away, "1v1 game?" punches in, logo lands with a flash and a burst of rays.</li>
+    <li>Gameplay: each snapshot pushes in from the side with a slight tilt, a finger taps or swipes, and a chip pops up (+20, Rank #12 → #1, Diamond).</li>
+    <li>Close: all cards fly into the center and become the white logo on full blue. Logo holds, then shrinks away.</li>
+    <li>Loop: the last frame is the plain blue the first frame starts from, so 28s flows straight into 0s.</li>
+    <li>Frames here are stills. Easing, tilt and timing get tuned in the real build.</li>
+  </ul></div>
+</div>
+<div id="lb"><img alt=""></div>
+<script>
+  const parts = [
+    ['1 · Hook', '0 – 4s', [
+      ['0.3s','Learning medicine is hard.','Words slam in; faded study cards drift in behind.'],
+      ['2.8s','Overload','Cards pile up and cover the screen, text stays on top.']]],
+    ['2 · Twist', '4 – 6.5s', [
+      ['4.0s','What if it was a 1v1 game?','Pile blows away, new line punches in.'],
+      ['5.2s','MedRoyale','Logo slams in with a flash and rays.']]],
+    ['3 · Gameplay', '6.5 – 22s', [
+      ['6.8s','Find a match','Tap ripple on Find match.'],
+      ['8.5s','VS','Both players slide in, VS lands.'],
+      ['10.5s','Swipe to answer','Question card pushes in, swipe hints.'],
+      ['13.0s','Correct!','Option locks green, +20 pops.'],
+      ['15.0s','YOU WIN','Result card, confetti.'],
+      ['17.0s','Review every question','History, explanation and flashcard fan out.'],
+      ['19.5s','Leaderboards','Rank #12 → #1 counts up.'],
+      ['21.5s','Diamond','Badge profile, tier climb to Diamond.']]],
+    ['4 · Close and loop', '22 – 28s', [
+      ['23.5s','Cards fly in','All cards shrink toward the center.'],
+      ['25.0s','Logo hold','White logo, full blue background.'],
+      ['27.8s','Loop exit','Logo shrinks and fades to plain blue, then cuts to 0s.']]]
+  ];
+  const root = document.getElementById('sections'); let i = 0;
+  parts.forEach(([h, t, items]) => {
+    let html = `<h2>${h}<em>${t}</em></h2><div class="grid">`;
+    items.forEach(([time, title, m]) => {
+      const n = String(i++).padStart(2, '0');
+      html += `<div class="f"><img src="frames/ad${n}.jpg" alt="${title}"><div class="b"><span class="t">${time}</span><p><b>${title}</b></p><div class="m">${m}</div></div></div>`;
+    });
+    root.insertAdjacentHTML('beforeend', html + '</div>');
+  });
+  const lb = document.getElementById('lb');
+  root.addEventListener('click', e => { if (e.target.tagName === 'IMG') { lb.firstElementChild.src = e.target.src; lb.classList.add('on'); } });
+  lb.addEventListener('click', () => lb.classList.remove('on'));
+</script>
+</body>
+</html>

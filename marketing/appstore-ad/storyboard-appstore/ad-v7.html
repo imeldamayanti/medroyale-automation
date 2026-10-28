@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale Ad v3</title>
+<!-- Storyboard v3 for the App Store search-result video. 28.0s loop, 3840x2560 stage, muted.
+     Preview only: no network (GSAP is local in v3/), no Math.random (confetti uses a seeded LCG).
+     Open with ?t=12.3&still=1 to get one clean frame of the stage at that time. -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  :root { --bg: #f3f4fa; --card: #ffffff; --ink: #11132a; --muted: #5d6385; --line: #e2e4ee; --accent: #343cc6; --chip: #eceefe; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1020; --card: #171a2e; --ink: #eef0fb; --muted: #9aa1c4; --line: #2a2e4a; --accent: #8a93ff; --chip: #23274a; } }
+  :root[data-theme="dark"] { --bg: #0e1020; --card: #171a2e; --ink: #eef0fb; --muted: #9aa1c4; --line: #2a2e4a; --accent: #8a93ff; --chip: #23274a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 32px 16px 96px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  h1 { font: 800 30px/1.15 Hanken, system-ui; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 860px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+
+  /* player */
+  .player { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  #view { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px; background: #343cc6; margin: 0 auto; transition: width .25s; }
+  #view.small { width: 360px; }
+  .ctrl { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .ctrl button { font: 600 13px InterL, system-ui; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+  .ctrl button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #scrub { flex: 1; min-width: 160px; accent-color: var(--accent); }
+  #tread { font: 600 13px ui-monospace, "SF Mono", monospace; min-width: 92px; text-align: right; }
+  .beatbar { position: relative; height: 26px; margin-top: 8px; }
+  .beatbar div { position: absolute; top: 0; height: 100%; border-right: 2px solid var(--card); background: var(--chip); font: 600 10.5px/26px InterL, system-ui; color: var(--muted); padding-left: 5px; overflow: hidden; white-space: nowrap; cursor: pointer; border-radius: 4px; }
+  .beatbar div.cur { background: var(--accent); color: #fff; }
+
+  h2 { font: 800 13px/1 InterL, system-ui; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 34px 0 12px; }
+  .beats { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+  .b { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
+  .b img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #343cc6; }
+  .b .in { padding: 12px 14px 14px; }
+  .b .hd { display: flex; align-items: baseline; gap: 8px; }
+  .t { font: 600 12px/1 ui-monospace, "SF Mono", monospace; background: var(--accent); color: #fff; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+  .b h3 { font: 700 16px/1.2 Hanken, system-ui; }
+  .b dl { margin-top: 8px; display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; font-size: 13px; }
+  .b dt { color: var(--muted); font-weight: 600; }
+  .note { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+  .note li { margin-left: 18px; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .note li b { color: var(--ink); }
+  table.loop { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 6px; }
+  table.loop td, table.loop th { border-top: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.loop th { color: var(--muted); font-weight: 600; }
+  table.loop td:first-child { white-space: nowrap; font-family: ui-monospace, "SF Mono", monospace; font-size: 12.5px; }
+
+  /* still mode: stage only, fills the window */
+  body.still { padding: 0; background: #343cc6; overflow: hidden; }
+  body.still .wrap { max-width: none; margin: 0; }
+  body.still .wrap > *:not(.player) { display: none; }
+  body.still .player { border: 0; padding: 0; border-radius: 0; background: none; }
+  body.still .ctrl, body.still .beatbar { display: none; }
+  body.still #view { border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+
+  /* ---------- stage (3840 x 2560) ---------- */
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; background: #343cc6; font-family: Hanken, system-ui; color: #fff; }
+  #stage div, #stage img { position: absolute; }
+  #stage span { position: relative; }
+  .o0 { opacity: 0; }
+  #glow { left: 0; top: 0; width: 3840px; height: 2560px; background: radial-gradient(ellipse 55% 60% at 50% 48%, #5b63f0 0%, rgba(91,99,240,0) 70%); }
+  #rays { left: 50%; top: 50%; width: 6400px; height: 6400px; margin: -3200px 0 0 -3200px;
+          background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 7deg, rgba(255,255,255,0) 7deg 20deg);
+          -webkit-mask: radial-gradient(circle, #000 8%, transparent 52%); mask: radial-gradient(circle, #000 8%, transparent 52%); }
+  #cam { left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 50% 50%; }
+  .card { background: #fff; border-radius: 64px; overflow: hidden; box-shadow: 0 70px 160px rgba(12,16,90,.45), 0 12px 40px rgba(12,16,90,.25); }
+  .shot { display: block; }
+  .kick { left: 250px; top: 1280px; width: 1330px; font-weight: 800; font-size: 196px; line-height: .98; letter-spacing: -0.035em; color: #fff; text-shadow: 0 18px 60px rgba(12,16,90,.35); }
+  #stage .kick i { position: relative; display: block; width: 260px; height: 26px; border-radius: 13px; background: #ffd23f; margin-top: 64px; transform-origin: 0 50%; }
+  .kick .ar { color: #ffd23f; }
+
+  /* hook */
+  .pile { width: 1000px; height: 995px; border-radius: 48px; overflow: hidden; box-shadow: 0 50px 120px rgba(12,16,90,.5); filter: saturate(.75); }
+  #stage .pile img { position: relative; display: block; width: 1000px; }
+  #hook { left: 1920px; top: 1280px; width: 3400px; text-align: center; font-weight: 800; font-size: 330px; line-height: 1.02; letter-spacing: -0.04em; text-shadow: 0 24px 90px rgba(12,16,90,.75); }
+  #hook .ln { display: block; white-space: nowrap; }
+  #hook .w { display: inline-block; }
+  #hook .c { opacity: 0; }
+  #hook .cr { display: inline-block; width: 0; position: relative; opacity: 0; }
+  #hook .cr::after { content: ''; position: absolute; left: .03em; top: -.69em; width: .06em; height: .78em; background: #ffd23f; border-radius: .03em; }
+  #twist { left: 1920px; top: 1280px; white-space: nowrap; font-weight: 800; font-size: 560px; letter-spacing: -0.05em; line-height: 1; }
+  #twist span { display: inline-block; }
+  #twist .y { color: #ffd23f; }
+  .logo { left: 1920px; top: 1280px; width: 2300px; }
+
+  /* opening: Medical revision. Made social. */
+  #open { left: 1920px; top: 1280px; width: 3600px; text-align: center; font-weight: 800; font-size: 450px; line-height: 1.06; letter-spacing: -0.045em; text-shadow: 0 24px 90px rgba(12,16,90,.55); }
+  #open .ln { display: block; white-space: nowrap; }
+  #open .w { display: inline-block; }
+  #open .l2 { display: inline-block; position: relative; }
+  #open .l2 .w { color: #8fd0ff; }
+  #open i { position: absolute; left: 0; right: 0; bottom: -6px; height: 26px; border-radius: 13px; background: #8fd0ff; transform-origin: 0 50%; }
+
+  /* phone (real size, top half only). Screen is laid out in iPhone points and scaled to stage px. */
+  #phone { left: 1560px; top: 110px; width: 2200px; height: 4600px; border-radius: 330px; background: #14151d; box-shadow: inset 0 0 0 7px #3b3d4c, 0 90px 220px rgba(12,16,90,.6); }
+  #scrW { left: 70px; top: 70px; width: 2060px; height: 4460px; border-radius: 272px; overflow: hidden; background: #f4f5f9; }
+  #scr { left: 0; top: 0; width: 393px; height: 850px; transform-origin: 0 0; transform: scale(5.2417); font-family: InterL, system-ui; color: #14152a; }
+  #scr .island { left: 126px; top: 11px; width: 141px; height: 37px; border-radius: 20px; background: #000; }
+  #scr .clock { left: 38px; top: 17px; font: 600 16px InterL; }
+  #scr .av2 { top: 60px; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; }
+  #scr .av2 img { position: relative; width: 100%; height: 100%; display: block; }
+  #scr .nm2 { top: 60px; font: 600 15px InterL; white-space: nowrap; }
+  #scr .sc { top: 81px; font: 400 13px InterL; color: #6c6e82; white-space: nowrap; }
+  #scr .bar { left: 16px; top: 116px; width: 361px; height: 5px; border-radius: 3px; background: #14152a; }
+  #scr .qrow { top: 130px; font: 400 13px InterL; color: #6c6e82; white-space: nowrap; }
+  #scr .div { left: 0; top: 153px; width: 393px; height: 1px; background: #e4e5ee; }
+  #scr .stem { left: 16px; top: 168px; width: 361px; font: 400 14px/19.5px InterL; }
+  #scr .qq { left: 16px; top: 258px; font: 600 14px InterL; }
+  #scr .op { left: 16px; width: 361px; height: 50px; border-radius: 14px; background: #fff; border: 1.5px solid #e3e4ec; font: 500 15px/47px InterL; }
+  #scr .op .ot { position: absolute; left: 18px; top: 0; white-space: nowrap; }
+  #scr .op .st { position: absolute; left: 0; right: 0; top: 52%; height: 2px; background: #14152a; transform-origin: 0 50%; }
+  #scr .pl { right: 12px; top: -9px; font: 600 11px InterL; color: #fff; padding: 2px 9px 3px; border-radius: 10px; }
+  #scr .plus2 { left: 148px; top: 58px; font: 700 17px InterL; color: #fff; background: #1f9d55; padding: 2px 14px 4px; border-radius: 20px; }
+  #scr .tick2 { right: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: #1f9d55; }
+  #scr .tick2 svg { position: absolute; left: 6px; top: 6px; width: 14px; height: 14px; }
+  #notif { left: 10px; top: 46px; width: 373px; height: 86px; border-radius: 22px; background: rgba(255,255,255,.97); box-shadow: 0 8px 28px rgba(10,12,40,.32); font-family: InterL, system-ui; }
+  #notif .ic { left: 13px; top: 13px; width: 42px; height: 42px; border-radius: 11px; background: #2f3fd0; color: #fff; font: 700 9px/10px InterL; text-align: center; padding-top: 11px; box-sizing: border-box; }
+  #notif .ti { left: 66px; top: 11px; font: 600 14px InterL; white-space: nowrap; color: #14152a; }
+  #notif .bd { left: 66px; top: 31px; width: 290px; font: 400 13px/17px InterL; color: #343650; }
+  #notif .nw { right: 14px; top: 12px; font: 400 12px InterL; color: #9a9cae; }
+
+  /* find + vs */
+  .ava { width: 860px; height: 860px; border-radius: 50%; overflow: hidden; border: 30px solid #fff; box-shadow: 0 60px 140px rgba(12,16,90,.5); }
+  #stage .ava img { position: relative; width: 100%; height: 100%; display: block; }
+  .nm { font-weight: 700; font-size: 150px; letter-spacing: -0.02em; white-space: nowrap; }
+  #vs { left: 1920px; top: 1150px; font-weight: 800; font-size: 520px; letter-spacing: -0.04em; color: #ffd23f; text-shadow: 0 30px 90px rgba(12,16,90,.6); }
+  #vssub { left: 1920px; top: 2260px; font-weight: 600; font-size: 120px; white-space: nowrap; }
+  #finger { left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.55); border: 10px solid rgba(255,255,255,.95); box-shadow: 0 20px 60px rgba(12,16,90,.45); }
+  .ripple { width: 200px; height: 200px; border-radius: 50%; border: 16px solid #fff; }
+  .ring { border-radius: 50%; border: 40px solid rgba(255,255,255,.9); }
+
+  /* question */
+  #qpanel { left: 1660px; top: 100px; width: 1780px; height: 2360px; overflow: visible; }
+  .opt { left: 76px; width: 1628px; height: 220px; border-radius: 52px; }
+  .opt img { border-radius: 52px; }
+  .trk { width: 1628px; height: 220px; border-radius: 52px; }
+  .strike { left: 53px; top: 106px; width: 1153px; height: 9px; background: #1a1b2e; transform-origin: 0 50%; border-radius: 5px; }
+  .dimo { left: 0; top: 0; width: 100%; height: 100%; background: rgba(255,255,255,.5); border-radius: 52px; }
+  .tick { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; }
+  #stage .tick svg { position: relative; width: 90px; height: 90px; }
+  #plus { left: 640px; top: 150px; font-weight: 800; font-size: 120px; background: #1f9d55; color: #fff; padding: 6px 44px 14px; border-radius: 80px; }
+
+  /* win */
+  #youwin { left: 1920px; top: 760px; white-space: nowrap; font-weight: 800; font-size: 560px; letter-spacing: -0.04em; line-height: 1; text-shadow: 0 30px 100px rgba(12,16,90,.6); }
+  #youwin span { display: inline-block; }
+  .cf { border-radius: 6px; }
+
+  /* flashcard */
+  #fc { left: 2620px; top: 1280px; width: 1850px; height: 700px; }
+  #easyp { left: 1374px; top: 1555px; width: 396px; height: 177px; border-radius: 40px; background: rgba(52,60,198,.16); border: 8px solid #343cc6; }
+  #pill { left: 925px; top: 1320px; white-space: nowrap; font: 600 96px InterL, system-ui; background: #15172b; color: #fff; padding: 26px 60px 32px; border-radius: 90px; box-shadow: 0 30px 80px rgba(12,16,90,.4); }
+  #pill b { color: #ffd23f; font-weight: 600; }
+
+  /* leaderboard (built in HTML: the PNGs in this project still show other usernames) */
+  #lb { left: 2620px; top: 1280px; width: 1900px; height: 1120px; font-family: InterL, system-ui; color: #11132a; }
+  #lb .hd { left: 90px; top: 70px; font: 800 120px Hanken, system-ui; letter-spacing: -0.02em; }
+  #lb .tm { right: 90px; top: 92px; font: 500 64px InterL; background: #c9cdfb; color: #2b3bcd; padding: 14px 40px 18px; border-radius: 60px; }
+  .row { left: 70px; width: 1760px; height: 300px; border-radius: 56px; border: 6px solid #e8e9f0; background: #fff; }
+  .row.me { background: #eef0ff; border-color: #343cc6; }
+  .row .rk { left: 50px; top: 0; font: 600 110px/288px InterL; width: 140px; text-align: center; }
+  .row .av { left: 230px; top: 49px; width: 190px; height: 190px; border-radius: 50%; overflow: hidden; }
+  #stage .row .av img { position: relative; width: 100%; height: 100%; display: block; }
+  .row .n { left: 470px; top: 0; font: 600 100px/288px InterL; }
+  .row .xp { right: 80px; top: 0; font: 500 96px/288px InterL; color: #6c6a85; }
+  #one { left: 1010px; top: 82px; font: 800 96px Hanken; background: #ffd23f; color: #11132a; padding: 14px 44px 22px; border-radius: 70px; }
+
+  /* badges + tiers */
+  #bn { left: 2620px; top: 1280px; width: 1872px; height: 554px; border-radius: 56px; }
+  #glint { top: -100px; left: -500px; width: 300px; height: 800px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); transform: skewX(-20deg); }
+  .tier { left: 2620px; top: 1240px; width: 1300px; }
+  #tglow { left: 2620px; top: 1240px; width: 1900px; height: 1900px; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(190,230,255,.8), rgba(190,230,255,0) 100%); }
+  #flash { left: 0; top: 0; width: 3840px; height: 2560px; background: #fff; }
+
+  /* ===== v6: 28 Oct. One real phone, camera zooms to the part that matters ===== */
+  #stage { background: #0e1a64; }
+  #blobs { left: 0; top: 0; width: 3840px; height: 2560px; overflow: hidden; }
+  .bl { border-radius: 50%; filter: blur(150px); }
+  #bl1 { left: -300px; top: -400px; width: 1900px; height: 1900px; background: #7c8cff; opacity: .7; }
+  #bl2 { left: 2300px; top: 1300px; width: 2100px; height: 2100px; background: #3f58e6; opacity: .9; }
+  #bl3 { left: 1300px; top: -800px; width: 1500px; height: 1500px; background: #8fd0ff; opacity: .32; }
+  #bl4 { left: 200px; top: 1500px; width: 1700px; height: 1700px; background: #2a3fd0; opacity: .85; }
+  .cap { left: 230px; top: 1280px; width: 1320px; font-family: Hanken, system-ui; font-weight: 700; font-size: 100px; line-height: 1.08; letter-spacing: -0.02em; color: rgba(255,255,255,.94); text-shadow: 0 0 50px rgba(150,190,255,.35); }
+  .cap .cw { display: inline-block; white-space: nowrap; }
+  .cap .cc { display: inline-block; }
+  #kickWrap { left: 0; top: 0; width: 3840px; height: 2560px; }
+  #open { left: 1920px; top: 1280px; width: 3840px; text-align: center; font-weight: 700; font-size: 250px; line-height: 1.12; letter-spacing: -0.03em; white-space: nowrap; text-shadow: 0 0 70px rgba(170,205,255,.55), 0 0 160px rgba(120,150,255,.4); }
+  #open .w { display: inline-block; }
+  #open .blue { color: #8fd0ff; }
+  #open .l2 { display: inline-block; position: relative; }
+  #open i { position: absolute; left: .02em; right: .02em; bottom: .02em; height: 14px; border-radius: 7px; background: #8fd0ff; transform-origin: 0 50%; box-shadow: 0 0 40px rgba(143,208,255,.8); }
+  #world { left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  #buzz { left: 0; top: 0; width: 2200px; height: 4618px; transform-style: preserve-3d; }
+  #phone, #phoneBack { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #phoneBack { left: 0; top: 0; width: 2200px; height: 4618px; border-radius: 330px; background: linear-gradient(165deg, #1c1e2b, #0a0b11); box-shadow: inset 0 0 0 7px #2c2e3c, 0 120px 260px rgba(8,12,70,.65); transform: rotateY(180deg); }
+  #phoneBack .plate { left: 1290px; top: 150px; width: 760px; height: 780px; border-radius: 190px; background: #12131b; box-shadow: inset 0 0 0 6px #2f3140; }
+  #phoneBack .lens { width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3b3e55, #090a10 70%); box-shadow: 0 0 0 16px #1f212c, inset 0 0 0 4px #4b4f68; }
+  #phoneBack .fl { left: 520px; top: 110px; width: 90px; height: 90px; border-radius: 50%; background: #d9d6c4; box-shadow: 0 0 0 10px #1f212c; }
+  #phone { left: 0; top: 0; width: 2200px; height: 4618px; border-radius: 330px; background: #101117; box-shadow: inset 0 0 0 7px #3b3d4c, 0 120px 260px rgba(8,12,70,.65); }
+  #scrW { left: 70px; top: 70px; width: 2060px; height: 4478px; border-radius: 268px; overflow: hidden; background: #fff; }
+  .scr { left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; transform: scale(5.1244); font-family: InterL, system-ui; color: #111; overflow: hidden; }
+  .scr > img { left: 0; top: 0; width: 402px; height: 874px; }
+  .scr .tm9 { left: 44px; top: 17px; font: 600 17px InterL; }
+  .scr .bat { right: 22px; top: 21px; width: 25px; height: 12px; border-radius: 4px; background: #111; }
+  .scr .sig { right: 66px; top: 21px; width: 17px; height: 12px; background: linear-gradient(90deg,#111 0 3px,transparent 3px 5px,#111 5px 8px,transparent 8px 10px,#111 10px 13px,transparent 13px 15px,#111 15px 17px); clip-path: polygon(0 100%,0 75%,17px 0,17px 100%); }
+  .scr .hi { left: 134px; top: 856px; width: 134px; height: 5px; border-radius: 3px; background: #111; }
+  .scr .nm3 { top: 69px; font: 500 15px InterL; white-space: nowrap; }
+  .scr .sc3 { top: 92px; font: 500 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .av3 { top: 71px; width: 37px; height: 37px; border-radius: 9px; overflow: hidden; }
+  .scr .av3 img { position: relative; width: 100%; height: 100%; display: block; }
+  .scr .bar3 { left: 16px; top: 118px; width: 370px; height: 4px; border-radius: 2px; background: #121217; }
+  .scr .qr3 { top: 131px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .dv3 { left: 0; top: 159px; width: 402px; height: 1px; background: #ebebef; }
+  .scr .stem3 { left: 16px; top: 167px; width: 372px; font: 500 13.7px/20.3px InterL; letter-spacing: .07px; }
+  .scr .stem3 p { margin: 0 0 17px; }
+  .scr .op3 { left: 16px; width: 370px; height: 46px; border-radius: 11px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/44px InterL; }
+  .scr .op3 .ot { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .scr .op3 .st { position: absolute; left: 0; right: 0; top: 50%; height: 1.6px; background: #111; transform-origin: 0 50%; }
+  .scr .pc { right: 0px; top: 33px; width: 38px; height: 17px; border-radius: 9px; color: #fff; font: 500 11.3px/17px InterL; text-align: center; }
+  .scr .plus3 { left: 160px; top: 66px; font: 700 18px InterL; color: #fff; background: #219f60; padding: 2px 15px 4px; border-radius: 20px; }
+  #notifW { z-index: 5; }
+  #notif { left: 8px; top: 54px; width: 386px; height: 88px; border-radius: 24px; background: #f5f6fd; box-shadow: 0 10px 30px rgba(10,12,50,.35); font-family: InterL, system-ui; }
+  #notif .ic { left: 13px; top: 15px; width: 41px; height: 41px; border-radius: 10px; overflow: hidden; }
+  #notif .ic img { position: relative; width: 100%; height: 100%; display: block; }
+  #notif .ti { left: 66px; top: 12px; font: 600 14.3px InterL; white-space: nowrap; color: #121212; }
+  #notif .nw { right: 16px; top: 13px; font: 400 12px InterL; color: #8a8aa3; }
+  #notif .bd { left: 66px; top: 33px; width: 306px; font: 400 13.7px/17.3px InterL; color: #121212; }
+  .island { left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 20px; background: #000; z-index: 4; }
+  /* explanation screen */
+  .scr .bk { left: 20px; top: 76px; width: 11px; height: 11px; border-left: 2.5px solid #111; border-bottom: 2.5px solid #111; transform: rotate(45deg); }
+  .scr .ttl { left: 56px; top: 70px; font: 700 21.5px Hanken, system-ui; letter-spacing: -.2px; white-space: nowrap; }
+  .scr .imp { left: 287px; top: 77px; width: 62px; height: 27px; border-radius: 14px; background: #f3f3f3; font: 500 14px/27px InterL; text-align: center; border: 1px solid #ececf0; box-sizing: border-box; }
+  .scr .kb { right: 22px; top: 82px; width: 4px; height: 4px; border-radius: 2px; background: #111; box-shadow: 0 8px #111, 0 16px #111; }
+  .scr .op4 { left: 16px; width: 370px; height: 50px; border-radius: 12px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/48px InterL; }
+  .scr .op4 span { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .scr .sheet { left: 0; top: 619px; width: 402px; height: 270px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(0,0,0,.08); }
+  .scr .hd4 { left: 183px; top: 10px; width: 36px; height: 4px; border-radius: 2px; background: #c8c9d6; }
+  .scr .tab4 { top: 23px; height: 39px; border-radius: 13px; border: 1.5px solid #e6e7ee; box-sizing: border-box; font: 500 14.5px/36px InterL; text-align: center; background: #fff; }
+  .scr .tab4.on { background: #f3f3f5; border-color: #1a1a22; }
+  .scr .ex4 { left: 16px; top: 80px; width: 372px; font: 400 15px/18.4px InterL; }
+  .scr .ex4 b { font-weight: 600; }
+  #mark { left: 14px; top: 76px; width: 180px; height: 22px; background: #ffd23f; opacity: .5; border-radius: 3px; transform-origin: 0 50%; }
+  /* review mode extras */
+  #easyH { left: 300px; top: 717px; width: 86px; height: 39px; border-radius: 11px; background: rgba(52,60,198,.14); border: 2px solid #343cc6; box-sizing: border-box; }
+  #easyP { left: 150px; top: 640px; white-space: nowrap; font: 600 15px InterL; background: #15172b; color: #fff; padding: 7px 18px 9px; border-radius: 26px; box-shadow: 0 10px 30px rgba(10,12,40,.35); }
+  #easyP b { color: #ffd23f; font-weight: 600; }
+  #glint2 { left: -140px; top: 262px; width: 70px; height: 100px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.8), rgba(255,255,255,0)); transform: skewX(-20deg); }
+  /* recap pills */
+  #pills { left: 0; top: 0; width: 3840px; height: 2560px; }
+  .pl4 { left: 230px; width: 1560px; height: 196px; background-image: url(../assets/figma-28oct/pills.png); background-size: 1560px auto; background-repeat: no-repeat; filter: drop-shadow(0 18px 30px rgba(8,12,70,.35)); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MedRoyale App Store ad, storyboard v7 (28 Oct: reference style, blur-in type, 3D phone spins, our font)</h1>
+  <div class="sub">Component close-ups on the brand blue, kinetic Hanken type, one punch per beat. Press play, scrub, or click a beat. "Search size" shrinks the player to roughly how big the video sits in an App Store search result, to check that every line still reads with no sound.</div>
+  <div class="meta">
+    <div class="pill"><b>23.75s</b> loop</div>
+    <div class="pill"><b>3840×2560</b> · 3:2 · 30 fps</div>
+    <div class="pill">muted · no VO · text + motion only</div>
+    <div class="pill">bg <b>#343cc6</b> on the first and last frame</div>
+  </div>
+
+  <div class="player">
+    <div id="view">
+      <div id="stage">
+        <div id="blobs"><div id="bl1" class="bl"></div><div id="bl2" class="bl"></div><div id="bl3" class="bl"></div><div id="bl4" class="bl"></div></div>
+        <div id="glow" class="o0"></div>
+        <div id="rays" class="o0"></div>
+        <div id="cam">
+          <div id="world">
+            <div id="buzz">
+              <div id="phone" class="o0">
+                <div id="scrW">
+                  <!-- question -->
+                  <div id="scrQ" class="scr">
+                    <div class="tm9">9:41</div><div class="sig"></div><div class="bat"></div>
+                    <div class="av3" style="left:16px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+                    <div class="nm3" style="left:64px">ikhsansdq</div>
+                    <div class="sc3" id="s0" style="left:64px">Score: 0</div><div class="sc3 o0" id="s1" style="left:64px">Score: 20</div>
+                    <div class="av3" style="right:16px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+                    <div class="nm3" style="right:64px">imeldaa</div>
+                    <div class="sc3" style="right:64px">Score: 0</div>
+                    <div class="bar3"></div>
+                    <div class="qr3" style="left:16px">Question 1 | +20 score</div><div class="qr3" style="right:16px">Time left: 30s</div>
+                    <div class="dv3"></div>
+                    <div class="stem3"><p>A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+<div id="oA" class="op3" style="top:290.4px"><span class="ot">Chronic obstructive pulmonary disease<i id="stA" class="st"></i></span></div>
+<div id="oB" class="op3" style="top:343.6px"><span class="ot">Congestive cardiac failure</span></div>
+<div id="oC" class="op3" style="top:398px"><span class="ot">Pulmonary fibrosis</span></div>
+<div id="oD" class="op3" style="top:454.5px"><span class="ot">Pulmonary embolism</span></div>
+<div id="oE" class="op3" style="top:507.6px"><span class="ot">Hepatocellular carcinoma</span></div>
+                    <div id="pA" class="pc o0" style="background:#cc3939;left:350px;top:307px;right:auto">16%</div>
+                    <div id="pB" class="pc o0" style="background:#219f60;left:350px;top:360px;right:auto">68%</div>
+                    <div id="pD" class="pc o0" style="background:#555;left:340px;top:470px;right:auto">3%</div>
+                    <div id="pE" class="pc o0" style="background:#555;left:340px;top:524px;right:auto">1%</div>
+                    <div id="plus3" class="plus3 o0">+20</div>
+                    <div class="hi"></div>
+                  </div>
+                  <!-- YOU WIN (Figma screen) -->
+                  <div id="scrWin" class="scr o0">
+                    <img src="../assets/figma-28oct/win.png" alt="">
+                    <div style="left:146px;top:141px;width:150px;height:34px;background:#171d29"></div>
+                    <div style="left:148px;top:140px;font:600 25px/36px Hanken,system-ui;color:#fff;letter-spacing:-.2px;white-space:nowrap">ikhsansdq</div>
+                    <div style="left:138px;top:251px;width:24px;height:20px;background:#171d29"></div>
+                    <div style="left:140px;top:252px;font-size:16px;line-height:18px">&#x1F1EC;&#x1F1E7;</div>
+                  </div>
+                  <!-- explanation -->
+                  <div id="scrExp" class="scr o0">
+                    <div class="tm9">9:41</div><div class="sig"></div><div class="bat"></div>
+                    <div class="bk"></div><div class="ttl">Question details</div><div class="imp">Improve</div><div class="kb"></div>
+                    <div class="dv3" style="top:126px"></div>
+                    <div class="stem3" style="top:145px"><p style="margin-bottom:14px">A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+                    <div class="op4" style="top:277.8px;background:#f8d7da;border-color:#e36773"><span>Chronic obstructive pulmonary disease</span></div>
+                    <div class="op4" style="top:335.7px;background:#dbece5;border-color:#198754"><span>Congestive cardiac failure</span></div>
+                    <div class="op4" style="top:393.6px"><span>Pulmonary fibrosis</span></div>
+                    <div class="op4" style="top:451.8px"><span>Pulmonary embolism</span></div>
+                    <div class="op4" style="top:509.7px"><span>Hepatocellular carcinoma</span></div>
+                    <div class="sheet">
+                      <div class="hd4"></div>
+                      <div class="tab4 on" style="left:16px;width:118px">Explanation</div>
+                      <div class="tab4" style="left:141px;width:118px">Flashcard</div>
+                      <div class="tab4" style="left:267px;width:119px">&#9711; (14)</div>
+                      <div id="mark"></div>
+                      <div class="ex4"><b>Congestive cardiac failure:</b> upper lobe diversion on chest x-ray is a classic feature of pulmonary venous hypertension due to left-sided heart failure. The patient&rsquo;s history of hypertension and haemochromatosis both predispose to cardiomyopathy, and her breathlessness is consistent with decompensated cardiac failure.</div>
+                    </div>
+                    <div class="hi"></div>
+                  </div>
+                  <!-- review mode (Figma screen) -->
+                  <div id="scrRev" class="scr o0">
+                    <img src="../assets/figma-28oct/review.png" alt="">
+                    <div id="easyH" class="o0"></div>
+                    <div id="easyP" class="o0">Back in <b>2.2 months</b></div>
+                  </div>
+                  <!-- profile (Figma screen) -->
+                  <div id="scrProf" class="scr o0">
+                    <img src="../assets/figma-28oct/profile.png" alt="">
+                    <div style="left:0;top:262px;width:402px;height:100px;overflow:hidden"><div id="glint2" style="top:0;height:100px"></div></div>
+                  </div>
+                  <div class="island"></div>
+                  <div id="notifW" class="scr" style="overflow:visible">
+                    <div id="notif" class="o0">
+                      <div class="ic"><img src="../assets/figma-28oct/appicon.png" alt=""></div>
+                      <div class="ti">ikhsansdq replied to your comment</div>
+                      <div class="nw">now</div>
+                      <div class="bd">Easy one to fall for. COPD causes pulmonary arterial hypertension, but upper lobe diversion points to the left heart.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <div id="phoneBack"><div class="plate"><div class="lens" style="left:80px;top:90px"></div><div class="lens" style="left:80px;top:430px"></div><div class="lens" style="left:410px;top:260px"></div><div class="fl"></div></div></div>
+            </div>
+            <div id="finger" class="o0"></div>
+          </div>
+          <div id="pills">
+            <div id="pl0" class="pl4 o0" style="top:640px;background-position:0 0"></div>
+            <div id="pl1" class="pl4 o0" style="top:900px;background-position:0 -240px"></div>
+            <div id="pl2" class="pl4 o0" style="top:1160px;background-position:0 -482px"></div>
+            <div id="pl3" class="pl4 o0" style="top:1420px;background-position:0 -724px"></div>
+          </div>
+          <div id="cfWrap"></div>
+          <img id="logo2" class="logo o0" src="v3/logo_hd.png" alt="">
+          <div id="kickWrap"></div>
+          <div id="fxWrap"></div>
+        </div>
+        <div id="open" class="o0"><span class="w">Medical</span> <span class="w">revision.</span> <span class="l2"><span class="w blue">Made</span> <span class="w blue">social.</span><i></i></span></div>
+        <div id="flash" class="o0"></div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button id="play" class="on">Pause</button>
+      <input id="scrub" type="range" min="0" max="28" step="0.01" value="0" aria-label="Time">
+      <span id="tread">0.00 / 23.75</span>
+      <button id="slow">0.5×</button>
+      <button id="small">Search size</button>
+    </div>
+    <div class="beatbar" id="beatbar"></div>
+  </div>
+
+  <h2>Beats</h2>
+  <div class="beats" id="beats"></div>
+
+  <h2>Loop plan</h2>
+  <div class="note">
+    <table class="loop">
+      <tr><th>Time</th><th>What is on screen</th></tr>
+      <tr><td>21.70–22.40</td><td>Flash, white logo slams in (scale 1.8 → 1, expo.out), shockwave ring, soft rays on full #343cc6.</td></tr>
+      <tr><td>22.40–23.10</td><td>Logo holds, drifting 1.00 → 1.03. Logo only, no tagline.</td></tr>
+      <tr><td>23.10–23.50</td><td>Logo exits: scale 1.03 → 0.82, opacity 1 → 0 (power2.in). Rays and glow fade to 0 at the same time.</td></tr>
+      <tr><td>23.50–23.75</td><td>Plain #343cc6, nothing else (about 8 frames at 30 fps).</td></tr>
+      <tr><td>0.00–0.20</td><td>The same plain #343cc6: the first frame equals the last frame. At 0.20 "Learning" drops in, so the logo shrinking away reads as handing off to the hook.</td></tr>
+    </table>
+    <ul style="margin-top:10px">
+      <li>Glow, rays, camera scale and every element are at rest at both 0.00 and 23.75, so the wrap has no jump. Ray rotation is a pure function of time and is invisible at both ends.</li>
+      <li>In the build, a check script will diff the first frame against the last frame and fail if they differ.</li>
+    </ul>
+  </div>
+
+  <h2>What you need to decide</h2>
+  <div class="note"><ul id="decide"></ul></div>
+</div>
+
+<script src="v3/gsap.min.js"></script>
+<script>
+(() => {
+const DUR = 23.75;
+// Beat start times (seconds). Every tween below is written relative to these.
+const T = { hook: 0, q: 2.5, win: 9.5, review: 11.9, flash: 14.7, prof: 17.3, recap: 19.5, end: 21.7 };
+
+const BEATS = [
+  { k: 'hook', name: 'Opening: Medical revision. Made social.', end: T.q,
+    screen: 'Soft blue light blobs drift behind. "Medical revision. Made social." glows in the centre in Hanken, "Made social." in light blue with an underline.',
+    motion: 'Each word blurs in (blur 28px to 0, rise 60px, scale 1.1 to 1, 1.0s, 0.16s apart). The line drifts slowly smaller, then blurs out as the phone rises.',
+    text: '"Medical revision. Made social."',
+    out: 'Line blurs and grows away; the phone climbs in from the bottom edge, tilted.' },
+  { k: 'q', name: 'Phone: notification, then the answers', end: T.win,
+    screen: 'One real-size iPhone on the right, tilted 8 degrees, camera on the part that matters. Captions in Hanken on the left.',
+    motion: 'Phone rises (expo.out 1.4s). Notification drops in at +0.6s and the phone buzzes; camera leans in 1.15x. Pan to the answers: swipe left strikes COPD (red 16%), swipe right turns CCF green (68%). Captions type in letter by letter with a blur. Score 0 to 20.',
+    text: '"Swipe left to eliminate", "Swipe right to answer"',
+    out: 'Camera backs off and the phone spins to its back.' },
+  { k: 'win', name: 'YOU WIN!', end: T.review,
+    screen: 'The Figma result screen on the same phone.',
+    motion: 'Phone spins a full turn (power2.inOut 1.0s); the screen swaps while its back faces us. Flash and confetti when it comes round.',
+    text: 'none',
+    out: 'Camera backs off, the phone spins again.' },
+  { k: 'review', name: 'Review every question', end: T.flash,
+    screen: 'Question details with the explanation sheet.',
+    motion: 'Camera on the red and green answers, then down to the sheet. Yellow marker sweeps under "Congestive cardiac failure:".',
+    text: '"Review every question"',
+    out: 'Spin to the next screen.' },
+  { k: 'flash', name: 'Review mode: rate it', end: T.prof,
+    screen: 'Review mode, answer revealed.',
+    motion: 'Camera on the answer list, then the rating buttons. Finger taps Easy, a dark pill pops "Back in 2.2 months".',
+    text: '"Rate it: Easy"',
+    out: 'Spin to the profile.' },
+  { k: 'prof', name: 'Profile: badges', end: T.recap,
+    screen: 'ikhsansdq profile, Weekly #15, The Conqueror banner with three Neurology badges.',
+    motion: 'Camera on the banner, a white glint sweeps across the badges.',
+    text: '"Show off your badges"',
+    out: 'Camera backs off and slides the phone right.' },
+  { k: 'recap', name: 'Recap: four features', end: T.end,
+    screen: 'Phone small on the right, the four feature pills from the Figma IG post on the left.',
+    motion: 'Pills slide in one by one (0.14s apart).',
+    text: 'The four pills',
+    out: 'Everything fades, white flash, logo.' },
+  { k: 'end', name: 'Logo close → loop', end: DUR,
+    screen: 'White MedRoyale logo (HD). Nothing else.',
+    motion: 'Logo slams from scale 1.8 to 1 (expo.out 0.55s), ring, soft rays. Holds, then shrinks into the loop.',
+    text: 'Logo only',
+    out: 'Blobs only for the last 0.25s, identical to the first frame.' },
+];
+
+const DECIDE = [
+  '<b>Usernames.</b> Figma uses qs2medic (notification) and ikhsansdqq (two q). This preview uses only ikhsansdq and imeldaa, including the notification and the win screen (patched on top of the Figma image).',
+  '<b>Percentages</b> come from the Figma screen: COPD 16%, Congestive cardiac failure 68%, Pulmonary embolism 3%, Hepatocellular carcinoma 1%.',
+  '<b>Leaderboard</b> is not in this cut: the Figma leaderboard screen shows other usernames (primealex, dan.mu21...). Say if it should come back with imeldaa / ikhsansdq.',
+  '<b>University.</b> The Figma IG post says Leeds; the in-app profile and result screens say Manchester. This cut uses the in-app screens (Manchester).',
+  '<b>Logo file.</b> v3/logo_hd.png is still the 1520px logo from the landing page; export an SVG of the white logo from Figma for the final.',
+];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const tl = gsap.timeline({ paused: true });
+const C = el => gsap.set(el, { xPercent: -50, yPercent: -50 });
+['#open', '#hook', '#twist', '.logo', '#find', '.ava', '.nm', '#vs', '#vssub', '#youwin', '#res', '#expl', '#fc', '#pill', '#lb', '#bn', '.tier', '#tglow', '#finger'].forEach(s => document.querySelectorAll(s).forEach(C));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function ring(t, x, y, size = 2400, w = 40) {
+  const r = document.createElement('div'); r.className = 'ring o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px', width: '200px', height: '200px', borderWidth: w + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .9, scale: .2 }, { opacity: 0, scale: size / 200, duration: .7, ease: 'power2.out', immediateRender: false }, t);
+}
+function ripple(t, x, y) {
+  const r = document.createElement('div'); r.className = 'ripple o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .8, scale: .4 }, { opacity: 0, scale: 3.4, duration: .55, ease: 'power2.out', immediateRender: false }, t);
+}
+function shake(t, amp = 28, n = 6, el = '#cam') {
+  for (let i = 0; i < n; i++) tl.to(el, { x: (i % 2 ? -1 : 1) * amp * (1 - i / n), y: (i % 2 ? 1 : -1) * amp * .5 * (1 - i / n), duration: .045, ease: 'none' }, t + i * .045);
+  tl.to(el, { x: 0, y: 0, duration: .05 }, t + n * .045);
+}
+function flash(t, peak = 1, d = .5) { tl.fromTo('#flash', { opacity: peak }, { opacity: 0, duration: d, ease: 'power2.out', immediateRender: false }, t); }
+function kicker(id, html, tin, tout) {
+  const k = document.createElement('div'); k.className = 'kick o0'; k.id = id;
+  k.innerHTML = html + '<i></i>'; $('#kickWrap').appendChild(k); gsap.set(k, { yPercent: -50 });
+  tl.fromTo(k, { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, tin);
+  tl.fromTo(k.querySelector('i'), { scaleX: 0 }, { scaleX: 1, duration: .45, ease: 'power3.out' }, tin + .15);
+  tl.to(k, { opacity: 0, y: -90, duration: .28, ease: 'power2.in' }, tout);
+}
+// finger: appear at (x,y), move, tap, leave. Coordinates are stage pixels.
+function fingerAt(t, x, y) { tl.set('#finger', { left: x, top: y }, t); tl.fromTo('#finger', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .2, ease: 'power2.out', immediateRender: false }, t); }
+function fingerMove(t, x, y, d = .3, ease = 'power2.inOut') { tl.to('#finger', { left: x, top: y, duration: d, ease }, t); }
+function fingerTap(t) { tl.to('#finger', { scale: .8, duration: .08 }, t); tl.to('#finger', { scale: 1, duration: .12 }, t + .08); }
+function fingerOff(t) { tl.to('#finger', { opacity: 0, scale: 1.3, duration: .18 }, t); }
+const raysTo = (t, o, d = .4) => tl.to('#rays', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+const glowTo = (t, o, d = .5) => tl.to('#glow', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+
+// ---------- camera, flip, captions ----------
+const S = 2060 / 402;
+const P = (x, y) => [70 + x * S, 70 + y * S];           // phone points -> world px
+const focus = (t, x, y, sc = 1, d = .9, ease = 'expo.inOut', vx = 2620, vy = 1280) => {
+  const [wx, wy] = P(x, y);
+  tl.to('#world', { x: vx - wx * sc, y: vy - wy * sc, scale: sc, duration: d, ease }, t);
+};
+{ const [wx, wy] = P(201, 150); gsap.set('#world', { transformOrigin: '0 0', x: 2620 - wx, y: 1280 - wy, scale: 1 }); }
+gsap.set('#buzz', { transformPerspective: 3200, transformOrigin: '50% 50%', rotationY: -8, rotationX: 3 });
+let ry = -8;
+// the phone spins to its back and comes round with the next screen (swap happens while the back faces us)
+const flip = (ts, a, b) => {
+  const from = ry; ry += 360;
+  tl.fromTo('#buzz', { rotationY: from }, { rotationY: ry, duration: 1.0, ease: 'power2.inOut', immediateRender: false }, ts - .5);
+  tl.set(a, { opacity: 0 }, ts); tl.set(b, { opacity: 1 }, ts);
+};
+function cap(id, text, tin, tout) {
+  const k = document.createElement('div'); k.className = 'cap'; k.id = id;
+  k.innerHTML = text.split(' ').map(w => '<span class="cw">' + [...w].map(c => '<span class="cc">' + c + '</span>').join('') + '</span>').join(' ');
+  $('#kickWrap').appendChild(k); gsap.set(k, { yPercent: -50 });
+  tl.fromTo(k.querySelectorAll('.cc'), { opacity: 0, filter: 'blur(12px)', y: 16 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: .45, ease: 'power2.out', stagger: .018 }, tin);
+  tl.to(k, { opacity: 0, filter: 'blur(14px)', duration: .35, ease: 'power2.in' }, tout);
+}
+// soft light blobs drifting out and back (loop-safe)
+[['#bl1', 900, 500], ['#bl2', -1000, -450], ['#bl3', -700, 600], ['#bl4', 1100, -500]].forEach(([id, x, y]) => {
+  tl.to(id, { x, y, duration: DUR / 2, ease: 'sine.inOut' }, 0);
+  tl.to(id, { x: 0, y: 0, duration: DUR / 2, ease: 'sine.inOut' }, DUR / 2);
+});
+
+// ---------- OPENING ----------
+{
+  const t = T.hook;
+  tl.set('#open', { opacity: 1 }, t);
+  document.querySelectorAll('#open .w').forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: 'blur(28px)', y: 60, scale: 1.1 }, { opacity: 1, filter: 'blur(0px)', y: 0, scale: 1, duration: 1.0, ease: 'power3.out' }, t + .2 + i * .16));
+  tl.fromTo('#open i', { scaleX: 0 }, { scaleX: 1, duration: .7, ease: 'power3.out' }, t + 1.2);
+  tl.fromTo('#open', { scale: 1.05 }, { scale: .95, duration: 1.7, ease: 'none' }, t + .2);
+  tl.to('#open', { opacity: 0, filter: 'blur(26px)', scale: 1.1, duration: .6, ease: 'power2.in' }, T.q - .65);
+  glowTo(t + .1, .9, .8);
+}
+// ---------- PHONE: rises from the bottom, notification early, then the answers ----------
+{
+  const t = T.q;
+  tl.fromTo('#phone', { opacity: 0 }, { opacity: 1, duration: .5 }, t - .4);
+  tl.fromTo('#buzz', { y: 2900, rotationX: 32 }, { y: 0, rotationX: 3, duration: 1.4, ease: 'expo.out' }, t - .4);
+  tl.fromTo('#notif', { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'back.out(1.5)' }, t + .6);
+  shake(t + .72, 10, 5, '#phone');
+  focus(t + .9, 201, 105, 1.15, 1.0, 'power3.out');                  // lean in on the notification
+  tl.to('#notif', { y: -170, opacity: 0, duration: .35, ease: 'power2.in' }, t + 2.5);
+  focus(t + 2.55, 201, 330, 1.0, .9);                                // down to the answers
+  cap('c1', 'Swipe left to eliminate ←', t + 3.0, t + 4.3);
+  let [fx, fy] = P(335, 313);
+  fingerAt(t + 3.15, fx, fy);
+  tl.to('#oA', { x: -60, duration: .35, ease: 'power2.inOut' }, t + 3.3);
+  fingerMove(t + 3.3, P(170, 313)[0], fy, .35);
+  fingerOff(t + 3.7);
+  tl.to('#oA', { x: 0, duration: .25, ease: 'back.out(1.6)' }, t + 3.75);
+  tl.fromTo('#stA', { scaleX: 0 }, { scaleX: 1, duration: .25, ease: 'power2.out' }, t + 3.8);
+  tl.to('#oA', { backgroundColor: '#f8d7da', borderColor: '#e36773', duration: .25 }, t + 3.8);
+  tl.fromTo('#pA', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(3)' }, t + 3.95);
+  cap('c2', 'Swipe right to answer →', t + 4.75, t + 6.0);
+  [fx, fy] = P(70, 367);
+  fingerAt(t + 4.4, fx, fy);
+  tl.to('#oB', { x: 55, duration: .35, ease: 'power2.inOut' }, t + 4.55);
+  fingerMove(t + 4.55, P(230, 367)[0], fy, .35);
+  fingerOff(t + 4.95);
+  tl.to('#oB', { x: 0, duration: .25, ease: 'back.out(1.6)' }, t + 5.0);
+  tl.to('#oB', { backgroundColor: '#dbece5', borderColor: '#198754', duration: .25 }, t + 5.0);
+  tl.fromTo('#pB', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(3)' }, t + 5.1);
+  tl.fromTo(['#pD', '#pE'], { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(3)', stagger: .08 }, t + 5.35);
+  tl.set('#s0', { opacity: 0 }, t + 5.1); tl.set('#s1', { opacity: 1 }, t + 5.1);
+  focus(t + 5.55, 201, 150, 1.12, .8);                               // score
+  tl.fromTo('#plus3', { opacity: 0, scale: 0, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(3)' }, t + 5.8);
+  tl.to('#plus3', { y: -24, opacity: 0, duration: .5, ease: 'sine.out' }, t + 6.25);
+  focus(T.win - .95, 201, 437, .55, .55, 'power2.inOut');            // back off, the phone spins
+}
+// ---------- WIN ----------
+{
+  const t = T.win;
+  flip(t, '#scrQ', '#scrWin');
+  flash(t + .02, .55, .4); raysTo(t + .05, .38, .25); glowTo(t + .05, 1, .3);
+  const cols = ['#ffd23f', '#ff5d8f', '#4ade80', '#ffffff', '#7dd3fc', '#ffffff'];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement('div'); c.className = 'cf o0';
+    const w = 30 + rnd() * 34, h = 14 + rnd() * 14;
+    Object.assign(c.style, { left: '1920px', top: '900px', width: w + 'px', height: h + 'px', background: cols[i % cols.length] });
+    $('#cfWrap').appendChild(c);
+    const a = rnd() * Math.PI * 2, r = 700 + rnd() * 1500, ex = Math.cos(a) * r * 1.3, ey = Math.sin(a) * r * .8 - 300;
+    tl.fromTo(c, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: ex, y: ey, rotation: rnd() * 720 - 360, duration: .7, ease: 'power3.out', immediateRender: false }, t + .45);
+    tl.to(c, { y: ey + 900 + rnd() * 700, x: ex + (rnd() - .5) * 300, rotation: '+=' + Math.round(rnd() * 540), duration: 1.4, ease: 'power1.in' }, t + 1.15);
+    tl.to(c, { opacity: 0, duration: .3 }, T.review - .8);
+  }
+  focus(t + .05, 201, 330, 1.0, .9, 'expo.out');
+  focus(t + 1.3, 201, 420, 1.12, .8);
+  raysTo(T.review - .8, 0, .5); glowTo(T.review - .8, .3, .5);
+  focus(T.review - .95, 201, 437, .55, .55, 'power2.inOut');
+}
+// ---------- EXPLANATION ----------
+{
+  const t = T.review;
+  flip(t, '#scrWin', '#scrExp');
+  focus(t + .05, 201, 360, 1.0, .9, 'expo.out');
+  cap('c3', 'Review every question', t + .35, t + 2.2);
+  focus(t + 1.25, 201, 650, 1.05, .85);
+  tl.fromTo('#mark', { scaleX: 0 }, { scaleX: 1, duration: .5, ease: 'power2.inOut' }, t + 1.75);
+  focus(T.flash - .95, 201, 437, .55, .55, 'power2.inOut');
+}
+// ---------- REVIEW MODE ----------
+{
+  const t = T.flash;
+  flip(t, '#scrExp', '#scrRev');
+  focus(t + .05, 201, 290, 1.0, .9, 'expo.out');
+  focus(t + .95, 201, 650, 1.05, .8);
+  cap('c4', 'Rate it: Easy', t + 1.0, t + 2.2);
+  let [fx, fy] = P(385, 800);
+  fingerAt(t + 1.3, fx, fy);
+  fingerMove(t + 1.35, P(343, 738)[0], P(343, 738)[1], .3, 'power2.out');
+  fingerTap(t + 1.65);
+  tl.fromTo('#easyH', { opacity: 0 }, { opacity: 1, duration: .1 }, t + 1.68);
+  tl.fromTo('#easyP', { opacity: 0, scale: .3, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(2.5)' }, t + 1.75);
+  fingerOff(t + 1.95);
+  focus(T.prof - .95, 201, 437, .55, .55, 'power2.inOut');
+}
+// ---------- PROFILE ----------
+{
+  const t = T.prof;
+  flip(t, '#scrRev', '#scrProf');
+  focus(t + .05, 201, 300, 1.0, .9, 'expo.out');
+  cap('c5', 'Show off your badges', t + .35, t + 1.75);
+  tl.fromTo('#glint2', { x: 0 }, { x: 640, duration: .7, ease: 'power2.inOut' }, t + .95);
+  focus(T.recap - .75, 201, 437, .5, .75, 'power2.inOut', 2900, 1280);
+}
+// ---------- RECAP ----------
+{
+  const t = T.recap;
+  ['#pl0', '#pl1', '#pl2', '#pl3'].forEach((id, i) => tl.fromTo(id, { opacity: 0, x: -420 }, { opacity: 1, x: 0, duration: .6, ease: 'expo.out' }, t + .25 + i * .14));
+  tl.to(['#pl0', '#pl1', '#pl2', '#pl3', '#world'], { opacity: 0, duration: .3, ease: 'power2.in' }, T.end - .3);
+}
+// ---------- END + LOOP ----------
+{
+  const t = T.end;
+  flash(t + .05, .9, .5);
+  tl.fromTo('#logo2', { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: .55, ease: 'expo.out' }, t + .1);
+  ring(t + .12, 1920, 1280, 4400, 50); raysTo(t + .1, .3, .3); glowTo(t + .1, 1, .3);
+  tl.to('#logo2', { scale: 1.03, duration: .7, ease: 'sine.inOut' }, t + .65);
+  tl.to('#logo2', { scale: .82, opacity: 0, duration: .4, ease: 'power2.in' }, T.end + 1.4);
+  raysTo(T.end + 1.4, 0, .4); glowTo(T.end + 1.4, 0, .4);
+}
+
+// values that are pure functions of time (seek-safe)
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function derived(t) {
+  gsap.set('#rays', { rotation: t * 12 });
+}
+
+// ---------- player ----------
+const view = $('#view'), scrub = $('#scrub'), tread = $('#tread');
+const fit = () => { const w = view.clientWidth, h = view.clientHeight; const s = Math.min(w / 3840, h / 2560); stage.style.transform = `translate(${(w - 3840 * s) / 2}px, ${(h - 2560 * s) / 2}px) scale(${s})`; };
+new ResizeObserver(fit).observe(view);
+let time = 0, playing = true, speed = 1, last = null;
+function seek(t) {
+  time = ((t % DUR) + DUR) % DUR; tl.seek(time, false); derived(time);
+  scrub.value = time.toFixed(2); tread.textContent = time.toFixed(2) + ' / 23.75';
+  document.querySelectorAll('.beatbar div').forEach(d => d.classList.toggle('cur', time >= +d.dataset.a && time < +d.dataset.b));
+}
+function frame(now) { if (playing && last !== null) seek(time + Math.min(.1, (now - last) / 1000) * speed); last = now; requestAnimationFrame(frame); }
+const setPlay = p => { playing = p; $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').classList.toggle('on', p); };
+$('#play').onclick = () => setPlay(!playing);
+$('#slow').onclick = e => { speed = speed === 1 ? .5 : 1; e.target.classList.toggle('on', speed !== 1); };
+$('#small').onclick = e => { view.classList.toggle('small'); e.target.classList.toggle('on'); };
+scrub.oninput = () => { setPlay(false); seek(+scrub.value); };
+
+// beat bar, beat cards, decisions
+const bar = $('#beatbar'), list = $('#beats');
+BEATS.forEach((b, i) => {
+  const a = T[b.k], e = b.end, n = String(i).padStart(2, '0');
+  const d = document.createElement('div'); d.dataset.a = a; d.dataset.b = e; d.textContent = b.name; d.title = b.name;
+  d.style.left = (a / DUR * 100) + '%'; d.style.width = ((e - a) / DUR * 100) + '%';
+  d.onclick = () => seek(a + .001); bar.appendChild(d);
+  const c = document.createElement('div'); c.className = 'b';
+  c.innerHTML = `<img src="v3/frames/b${n}.jpg" alt="${b.name}" loading="lazy" onerror="this.style.display='none'"><div class="in"><div class="hd"><span class="t">${a.toFixed(2)}–${e.toFixed(2)}s</span><h3>${b.name}</h3></div><dl><dt>On screen</dt><dd>${b.screen}</dd><dt>Motion</dt><dd>${b.motion}</dd><dt>Text</dt><dd>${b.text}</dd><dt>Out</dt><dd>${b.out}</dd></dl></div>`;
+  c.onclick = () => { seek(a + .001); setPlay(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  list.appendChild(c);
+});
+$('#decide').innerHTML = DECIDE.map(x => `<li>${x}</li>`).join('');
+
+const q = new URLSearchParams(location.search);
+if (q.has('still')) { document.body.classList.add('still'); playing = false; }
+Promise.all([document.fonts.ready, new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r))]).then(() => {
+  fit(); seek(q.has('t') ? +q.get('t') : 0); document.body.dataset.ready = '1';
+  if (!q.has('still')) requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

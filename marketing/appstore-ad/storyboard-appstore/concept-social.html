@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale Social Concept</title>
+<!-- Concept "Solo -> Social" for the App Store header. STATIC POSES ONLY: no timeline, no video.
+     Open with ?f=1 ... ?f=8 (stage 3840x2560 scaled to the window).
+     Act 1 "Medical revision." = grey, one lonely card. Act 2 "Made social." = brand blue, the card splits
+     into two players, then duel -> learn together -> city ranking. The tagline stays on top the whole time.
+     UI cards are drawn in iPhone points and scaled with k. Pure function of FRAMES (no random, no Date). -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  html, body { margin: 0; padding: 0; background: #dfe2ea; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; font-family: Hanken, system-ui; }
+  #stage div, #stage img { position: absolute; }
+
+  /* backgrounds: act 1 grey (flat, deliberate), act 2 the approved v9 blue */
+  .bgGrey { left: 0; top: 0; width: 3840px; height: 2560px;
+            background: radial-gradient(ellipse 70% 60% at 50% 40%, #eef0f4 0%, #dcdfe7 100%); }
+  .bgBlue { left: 0; top: 0; width: 3840px; height: 2560px;
+            background:
+              radial-gradient(ellipse 62% 70% at 0% 0%, rgba(134,148,244,.92) 0%, rgba(134,148,244,0) 100%),
+              radial-gradient(ellipse 60% 70% at 100% 100%, rgba(160,172,244,.88) 0%, rgba(160,172,244,0) 100%),
+              linear-gradient(140deg, #5f74d8 0%, #3d58bf 42%, #3f5abf 62%, #6a80da 100%); }
+
+  /* tagline, always on top */
+  .head { left: 0; top: 150px; width: 3840px; text-align: center; font-weight: 700; font-size: 210px; line-height: 1; letter-spacing: -0.028em; white-space: nowrap; }
+  .head span { position: relative; display: inline-block; }
+  .head .l1 { color: #fff; }
+  .head .l2 { color: #94beff; }
+  .head.grey .l1 { color: #4a4f61; }
+  .head .ul { position: absolute; left: 0; right: 0; bottom: -18px; height: 9px; border-radius: 5px; background: #95c1ff; }
+  .caret { display: inline-block; width: 12px; height: 180px; margin-left: 18px; vertical-align: -14px; background: #4a4f61; border-radius: 6px; }
+
+  /* feature tag under the tagline */
+  .tag { left: 50%; top: 452px; transform: translateX(-50%); height: 112px; padding: 0 52px; border-radius: 56px; background: rgba(16,24,96,.28);
+         font: 600 60px/112px InterL; color: #fff; white-space: nowrap; letter-spacing: -.01em; }
+
+  /* every UI card is authored in iPhone points inside .u, scaled by k */
+  .u { transform-origin: 0 0; font-family: InterL, system-ui; color: #111; }
+  .card { background: #fff; border-radius: 26px; box-shadow: 0 10px 34px rgba(22,34,128,.22); overflow: hidden; }
+  .solo .card { box-shadow: 0 8px 26px rgba(40,44,60,.12); }
+  .gray { filter: grayscale(1) contrast(.9); }
+  .fadeb { opacity: .3; }
+
+  /* question card (402 x 560 pt) */
+  .q { width: 402px; height: 560px; }
+  .q .row { left: 16px; top: 18px; width: 370px; height: 40px; }
+  .av { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; background: #e6e7ee; }
+  .av img { position: relative; width: 100%; height: 100%; display: block; }
+  .nm { font: 500 15px InterL; white-space: nowrap; }
+  .sc { font: 500 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .q .bar { left: 16px; top: 70px; width: 370px; height: 4px; border-radius: 2px; background: #e7e8f0; overflow: hidden; }
+  .q .bar i { position: absolute; left: 0; top: 0; height: 4px; background: #121217; border-radius: 2px; }
+  .q .qr { top: 84px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .q .dv { left: 0; top: 110px; width: 402px; height: 1px; background: #ebebef; }
+  .q .stem { left: 16px; top: 122px; width: 370px; font: 500 13.7px/20.3px InterL; }
+  .q .stem p { margin: 0 0 14px; }
+  .op { left: 16px; width: 370px; height: 46px; border-radius: 11px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/44px InterL; color: #111; }
+  .op .ot { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .op .stk { position: absolute; left: 0; right: 0; top: 50%; height: 1.6px; background: #111; }
+  .op.red { background: #f8d7da; border-color: #e36773; }
+  .op.grn { background: #dbece5; border-color: #198754; box-shadow: 0 10px 26px rgba(25,135,84,.25); }
+  .pc { width: 38px; height: 17px; border-radius: 9px; color: #fff; font: 500 11.3px/17px InterL; text-align: center; }
+  .solo-lbl { font: 600 13px InterL; color: #6c6c89; background: #f1f2f6; border-radius: 8px; padding: 0 10px; height: 26px; line-height: 26px; white-space: nowrap; }
+
+  /* notification (386 x 80 pt) */
+  .nt { width: 386px; height: 80px; border-radius: 18px; background: #f6f6fe; box-shadow: 0 12px 40px rgba(16,24,96,.3); overflow: hidden; }
+  .nt .ic { left: 11px; top: 16px; width: 41px; height: 41px; border-radius: 9px; overflow: hidden; }
+  .nt .ic img { position: relative; width: 100%; height: 100%; display: block; }
+  .nt .ti { left: 62px; top: 11px; font: 600 14.4px InterL; white-space: nowrap; color: #121212; }
+  .nt .nw { right: 13px; top: 12px; font: 400 12.5px InterL; color: #8a8aa3; }
+  .nt .bd { left: 62px; top: 33px; width: 300px; font: 400 13.7px/17px InterL; color: #121212; }
+
+  /* player header for the split */
+  .q .row .big { width: 48px; height: 48px; border-radius: 12px; }
+  .vs { width: 300px; height: 300px; border-radius: 50%; background: #fff; box-shadow: 0 24px 70px rgba(16,24,96,.35);
+        font: 800 120px/300px Hanken; color: #2b3bcd; text-align: center; letter-spacing: -.04em; }
+
+  /* race header card (402 x 128 pt) */
+  .hc { width: 402px; height: 128px; }
+  .hc .hs { top: 34px; font: 600 27px/34px InterL; letter-spacing: -.5px; white-space: nowrap; color: #111; }
+  .hc .hs.lead { color: #198754; }
+  .hc .tr { left: 16px; top: 80px; width: 370px; height: 5px; border-radius: 3px; background: #e7e8f0; overflow: hidden; }
+  .hc .tr i { position: absolute; left: 0; top: 0; height: 5px; background: #121217; border-radius: 3px; }
+  .hc .hq { top: 96px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .plus { font: 700 20px InterL; color: #fff; background: #219f60; padding: 3px 14px 5px; border-radius: 20px; white-space: nowrap; transform-origin: 0 0; }
+
+  /* YOU WIN card (330 x 150 pt) */
+  .win { width: 330px; height: 150px; border-radius: 24px; background: #171d29; color: #fff; border: 1px solid #2a3242; box-sizing: border-box; box-shadow: 0 16px 50px rgba(10,14,60,.4); }
+  .win .yw { left: 0; width: 328px; top: 24px; text-align: center; font: 700 38px InterL; letter-spacing: -.5px; }
+  .win .p2 { left: 50%; transform: translateX(-50%); top: 86px; height: 34px; padding: 0 18px; border: 1px solid #36405a; border-radius: 17px; font: 400 16px/34px InterL; white-space: nowrap; color: #e6e8ee; }
+
+  /* explanation card (404 x 236 pt) */
+  .ex { width: 404px; height: 196px; }
+  .tab { top: 16px; height: 36px; border-radius: 12px; border: 1.5px solid #e6e7ee; box-sizing: border-box; font: 500 14px/33px InterL; text-align: center; background: #fff; color: #111; }
+  .tab.on { background: #f3f3f5; border-color: #1a1a22; }
+  .ex .tx { left: 16px; top: 66px; width: 372px; font: 400 15px/18.4px InterL; color: #111; }
+  .mk { background: linear-gradient(transparent 8%, rgba(255,210,63,.62) 8%, rgba(255,210,63,.62) 92%, transparent 92%); border-radius: 2px; font-weight: 600; }
+
+  /* comment (360 pt wide) */
+  .cm { width: 360px; border-radius: 20px; }
+  .cm .av { left: 14px; top: 14px; width: 34px; height: 34px; border-radius: 9px; }
+  .cm .who { left: 58px; top: 14px; font: 600 14px InterL; white-space: nowrap; }
+  .cm .who em { font-style: normal; font-weight: 400; color: #8a8aa3; margin-left: 6px; }
+  .cm .tx { left: 58px; top: 36px; width: 286px; font: 400 13.7px/18px InterL; color: #222; }
+  .cm .lk { left: 58px; font: 500 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .cm .lk b { color: #e0445a; font-weight: 600; }
+
+  /* leaderboard (402 x 440 pt) */
+  .lb { width: 402px; height: 440px; }
+  .lb .tt { left: 20px; top: 20px; font: 700 21px Hanken; letter-spacing: -.2px; white-space: nowrap; }
+  .lb .seg { left: 20px; top: 58px; width: 362px; height: 34px; border-radius: 10px; background: #f1f2f6; }
+  .lb .seg div { top: 3px; height: 28px; border-radius: 8px; font: 500 13px/28px InterL; text-align: center; color: #6c6c89; }
+  .lb .seg .on { background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .lr { left: 12px; width: 378px; height: 58px; border-radius: 14px; }
+  .lr.me { background: rgba(43,59,205,.08); box-shadow: inset 0 0 0 1.5px #2b3bcd; }
+  .lr .rk { left: 12px; top: 0; width: 24px; font: 700 17px/58px InterL; text-align: center; color: #111; }
+  .lr .av { left: 46px; top: 10px; width: 38px; height: 38px; }
+  .lr .nm { left: 96px; top: 11px; }
+  .lr .un { left: 96px; top: 31px; font: 400 12px InterL; color: #8a8aa3; white-space: nowrap; }
+  .lr .xp { right: 14px; top: 0; font: 600 15px/58px InterL; white-space: nowrap; }
+  .lr .sk { height: 10px; border-radius: 5px; background: #eceef3; }
+  .up { font: 700 12px/20px InterL; color: #fff; background: #198754; border-radius: 10px; padding: 0 8px; white-space: nowrap; }
+
+  /* gesture */
+  .dot { width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,.6); border: 5px solid rgba(255,255,255,.95); box-sizing: border-box; box-shadow: 0 10px 30px rgba(14,22,100,.3); }
+  .trl { height: 34px; border-radius: 17px; }
+  /* staging-site material (3 Nov): player-card wall, friends invite, stats, tier badge, linked flashcard */
+  .wall { left: 0; top: 0; width: 3840px; height: 2560px; filter: blur(6px); opacity: .42; }
+  .pcard { width: 230px; height: 112px; border-radius: 16px; background: #1c2766; transform-origin: 0 0; }
+  .pcard .wk { left: 12px; top: 12px; height: 20px; padding: 0 8px; border-radius: 10px; background: #2c3a8c; font: 500 11px/20px InterL; color: #c9d0ff; white-space: nowrap; }
+  .pcard .ph { left: 12px; top: 42px; width: 56px; height: 56px; border-radius: 12px; background: #34449f; }
+  .pcard .s1 { left: 80px; top: 46px; width: 110px; height: 10px; border-radius: 5px; background: #4555b4; }
+  .pcard .s2 { left: 80px; top: 64px; width: 130px; height: 8px; border-radius: 4px; background: #34449f; }
+  .pcard .fl { left: 80px; top: 78px; font: 15px/20px system-ui; }
+  .fr { width: 402px; height: 430px; }
+  .fr .tt { left: 20px; top: 20px; font: 700 21px Hanken; white-space: nowrap; }
+  .fr .bk { left: 20px; top: 27px; width: 9px; height: 9px; border-left: 2.2px solid #111; border-bottom: 2.2px solid #111; transform: rotate(45deg); }
+  .fr .h { left: 20px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .fr .rw { left: 12px; width: 378px; height: 58px; border-radius: 14px; }
+  .fr .rw.on { background: #f3f4fb; }
+  .fr .rw .av { left: 10px; top: 10px; width: 38px; height: 38px; }
+  .fr .rw .nm { left: 60px; top: 11px; font-weight: 600; }
+  .fr .rw .un { left: 60px; top: 31px; font: 400 12px InterL; color: #8a8aa3; white-space: nowrap; }
+  .fr .rw .sk { height: 10px; border-radius: 5px; background: #eceef3; }
+  .play { right: 10px; top: 14px; width: 64px; height: 30px; border-radius: 15px; background: #2b3bcd; color: #fff; font: 600 13px/30px InterL; text-align: center; }
+  .acc { width: 330px; height: 70px; border-radius: 18px; background: #fff; box-shadow: 0 14px 44px rgba(16,24,96,.32); }
+  .acc .av { left: 12px; top: 13px; width: 44px; height: 44px; border-radius: 11px; }
+  .acc .a1 { left: 68px; top: 15px; font: 600 14.5px InterL; white-space: nowrap; }
+  .acc .a2 { left: 68px; top: 37px; font: 400 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .acc .ok { right: 14px; top: 23px; width: 24px; height: 24px; border-radius: 50%; background: #198754; color: #fff; font: 700 14px/24px InterL; text-align: center; }
+  .stat { width: 820px; height: 330px; border-radius: 48px; background: rgba(255,255,255,.13); border: 2px solid rgba(255,255,255,.24); box-sizing: border-box; }
+  .stat .n { left: 56px; top: 50px; font: 800 150px/1 Hanken; color: #fff; letter-spacing: -.03em; white-space: nowrap; }
+  .stat .l { left: 60px; top: 222px; font: 500 56px InterL; color: #dfe4ff; white-space: nowrap; }
+  .badge { width: 980px; height: 980px; filter: drop-shadow(0 30px 60px rgba(10,14,60,.35)); }
+  .unl { height: 120px; padding: 0 46px 0 30px; border-radius: 60px; background: #fff; font: 600 56px/120px InterL; color: #111; white-space: nowrap; box-shadow: 0 16px 50px rgba(10,14,60,.3); }
+  .unl b { display: inline-block; margin-right: 22px; padding: 0 24px; height: 76px; line-height: 76px; border-radius: 38px; background: #f2b400; color: #fff; font-weight: 700; font-size: 44px; vertical-align: 4px; }
+  .lfc { width: 404px; height: 64px; border-radius: 18px; }
+  .lfc .ic { left: 14px; top: 14px; width: 36px; height: 36px; border-radius: 10px; background: rgba(43,59,205,.1); }
+  .lfc .ic i { position: absolute; left: 10px; top: 9px; width: 16px; height: 18px; border-radius: 3px; border: 2px solid #2b3bcd; box-sizing: border-box; }
+  .lfc .t1 { left: 62px; top: 13px; font: 600 14.5px InterL; white-space: nowrap; }
+  .lfc .t2 { left: 62px; top: 34px; font: 400 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .lfc .pl { right: 14px; top: 18px; height: 28px; padding: 0 12px; border-radius: 14px; background: #dbece5; color: #198754; font: 600 12.5px/28px InterL; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+(() => {
+const IK = '../assets/vs/ikhsan.png', IM = '../assets/vs/imeldaa.png', ICON = '../assets/figma-28oct/appicon.png';
+
+// u(x, y, k, html, extra): place an iPhone-point UI block on the stage at (x, y) scaled by k
+const u = (x, y, k, html, extra = '') => `<div class="u ${extra}" style="left:${x}px;top:${y}px;transform:scale(${k})">${html}</div>`;
+const av = (src, l, t, cls = '') => `<div class="av ${cls}" style="left:${l}px;top:${t}px"><img src="${src}" alt=""></div>`;
+
+const STEM = `<p>A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?`;
+const OPTS = ['Chronic obstructive pulmonary disease', 'Congestive cardiac failure', 'Pulmonary fibrosis', 'Pulmonary embolism', 'Hepatocellular carcinoma'];
+const OY = [246, 299, 352, 405, 458];
+
+// question card. hdr: 'solo' | 'duel' | 'ik' | 'im'. st: { A: 'red', B: 'grn', bx: swipe offset of B, pct: 1, sa, sb }
+function qCard(hdr, st = {}) {
+  let row = '';
+  if (hdr === 'solo') row = `<div class="solo-lbl" style="left:0;top:7px">Practice &middot; Cardiology</div><div class="sc" style="right:0;top:12px">Question 7 of 50</div>`;
+  if (hdr === 'duel') row = av(IK, 0, 0) + `<div class="nm" style="left:48px;top:2px">ikhsansdq</div><div class="sc" style="left:48px;top:22px">Score: ${st.sa || 0}</div>`
+                          + av(IM, 330, 0) + `<div class="nm" style="right:48px;top:2px">imeldaa</div><div class="sc" style="right:48px;top:22px">Score: ${st.sb || 0}</div>`;
+  if (hdr === 'ik' || hdr === 'im') {
+    const me = hdr === 'ik';
+    row = av(me ? IK : IM, 0, -4, 'big') + `<div class="nm" style="left:58px;top:0;font-weight:600">${me ? 'ikhsansdq' : 'imeldaa'}</div>`
+        + `<div class="sc" style="left:58px;top:21px">University of Manchester</div>`;
+  }
+  const ops = OPTS.map((o, i) => {
+    const s = i === 0 ? st.A : i === 1 ? st.B : '';
+    const dx = i === 1 && st.bx ? st.bx : 0;
+    return `<div class="op ${s || ''}" style="top:${OY[i]}px;transform:translateX(${dx}px)"><span class="ot">${o}${s === 'red' ? '<i class="stk"></i>' : ''}</span></div>`;
+  }).join('');
+  const pct = st.pct ? `<div class="pc" style="background:#cc3939;left:340px;top:${OY[0] + 37}px">16%</div><div class="pc" style="background:#219f60;left:${340 + (st.bx || 0)}px;top:${OY[1] + 37}px">68%</div>` : '';
+  const qn = hdr === 'solo' ? '' : `<div class="qr" style="left:16px">Question 1 | +20 score</div><div class="qr" style="right:16px">Time left: 30s</div>`;
+  return `<div class="card q"><div class="row">${row}</div><div class="bar"><i style="width:${hdr === 'solo' ? 52 : 74}px"></i></div>${qn}<div class="dv"></div><div class="stem">${STEM}</div>${ops}${pct}</div>`;
+}
+
+const notif = `<div class="nt"><div class="ic"><img src="${ICON}" alt=""></div><div class="ti">imeldaa challenged you</div><div class="nw">now</div>
+  <div class="bd">1v1 battle &middot; Cardiology &middot; 5 questions</div></div>`;
+
+const race = (a, b, q, bar) => `<div class="card hc">${av(IK, 16, 16)}<div class="nm" style="left:66px;top:15px">ikhsansdq</div><div class="hs ${a > b ? 'lead' : ''}" style="left:66px">${a}</div>
+  ${av(IM, 346, 16)}<div class="nm" style="right:66px;top:15px">imeldaa</div><div class="hs ${b > a ? 'lead' : ''}" style="right:66px">${b}</div>
+  <div class="tr"><i style="width:${370 * bar}px"></i></div><div class="hq" style="left:16px">Question ${q} | +20 score</div><div class="hq" style="right:16px">Time left: 30s</div></div>`;
+
+const win = `<div class="win"><div class="yw">YOU WIN!</div><div class="p2">Score 72 &nbsp;&bull;&nbsp; XP +17</div></div>`;
+
+const expl = `<div class="card ex"><div class="tab on" style="left:16px;width:118px">Explanation</div><div class="tab" style="left:141px;width:118px">Flashcard</div><div class="tab" style="left:267px;width:120px">Comments (14)</div>
+  <div class="tx"><span class="mk">Congestive cardiac failure:</span> upper lobe diversion on chest x-ray is a classic feature of pulmonary venous hypertension due to left-sided heart failure. Hypertension and haemochromatosis both predispose to cardiomyopathy.</div></div>`;
+
+const comment = (src, who, ago, text, h, likes) => `<div class="card cm" style="height:${h}px">${av(src, 14, 14)}<div class="who">${who}<em>${ago}</em></div><div class="tx">${text}</div>
+  <div class="lk" style="top:${h - 30}px"><b>&#9829;</b> ${likes} &nbsp;&nbsp; Reply</div></div>`;
+
+const lbRow = (y, rk, src, name, xp, me, up) => `<div class="lr ${me ? 'me' : ''}" style="top:${y}px"><div class="rk">${rk}</div>${av(src, 46, 10)}
+  <div class="nm">${name}</div><div class="un">University of Manchester</div><div class="xp">${xp} XP</div>${up ? `<div class="up" style="left:${96 + 82}px;top:12px">&#9650; 1</div>` : ''}</div>`;
+const lbSkel = y => `<div class="lr" style="top:${y}px;opacity:.9"><div class="rk" style="color:#c3c6d2">&middot;</div><div class="av" style="left:46px;top:10px"></div>
+  <div class="sk" style="left:96px;top:16px;width:120px"></div><div class="sk" style="left:96px;top:34px;width:180px;height:8px"></div><div class="sk" style="right:14px;top:24px;width:60px"></div></div>`;
+const board = `<div class="card lb"><div class="tt">Manchester leaderboard</div>
+  <div class="seg"><div class="on" style="left:3px;width:118px">This week</div><div style="left:122px;width:118px">This month</div><div style="left:241px;width:118px">All time</div></div>
+  ${lbRow(108, 1, IK, 'ikhsansdq', '1,240', 1, 1)}${lbRow(172, 2, IM, 'imeldaa', '1,205', 0, 0)}${lbSkel(236)}${lbSkel(300)}${lbSkel(364)}</div>`;
+
+// blurred wall of anonymous player cards (site "countries reached" bento): no names, only rank + flag
+const FLAGS = ['&#x1F1EC;&#x1F1E7;', '&#x1F1E6;&#x1F1F9;', '&#x1F1ED;&#x1F1FA;', '&#x1F1E6;&#x1F1FA;', '&#x1F1EE;&#x1F1F3;', '&#x1F1F3;&#x1F1EC;', '&#x1F1F2;&#x1F1FE;', '&#x1F1EE;&#x1F1E9;', '&#x1F1E8;&#x1F1E6;', '&#x1F1F8;&#x1F1EA;', '&#x1F1EE;&#x1F1EA;'];
+function wall() {
+  let h = '';
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 9; c++) {
+    const i = r * 9 + c, x = c * 470 - (r % 2) * 235 - 60, y = r * 250 - 120;
+    h += `<div class="pcard" style="left:${x}px;top:${y}px;transform:scale(1.9)"><div class="wk">Weekly #${(i * 37) % 180 + 4}</div><div class="ph"></div><div class="s1"></div><div class="s2"></div><div class="fl">${FLAGS[i % FLAGS.length]}</div></div>`;
+  }
+  return `<div class="wall">${h}</div>`;
+}
+
+const skelRow = y => `<div class="rw" style="top:${y}px"><div class="av"></div><div class="sk" style="left:60px;top:16px;width:120px"></div><div class="sk" style="left:60px;top:34px;width:90px;height:8px"></div><div class="sk" style="right:10px;top:20px;width:64px;height:20px;border-radius:10px"></div></div>`;
+const friends = `<div class="card fr"><div class="bk"></div><div class="tt" style="left:42px">Friends</div>
+  <div class="h" style="top:64px">Friend requests (0)</div><div class="h" style="top:96px;color:#111;font-weight:600">Invite to play</div>
+  <div class="rw on" style="top:124px">${av(IM, 10, 10)}<div class="nm">imeldaa</div><div class="un">Weekly #4 &middot; Manchester</div><div class="play">Play</div></div>
+  ${skelRow(190)}${skelRow(256)}${skelRow(322)}</div>`;
+const accepted = `<div class="acc">${av(IM, 12, 13)}<div class="a1">imeldaa accepted your invite</div><div class="a2">Joining the room&hellip;</div><div class="ok">&#10003;</div></div>`;
+const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+const linked = `<div class="card lfc"><div class="ic"><i></i></div><div class="t1">Linked flashcard</div><div class="t2">Matched to the textbook</div><div class="pl">In Review mode</div></div>`;
+
+// tagline: mode 'l1' (act 1 only, centred, grey), 'pop' (l2 arriving), 'full', 'fade'
+function head(mode) {
+  if (mode === 'l1') return `<div class="head grey"><span class="l1">Medical revision.</span><span class="caret"></span></div>`;
+  const l2 = mode === 'pop' ? 'style="transform:scale(1.08);transform-origin:0 60%"' : mode === 'fade' ? 'style="opacity:.22"' : '';
+  return `<div class="head ${mode === 'fade' ? 'grey' : ''}"><span class="l1">Medical revision.</span> <span class="l2" ${l2}>Made social.${mode === 'full' ? '<i class="ul"></i>' : ''}</span></div>`;
+}
+const tag = t => `<div class="tag">${t}</div>`;
+const dot = (x, y) => `<div class="dot" style="left:${x - 48}px;top:${y - 48}px"></div>`;
+const trail = (x, y, len) => `<div class="trl" style="left:${x - len}px;top:${y - 17}px;width:${len}px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.8))"></div>`;
+const blueCircle = (cx, cy, r) => `<div class="bgBlue" style="clip-path:circle(${r}px at ${cx}px ${cy}px)"></div>`;
+
+const QK = 3.0, QW = 402 * QK, QX = 1920 - QW / 2, QY = 640;   // centred question card
+
+const FRAMES = [
+  { id: '01-solo-revision', html: () =>
+      `<div class="bgGrey"></div>${head('l1')}
+       ${u(QX + 110, QY + 110, QK, '<div class="card q" style="opacity:.45"></div>', 'solo')}
+       ${u(QX + 55, QY + 55, QK, '<div class="card q" style="opacity:.7"></div>', 'solo')}
+       ${u(QX, QY, QK, qCard('solo'), 'solo gray')}` },
+
+  { id: '02-invite-friend', html: () => {
+      const k = 3.2, x = 1920 - 402 * k / 2, y = 640;
+      return `<div class="bgGrey"></div>${blueCircle(x + 354 * k, y + 153 * k, 2300)}${head('pop')}
+       ${u(QX + 140, QY + 260, 2.6, qCard('solo'), 'solo gray')}
+       ${u(x, y, k, friends)}${dot(x + 354 * k, y + 153 * k)}`; } },
+
+  { id: '03-card-splits', html: () => {
+      const k = 2.55, w = 402 * k, y = 880;
+      return `<div class="bgBlue"></div>${wall()}${head('full')}${tag('1v1 battles')}
+       ${u(1920 - w / 2, y, k, '<div class="card q" style="opacity:.14;box-shadow:none"></div>')}
+       ${u(1920 - 150 - 140 - w, y, k, qCard('ik'))}
+       ${u(1920 + 150 + 140, y, k, qCard('im'))}
+       <div class="vs" style="left:1770px;top:${y + 560}px">VS</div>
+       ${u(1920 - 330 * 3.2 / 2, 632, 3.2, accepted)}`; } },
+
+  { id: '04-duel-swipe', html: () => {
+      const k = 2.35, w = 402 * k, x = 1920 - w / 2;
+      return `<div class="bgBlue"></div>${head('full')}${tag('1v1 battles')}
+       ${u(1920 - 402 * 3.1 / 2, 640, 3.1, race(20, 0, 1, .2))}
+       ${u(x, 1100, k, qCard('duel', { A: 'red', B: 'grn', bx: 22, pct: 1 }))}
+       ${trail(x + (16 + 22 + 330) * k, 1100 + (299 + 23) * k, 700)}${dot(x + (16 + 22 + 330) * k, 1100 + (299 + 23) * k)}
+       <div class="plus" style="left:1060px;top:1120px;transform:scale(4.4)">+20</div>`; } },
+
+  { id: '05-win', html: () =>
+      `<div class="bgBlue"></div>${head('full')}${tag('1v1 battles')}
+       ${u(1920 - 402 * 3.6 / 2, 680, 3.6, race(72, 65, 5, 1))}
+       ${u(420, 1360, 4.6, win)}
+       <img class="badge" src="../assets/tiers/gold.png" style="left:2330px;top:1040px" alt="">
+       <div class="unl" style="left:2190px;top:2060px"><b>GOLD</b>15 Cardiology in a row</div>` },
+
+  { id: '06-learn-together', html: () =>
+      `<div class="bgBlue"></div>${head('full')}${tag('Learn together')}
+       ${u(300, 900, 3.55, expl)}
+       ${u(300, 1680, 3.55, linked)}
+       ${u(2040, 700, 4.15, comment(IM, 'imeldaa', '2m', 'Went COPD because of the 30 pack-years. Upper lobe diversion should have given it away.', 134, 12))}
+       ${u(2260, 1310, 4.15, comment(IK, 'ikhsansdq', '1m', 'Same trap. The smoking history is the distractor, the x-ray is the clue.', 100, 8))}
+       ${u(2040, 1800, 4.15, `<div class="card cm" style="height:56px;background:#f6f6fe"><div class="who" style="left:18px;top:18px;color:#2b3bcd">View all 14 comments</div></div>`)}` },
+
+  { id: '07-city-ranking', html: () =>
+      `<div class="bgBlue"></div>${wall()}${head('full')}${tag('Climb your city')}
+       ${u(1920 - 402 * 3.95 / 2, 660, 3.95, board)}
+       <div style="left:230px;top:860px">${stat('16,589', 'quizzes played')}</div>
+       <div style="left:230px;top:1290px">${stat('4,802', 'learners joined')}</div>
+       <div style="left:2790px;top:1075px">${stat('149', 'countries reached')}</div>` },
+
+  { id: '08-loop-back', html: () =>
+      `<div class="bgGrey"></div>${blueCircle(1920, 1500, 1020)}${head('fade')}
+       ${u(1920 - 402 * 2.3 / 2, 800, 2.3, board, 'fadeb')}
+       ${u(1920 - 402 * 2.3 / 2, 860, 2.3, qCard('solo'), 'solo gray')}` },
+];
+window.FRAMES = FRAMES.map(f => ({ id: f.id }));
+
+function fit() {
+  const s = Math.min(innerWidth / 3840, innerHeight / 2560);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+const n = Math.max(1, Math.min(FRAMES.length, parseInt(new URLSearchParams(location.search).get('f') || '1', 10)));
+document.getElementById('stage').innerHTML = FRAMES[n - 1].html();
+fit();
+addEventListener('resize', fit);
+document.fonts.ready.then(() => { document.title = 'social ' + FRAMES[n - 1].id; });
+})();
+</script>
+</body>
+</html>

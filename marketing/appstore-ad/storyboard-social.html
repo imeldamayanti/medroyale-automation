@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedRoyale Social Concept</title>
+<style>
+  @font-face { font-family: Hanken; font-weight: 800; src: url(assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(assets/fonts/inter-600.woff2) format("woff2"); }
+  :root { --bg: #0e1020; --card: #171a30; --line: #2a2f55; --ink: #eef0ff; --muted: #9aa0d0; --tag: #343cc6; --warn: #ffd23f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 40px 16px 100px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font: 800 40px/1.1 Hanken, system-ui; letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); max-width: 900px; }
+  .status { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 10px 16px; margin: 18px 0 28px; background: rgba(255,210,63,.07); }
+  .grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  figure img { width: 100%; border-radius: 10px; display: block; }
+  figcaption { margin-top: 10px; }
+  .tm { font: 600 13px ui-monospace, "SF Mono", monospace; background: var(--tag); border-radius: 8px; padding: 3px 10px; margin-right: 8px; }
+  figcaption b { font-weight: 600; }
+  figcaption p { color: var(--muted); margin: 6px 0 0; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Solo &rarr; Social</h1>
+  <p class="sub">App Store header concept, about 15s, muted loop. Act 1 "Medical revision." is grey and lonely. Act 2 "Made social." turns blue: the card splits into two players, then duel, learn together, city ranking. The tagline stays on top the whole time.</p>
+  <div class="status">Static key frames only. No motion, no MP4.</div>
+  <div class="grid">
+    <figure><img src="frames-social/01-solo-revision.png" alt=""><figcaption><span class="tm">0.0&ndash;2.5s</span><b>Solo revision</b><p>"Medical revision." types in. One grey practice card with a stack behind it: revising alone, question 7 of 50.</p></figcaption></figure>
+    <figure><img src="frames-social/02-invite-friend.png" alt=""><figcaption><span class="tm">2.5s</span><b>Invite a friend</b><p>The Friends list (from the site) slides over the grey card. Tap Play next to imeldaa: blue spreads out from the tap and "Made social." pops in.</p></figcaption></figure>
+    <figure><img src="frames-social/03-card-splits.png" alt=""><figcaption><span class="tm">3.0&ndash;3.5s</span><b>Card splits in two</b><p>"imeldaa accepted your invite", then the one card splits into ikhsansdq and imeldaa with VS between them. Behind: a blurred wall of anonymous player cards (rank + flag only, no names).</p></figcaption></figure>
+    <figure><img src="frames-social/04-duel-swipe.png" alt=""><figcaption><span class="tm">3.5&ndash;5.5s</span><b>Duel</b><p>COPD struck red, swipe right on CCF, which turns green. +20 flies to the score card.</p></figcaption></figure>
+    <figure><img src="frames-social/05-win.png" alt=""><figcaption><span class="tm">5.5&ndash;7s</span><b>Win</b><p>Score race ends 72 vs 65, then YOU WIN pops. The Cardiology Gold badge unlocks beside it: "15 Cardiology in a row".</p></figcaption></figure>
+    <figure><img src="frames-social/06-learn-together.png" alt=""><figcaption><span class="tm">7&ndash;10s</span><b>Learn together</b><p>Card flips to the explanation with the answer highlighted. Comments from both players stack in. A "Linked flashcard / In Review mode" chip comes out of the Flashcard tab.</p></figcaption></figure>
+    <figure><img src="frames-social/07-city-ranking.png" alt=""><figcaption><span class="tm">10&ndash;13s</span><b>Climb your city</b><p>Manchester leaderboard, ikhsansdq moves up to #1. Site stats count up on the sides (16,589 quizzes, 4,802 learners, 149 countries; staging numbers, confirm with Aamir). Player-card wall behind.</p></figcaption></figure>
+    <figure><img src="frames-social/08-loop-back.png" alt=""><figcaption><span class="tm">13&ndash;15s</span><b>Loop back</b><p>Blue shrinks back around one grey card, "Made social." fades out, and the loop starts at frame 1 again.</p></figcaption></figure>
+  </div>
+</div>
+</body>
+</html>

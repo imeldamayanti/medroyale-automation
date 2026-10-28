@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MedRoyale App Store Landscape</title>
+<!-- Static 3:2 search-result image (3840x2560) in the portrait 6.9 style: blue field, tilted phone pair, staggered pills. -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #111; }
+  #stage { position: relative; width: 3840px; height: 2560px; overflow: hidden; background: #2b3bb5; font-family: Hanken, system-ui, sans-serif; color: #fff; transform-origin: 0 0; }
+  #stage > * { position: absolute; }
+  .circ { border-radius: 50%; background: rgba(255,255,255,.045); }
+  .logo { left: 250px; top: 210px; width: 760px; }
+  h1 { left: 250px; top: 560px; font-weight: 700; font-size: 205px; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+  h1 u { text-decoration: none; color: #9db8ff; position: relative; display: inline-block; }
+  h1 u::after { content: ''; position: absolute; left: 0; right: 0; bottom: 6px; height: 14px; border-radius: 7px; background: #9db8ff; }
+  .pill { left: 250px; height: 168px; border-radius: 30px; background: rgba(255,255,255,.2); font-weight: 600; font-size: 92px; line-height: 168px; padding: 0 64px; white-space: nowrap; letter-spacing: -0.01em; }
+  .tag { left: 250px; top: 2060px; font-weight: 600; font-size: 84px; line-height: 1.3; letter-spacing: -0.01em; color: #dfe5ff; }
+  .tag b { color: #fff; font-weight: 700; }
+
+  .phone { background: #15161d; box-shadow: inset 0 0 0 5px #4a4c5c, 0 90px 200px rgba(10,14,80,.55), 0 20px 60px rgba(10,14,80,.35); }
+  .phone .scr { position: absolute; overflow: hidden; background: #fff; }
+  .phone .scr img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+  .phone .isl { position: absolute; background: #000; }
+  .phone .btn { position: absolute; background: #34364a; width: 9px; }
+  #pa { left: 2230px; top: 330px; transform: rotate(-9deg); }
+  #pb { left: 2830px; top: 930px; transform: rotate(-9deg); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="circ" style="left:-420px;top:-520px;width:1700px;height:1700px"></div>
+  <div class="circ" style="left:1500px;top:1100px;width:2900px;height:2900px"></div>
+
+  <img class="logo" src="v3/logo_hd.png" alt="MedRoyale" />
+  <h1>Medical revision.<br><u>Made social.</u></h1>
+
+  <div class="pill" style="top:1250px">Real-time 1v1</div>
+  <div class="pill" style="top:1450px">UKMLA questions</div>
+  <div class="pill" style="top:1650px">Editable textbook</div>
+  <div class="pill" style="top:1850px">Pre-made flashcards</div>
+
+  <div class="tag"><b>Each specialty led by a dedicated doctor.</b><br>Mapped to the UKMLA.</div>
+</div>
+<script>
+  function phone(id, W, H, src) {
+    const bz = Math.round(W * 0.034), r = Math.round(W * 0.15);
+    const el = document.createElement('div');
+    el.className = 'phone'; el.id = id;
+    el.style.cssText = `position:absolute;width:${W}px;height:${H}px;border-radius:${r}px;`;
+    el.innerHTML =
+      `<div class="scr" style="left:${bz}px;top:${bz}px;width:${W-2*bz}px;height:${H-2*bz}px;border-radius:${r-bz}px"><img src="${src}"></div>` +
+      `<div class="isl" style="left:${W/2-W*0.15}px;top:${bz+W*0.02}px;width:${W*0.30}px;height:${W*0.085}px;border-radius:${W}px"></div>` +
+      `<div class="btn" style="left:-8px;top:${H*0.16}px;height:${H*0.05}px;border-radius:5px 0 0 5px"></div>` +
+      `<div class="btn" style="left:-8px;top:${H*0.235}px;height:${H*0.085}px;border-radius:5px 0 0 5px"></div>` +
+      `<div class="btn" style="right:-8px;top:${H*0.23}px;height:${H*0.12}px;border-radius:0 5px 5px 0"></div>`;
+    document.getElementById('stage').appendChild(el);
+  }
+  phone('pa', 1000, 2140, '../assets/figma-light/home.png');
+  phone('pb', 1000, 2140, '../assets/figma-light/qA.png');
+  if (!/still=1/.test(location.search)) {
+    const fit = () => { const s = Math.min(innerWidth / 3840, innerHeight / 2560); document.getElementById('stage').style.transform = `scale(${s})`; };
+    addEventListener('resize', fit); fit();
+  }
+</script>
+</body>
+</html>

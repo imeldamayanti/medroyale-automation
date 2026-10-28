@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedRoyale App Store Ad - Storyboard v7</title>
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(assets/fonts/inter-600.woff2) format("woff2"); }
+  :root { --bg: #0e1020; --card: #171a30; --line: #2a2f55; --ink: #eef0ff; --muted: #9aa0d0; --acc: #8fd0ff; --tag: #343cc6; --warn: #ffd23f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 40px 20px 100px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font: 800 40px/1.1 Hanken, system-ui; letter-spacing: -.02em; margin: 0 0 8px; }
+  h2 { font: 700 26px/1.2 Hanken, system-ui; margin: 56px 0 16px; }
+  .sub { color: var(--muted); max-width: 900px; margin-bottom: 18px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .status { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 10px 16px; margin: 18px 0; background: rgba(255,210,63,.07); }
+  .sheet { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 4px; font-size: 12px; }
+  .bar div { display: grid; place-items: center; background: var(--tag); border-right: 2px solid var(--bg); color: #fff; white-space: nowrap; overflow: hidden; padding: 0 4px; }
+  .bar div:nth-child(even) { background: #4a55e0; }
+  .beat { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin: 22px 0; }
+  .hd { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .t { font: 600 14px ui-monospace, "SF Mono", monospace; background: var(--tag); border-radius: 10px; padding: 5px 12px; }
+  .hd h3 { font: 700 24px Hanken, system-ui; margin: 0; letter-spacing: -.01em; }
+  .frames { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #0e1a64; }
+  figcaption { font: 500 13px ui-monospace, "SF Mono", monospace; color: var(--muted); margin-top: 6px; }
+  dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 18px; margin: 0; }
+  dt { color: var(--muted); font-weight: 600; }
+  dd { margin: 0; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+  .note ul, .note ol { margin: 0; padding-left: 20px; }
+  .note li { margin: 6px 0; }
+  .q { color: var(--warn); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; font-family: ui-monospace, "SF Mono", monospace; font-size: 13.5px; }
+  code { background: #0b0d1c; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  @media (max-width: 640px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>MedRoyale App Store ad: storyboard v7</h1>
+<div class="sub">Still frames only. No video has been rendered. Each card below is one beat: what you see, how it moves, what it says, and how it hands off to the next beat. Reference style: the green-phone video you sent (blurred light blobs, glowing blur-in title, tilted 3D phone that spins to its back, small left-aligned captions typed letter by letter), in our Hanken font and brand blue.</div>
+
+<div class="pills">
+  <div class="pill"><b>23.75s</b> loop</div>
+  <div class="pill"><b>3840 × 2560</b> · 3:2 · 30 fps</div>
+  <div class="pill">muted · no VO</div>
+  <div class="pill">font <b>Hanken Grotesk</b> + Inter (in-app screens)</div>
+  <div class="pill">screens from <b>Figma Post_Ig</b></div>
+</div>
+<div class="status"><b>Status:</b> waiting for your approval. After "approve" I export the MP4 (1920 × 1280 preview, 4K only if you ask). Nothing is exported before that.</div>
+
+<h2>All 15 frames</h2>
+<img class="sheet" src="frames-v7/00-contact-sheet.png" alt="contact sheet">
+
+<h2>Timeline</h2>
+<div class="bar">
+  <div style="flex:2.5">Opening</div>
+  <div style="flex:2.6">Phone + notification</div>
+  <div style="flex:4.4">Answers + score</div>
+  <div style="flex:2.4">YOU WIN</div>
+  <div style="flex:2.8">Explanation</div>
+  <div style="flex:2.6">Review mode</div>
+  <div style="flex:2.2">Profile</div>
+  <div style="flex:2.2">Recap</div>
+  <div style="flex:2.05">Logo</div>
+</div>
+<div class="sub">0 s &nbsp;→&nbsp; 23.75 s. The phone spins between every screen change (YOU WIN, Explanation, Review, Profile).</div>
+
+<h2>Beats</h2>
+
+<div class="beat">
+  <div class="hd"><span class="t">0.00–2.50s</span><h3>1. Opening: Medical revision. Made social.</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/01-opening-text-blur-in.png" alt=""><figcaption>01 · 0.9s words blur in</figcaption></figure>
+    <figure><img src="frames-v7/02-opening-hold.png" alt=""><figcaption>02 · 1.8s hold, underline drawn</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>Soft blue light blobs drifting. One line in the centre, 250px Hanken Bold with a glow: "Medical revision." in white, "Made social." in light blue with an underline. Headline appears only here, not later (your call).</dd>
+    <dt>Motion</dt><dd>Each word blurs in (blur 28px → 0, rises 60px, scale 1.1 → 1, 1.0s, 0.16s apart). Underline draws left to right under "Made social." The line slowly shrinks while it holds.</dd>
+    <dt>Text</dt><dd>"Medical revision. Made social."</dd>
+    <dt>Out</dt><dd>Line blurs, grows and fades while the phone climbs in from the bottom.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">2.50–5.10s</span><h3>2. Phone rises, notification arrives early</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/03-phone-rises-notification.png" alt=""><figcaption>03 · 3.4s notification drops in</figcaption></figure>
+    <figure><img src="frames-v7/04-notification-closeup.png" alt=""><figcaption>04 · 4.6s camera leans in</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>One full-size iPhone on the right, tilted 8°, lit by the blobs. A notification slides down inside the phone: "ikhsansdq replied to your comment".</dd>
+    <dt>Motion</dt><dd>Phone rises from the bottom edge (expo.out 1.4s, tilts 32° → 3°). Notification drops at +0.6s and the phone buzzes. Camera leans in 1.15× on the notification, then the notification leaves.</dd>
+    <dt>Text</dt><dd>No caption on this beat. The notification carries it.</dd>
+    <dt>Out</dt><dd>Camera pans down to the answers.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">5.10–9.50s</span><h3>3. The answers: wrong, right, score</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/05-swipe-left-wrong-answer.png" alt=""><figcaption>05 · 6.5s swipe left, COPD struck, 16%</figcaption></figure>
+    <figure><img src="frames-v7/06-swipe-right-correct-answer.png" alt=""><figcaption>06 · 8.2s swipe right, CCF green, 68%</figcaption></figure>
+    <figure><img src="frames-v7/07-score-20.png" alt=""><figcaption>07 · 9.0s Score: 20, +20 pops</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>The question band of the phone, big. The wrong answer (COPD) and the right answer (Congestive cardiac failure) are both visible. Percentages from your Figma: 16%, 68%, 3%, 1%.</dd>
+    <dt>Motion</dt><dd>Finger swipes left: COPD slides, gets struck through, turns red, 16% pops. Finger swipes right: CCF slides, turns green, 68% pops, 3% and 1% appear. Camera moves up to the header: Score 0 → 20 and "+20" floats up.</dd>
+    <dt>Text</dt><dd>Left caption, typed letter by letter with a blur: "Swipe left to eliminate ←", then "Swipe right to answer →".</dd>
+    <dt>Out</dt><dd>Camera backs off to the whole phone; the phone starts spinning.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">9.50–11.90s</span><h3>4. YOU WIN!</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/08-you-win.png" alt=""><figcaption>08 · 10.2s result screen + confetti</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>Your Figma result screen on the same phone. Username patched to <code>ikhsansdq</code> and the flag fixed to UK (the Figma image had <code>ikhsansdqq</code> and a French flag).</dd>
+    <dt>Motion</dt><dd>The phone spins a full turn (1.0s). The screen swaps while the back faces us. Flash and 90 confetti pieces when it comes round. Camera 1.0× then 1.12× toward "YOU WIN!".</dd>
+    <dt>Text</dt><dd>None. The screen says it.</dd>
+    <dt>Out</dt><dd>Camera backs off, phone spins again.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">11.90–14.70s</span><h3>5. Review every question</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/09-explanation-answers.png" alt=""><figcaption>09 · 12.4s red + green answers</figcaption></figure>
+    <figure><img src="frames-v7/10-explanation-text.png" alt=""><figcaption>10 · 13.4s explanation sheet + marker</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>Question details: COPD red, CCF green, then the explanation sheet with tabs and "Congestive cardiac failure: upper lobe diversion on chest x-ray…".</dd>
+    <dt>Motion</dt><dd>Camera on the answers, then slides down to the sheet. A yellow marker sweeps under the bold answer line.</dd>
+    <dt>Text</dt><dd>Caption: "Review every question"</dd>
+    <dt>Out</dt><dd>Spin to the next screen.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">14.70–17.30s</span><h3>6. Review mode: rate it</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/11-review-mode-answers.png" alt=""><figcaption>11 · 15.6s answer list</figcaption></figure>
+    <figure><img src="frames-v7/12-rate-easy.png" alt=""><figcaption>12 · 16.5s tap Easy</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>Review mode with the answer revealed (Figma screen). Then the rating row: Again / Hard / Good / Easy with 20m, 15d, 1mo, 2.2mo.</dd>
+    <dt>Motion</dt><dd>Camera on the bullet list, then down to the buttons. Finger taps Easy, Easy highlights, a dark pill pops "Back in 2.2 months".</dd>
+    <dt>Text</dt><dd>Caption: "Rate it: Easy"</dd>
+    <dt>Out</dt><dd>Spin to the profile.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">17.30–19.50s</span><h3>7. Profile: badges</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/13-profile-badges.png" alt=""><figcaption>13 · 18.0s Conqueror banner</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>ikhsansdq profile (Figma screen): Weekly #15, The Conqueror banner with three Neurology badges.</dd>
+    <dt>Motion</dt><dd>Camera on the banner, a white glint sweeps across the badges.</dd>
+    <dt>Text</dt><dd>Caption: "Show off your badges"</dd>
+    <dt>Out</dt><dd>Camera backs off and slides the phone to the right.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">19.50–21.70s</span><h3>8. Recap: four features</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/14-recap-pills.png" alt=""><figcaption>14 · 20.1s the four pills</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>Small phone on the right. The four pills from your IG post on the left: Real-time 1v1, UKMLA questions, Editable textbook, Pre-made flashcards.</dd>
+    <dt>Motion</dt><dd>Pills slide in from the left one by one (0.14s apart), then everything fades.</dd>
+    <dt>Out</dt><dd>White flash into the logo.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="t">21.70–23.75s</span><h3>9. Logo (only here), then loop</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v7/15-logo-end.png" alt=""><figcaption>15 · 22.4s logo</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>White MedRoyale logo with soft rays. Nothing else. The logo is no longer shown at 4 seconds (the boss's note: it showed twice).</dd>
+    <dt>Motion</dt><dd>Logo slams from 1.8× to 1× (expo.out 0.55s) with a ring. Holds, then shrinks away.</dd>
+    <dt>Out</dt><dd>Only the blobs for the last 0.25s, same as the first frame, then the headline starts again.</dd>
+  </dl>
+</div>
+
+<h2>How the boss's notes are handled</h2>
+<div class="note"><table>
+  <tr><th>Note</th><th>In this storyboard</th></tr>
+  <tr><td>Logo at 4s shows twice</td><td>Removed. Logo only at the end (beat 9).</td></tr>
+  <tr><td>Real-size full phone, not a weird crop</td><td>One full-height iPhone for the whole ad; the camera zooms to the part that matters.</td></tr>
+  <tr><td>Notification very early</td><td>Drops in at 3.1s, right after the phone rises (beat 2).</td></tr>
+  <tr><td>Show wrong and right answer</td><td>Beat 3 and beat 5 both show COPD red and CCF green.</td></tr>
+  <tr><td>Opening "Medical revision. Made social."</td><td>Beat 1, with a blur-in, glow and underline. Headline only at the front.</td></tr>
+  <tr><td>Important part as big as possible</td><td>Camera pushes in on the notification (1.15×), answers (1.0×) and the score (1.12×). See question 4 below.</td></tr>
+</table></div>
+
+<h2>Questions for you</h2>
+<div class="note"><ol>
+  <li><span class="q">Usernames.</span> Figma uses qs2medic (notification) and ikhsansdqq (two q). I used only ikhsansdq and imeldaa everywhere. OK?</li>
+  <li><span class="q">Leaderboard</span> is not in this cut: the Figma leaderboard screen shows other usernames. Bring it back with our names?</li>
+  <li><span class="q">Leeds or Manchester.</span> The IG post says Leeds, the in-app screens say Manchester. I used Manchester.</li>
+  <li><span class="q">Zoom vs captions.</span> With captions on the left the phone stays on the right, so zoom is about 1.0–1.15×. The earlier v6 zoomed to 1.75× but had no left captions. Which do you want?</li>
+  <li><span class="q">Opening size.</span> It is one 250px line like your Figma, so it looks small next to the reference. Make it two big lines instead?</li>
+  <li><span class="q">Length.</span> 23.75s now. Cut profile or recap to get to about 20s?</li>
+  <li><span class="q">Percentages</span> 16 / 68 / 3 / 1 come from your Figma. OK to show?</li>
+  <li><span class="q">Logo file.</span> The logo is still the 1520px version. For the final I need the white SVG from Figma.</li>
+</ol></div>
+
+<h2>Files</h2>
+<div class="note"><ul>
+  <li>Frames: <code>frames-v7/</code> (15 PNG, 1920 × 1280, plus the contact sheet)</li>
+  <li>Moving preview (HTML, not a video): <code>storyboard-appstore/ad-v7.html</code></li>
+  <li>Figma exports: <code>assets/figma-28oct/</code></li>
+  <li>MP4: <b>not made</b>. It will be exported only after you approve.</li>
+</ul></div>
+
+</div>
+</body>
+</html>
