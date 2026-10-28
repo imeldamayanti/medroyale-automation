@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone 17 Placement</title>
+<style>
+  :root { --ui-bg:#0e0e10; --ui-fg:#e8e8ea; --ui-dim:#8a8a90; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--ui-bg); color:var(--ui-fg);
+    font:13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  .app { display:flex; height:100%; }
+  .view { flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .panel { width:260px; padding:16px; border-left:1px solid #222; overflow:auto; }
+  .panel h1 { font-size:13px; margin:0 0 12px; font-weight:600; }
+  .row { margin-bottom:10px; }
+  .row label { display:flex; justify-content:space-between; color:var(--ui-dim); margin-bottom:2px; }
+  .row input[type=range] { width:100%; }
+  .btns { display:flex; gap:8px; margin-top:12px; }
+  button { flex:1; background:#1c1c20; color:var(--ui-fg); border:1px solid #333; border-radius:6px; padding:6px; cursor:pointer; }
+  pre { background:#151518; padding:8px; border-radius:6px; font-size:11px; white-space:pre-wrap; color:var(--ui-dim); }
+
+  /* ---- 1920x1080 stage ---- */
+  #stage { position:relative; width:1920px; height:1080px; flex:none; overflow:hidden; background:#000;
+    transform-origin:center center; }
+  #env { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
+  body.origenv #env { display:block; }
+  body.origenv #scene { display:none; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; }
+  #ref { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:50;
+    pointer-events:none; opacity:.5; display:none; }
+  body.showref #ref { display:block; }
+
+  /* ---- iPhone 17: 149.6 x 71.5 x 8.25 mm, 6.3" 1206x2622. 5.03 px/mm ---- */
+  #phone { position:absolute; left:0; top:0; width:360px; height:752px; margin:-376px 0 0 -180px;
+    transform-style:preserve-3d; }
+  #phone > * { position:absolute; }
+  .layer { inset:0; border-radius:56px; }
+  :root { --metal:conic-gradient(from 0deg at 50% 50%, #8f9197 0deg, #c4c6cc 35deg, #6a6c72 80deg, #2a2b2e 130deg, #0f1011 185deg, #1b1c1e 240deg, #3e3f43 295deg, #7b7d83 335deg, #8f9197 360deg); }
+  .side  { background:linear-gradient(rgba(0,0,0,var(--d,0)),rgba(0,0,0,var(--d,0))), var(--metal); }
+  .top   { inset:0; border-radius:56px; background:var(--metal);
+    box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.35), inset 0 0 0 3.5px rgba(0,0,0,.55), inset 0 0 6px 3px rgba(0,0,0,.35); }
+  .ao { inset:-3px; border-radius:60px; background:#000; filter:blur(5px); opacity:.95; transform:translate3d(-9px,6px,0); }
+  .glass { position:absolute; inset:0; mix-blend-mode:screen;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.26) 36%,rgba(255,255,255,.06) 45%,rgba(255,255,255,0) 52%),
+               linear-gradient(200deg,rgba(255,255,255,.12),rgba(255,255,255,0) 38%); }
+  body.noglass .glass { display:none; }
+  .shadow { inset:-10px; border-radius:70px; background:rgba(0,0,0,.7); filter:blur(16px);
+    transform:translate3d(-26px,12px,0); }
+  .bezel { left:11.7px; top:10.5px; width:336.5px; height:731px; border-radius:45px; background:#000; }
+  .screen { left:11.7px; top:10.5px; width:336.5px; height:731px; border-radius:45px; background:#00ff00; overflow:hidden; }
+  .plus { position:absolute; width:26px; height:26px; }
+  .plus::before, .plus::after { content:""; position:absolute; background:#fff; }
+  .plus::before { left:11.5px; top:0; width:3px; height:26px; }
+  .plus::after  { left:0; top:11.5px; width:26px; height:3px; }
+  .island { left:50%; top:20px; width:105px; height:31px; margin-left:-52.5px; border-radius:16px; background:#000; }
+  .btn { background:linear-gradient(90deg,#9a9ca2,#3c3d41 60%,#17181a); border-radius:2px; }
+  .island::after { content:""; position:absolute; right:14px; top:8px; width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#3b4a7a 0,#10131f 45%,#000 70%); box-shadow:0 0 0 1.5px #0a0a0b; }
+  body.nomark .plus { display:none; }
+  body.noisland .island { display:none; }
+  body.three #phone, body.three #controls { display:none; }
+  body:not(.three) #c3d, body:not(.three) .only3 { display:none; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body class="three">
+<div class="app">
+  <div class="view"><div id="stage">
+    <img id="env" src="env.webp" alt="">
+    <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="top" gradientUnits="userSpaceOnUse" cx="1780" cy="-120" r="1750">
+          <stop offset="0" stop-color="#7a7b80"/><stop offset=".22" stop-color="#55565a"/>
+          <stop offset=".5" stop-color="#34353a"/><stop offset=".8" stop-color="#1f2022"/><stop offset="1" stop-color="#151617"/>
+        </radialGradient>
+        <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="900" y2="700">
+          <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" gradientTransform="translate(0,178) scale(1,100)">
+          <stop offset="0" stop-color="#2a2b2e"/><stop offset=".08" stop-color="#18191b"/><stop offset="1" stop-color="#060607"/>
+        </linearGradient>
+        <linearGradient id="floor" gradientUnits="userSpaceOnUse" x1="200" y1="280" x2="700" y2="1080">
+          <stop offset="0" stop-color="#17181a"/><stop offset=".5" stop-color="#0a0a0b"/><stop offset="1" stop-color="#030304"/>
+        </linearGradient>
+        <radialGradient id="vig" cx=".55" cy=".45" r=".8">
+          <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+        </radialGradient>
+        <filter id="grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/>
+          <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .12 0"/>
+        </filter>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#floor)"/>
+      <polygon points="0,178 1920,1165 1920,1265 0,278" fill="url(#side)"/>
+      <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#top)"/>
+      <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#shade)"/>
+      <line x1="0" y1="179" x2="1920" y2="1166" stroke="#9a9ba1" stroke-opacity=".7" stroke-width="2"/>
+      <polygon points="0,181 1920,1168 1920,1180 0,193" fill="#8a8b90" opacity=".08"/>
+      <ellipse cx="1330" cy="430" rx="620" ry="420" fill="#a9aab0" opacity=".10" style="mix-blend-mode:screen;filter:blur(60px)"/>
+      <rect width="1920" height="1080" filter="url(#grain)" style="mix-blend-mode:soft-light"/>
+      <rect width="1920" height="1080" fill="url(#vig)"/>
+    </svg>
+    <img id="ref" src="ref.webp" alt="">
+    <div id="phone">
+      <div class="layer shadow" id="shadow"></div>
+      <div class="layer ao"></div>
+      <div class="side-stack" id="stack"></div>
+      <div class="btn" style="left:-3px;top:150px;width:3px;height:34px"></div>
+      <div class="btn" style="left:-3px;top:210px;width:3px;height:62px"></div>
+      <div class="btn" style="left:-3px;top:286px;width:3px;height:62px"></div>
+      <div class="btn" style="right:-3px;top:240px;width:3px;height:96px"></div>
+      <div class="btn" style="right:-3px;top:580px;width:3px;height:52px"></div>
+      <div class="top" id="topface"></div>
+      <div class="bezel"></div>
+      <div class="screen">
+        <div class="plus" style="left:36px;top:36px"></div>
+        <div class="plus" style="right:36px;top:36px"></div>
+        <div class="plus" style="left:36px;bottom:36px"></div>
+        <div class="plus" style="right:36px;bottom:36px"></div>
+        <div class="glass"></div>
+      </div>
+      <div class="island"></div>
+    </div>
+  </div></div>
+  <aside class="panel">
+    <h1>iPhone 17 placement · 1920×1080</h1>
+    <div class="row"><label><span>3D phone (Three.js)</span><input type="checkbox" id="t3" checked></label></div>
+    <div class="row only3"><label><span>Screen video (off = green key plate)</span><input type="checkbox" id="sv" checked></label></div>
+    <div class="row only3"><button id="restart">Restart video</button></div>
+    <div id="controls"></div>
+    <div class="only3"><div id="controls3"></div>
+      <div class="btns"><button id="copy3">Copy 3D values</button><button id="reset3">Reset 3D</button></div>
+      <pre id="out3"></pre></div>
+    <div class="row"><label><span>Original env image</span><input type="checkbox" id="oe"></label></div>
+    <div class="row"><label><span>Reference overlay</span><input type="checkbox" id="rf"></label></div>
+    <div class="row"><label><span>Overlay opacity</span></label><input type="range" id="ro" min="0" max="1" step="0.05" value="0.5" style="width:100%"></div>
+    <div class="row"><label><span>Glass glare (off for key plate)</span><input type="checkbox" id="gl" checked></label></div>
+    <div class="row"><label><span>Plus markers</span><input type="checkbox" id="mk" checked></label></div>
+    <div class="row"><label><span>Dynamic Island</span><input type="checkbox" id="isl" checked></label></div>
+    <div class="btns"><button id="copy">Copy values</button><button id="reset">Reset</button></div>
+    <pre id="out"></pre>
+  </aside>
+</div>
+<script>
+const DEF = { x:1289, y:580, s:1.25, rx:21.3, ry:0, rz:-8, p:2050 }; // fitted to ref.webp, IoU 0.967
+const SPEC = { x:[0,1920,1,'x px'], y:[0,1080,1,'y px'], s:[0.3,1.6,0.01,'scale'],
+  rx:[0,80,0.5,'tilt X °'], ry:[-40,40,0.5,'tilt Y °'], rz:[-90,90,0.5,'spin Z °'], p:[600,6000,50,'perspective'] };
+let V = {...DEF};
+try { Object.assign(V, JSON.parse(localStorage.getItem('iphone-hero') || '{}')); } catch(e) {}
+
+// extrusion: body wall from top face down to the table
+const stack = document.getElementById('stack');
+const DEPTH = 41; // 8.25 mm * 5.03
+const N = 41;
+for (let i = 1; i <= N; i++) {
+  const d = document.createElement('div');
+  d.className = 'layer side';
+  d.style.transform = `translateZ(${DEPTH - i * (DEPTH/N)}px)`;
+  d.style.setProperty('--d', (0.05 + (i/N) * 0.45).toFixed(2));
+  stack.appendChild(d);
+}
+stack.style.cssText = 'inset:0;transform-style:preserve-3d';
+document.getElementById('topface').style.transform = `translateZ(${DEPTH}px)`;
+document.querySelector('.bezel').style.transform = `translateZ(${DEPTH+0.5}px)`;
+document.querySelector('.screen').style.transform = `translateZ(${DEPTH+1}px)`;
+document.querySelector('.island').style.transform = `translateZ(${DEPTH+2}px)`;
+
+const ctl = document.getElementById('controls');
+for (const k in SPEC) {
+  const [mn,mx,st,name] = SPEC[k];
+  ctl.insertAdjacentHTML('beforeend',
+    `<div class="row"><label><span>${name}</span><b id="v_${k}"></b></label>
+     <input type="range" id="r_${k}" min="${mn}" max="${mx}" step="${st}"></div>`);
+}
+const phone = document.getElementById('phone');
+function apply() {
+  phone.style.transform =
+    `translate(${V.x}px,${V.y}px) perspective(${V.p}px) rotateX(${V.rx}deg) rotateY(${V.ry}deg) rotateZ(${V.rz}deg) scale(${V.s})`;
+  for (const k in SPEC) { document.getElementById('v_'+k).textContent = V[k]; document.getElementById('r_'+k).value = V[k]; }
+  document.getElementById('out').textContent = JSON.stringify(V);
+  try { localStorage.setItem('iphone-hero', JSON.stringify(V)); } catch(e) {}
+}
+for (const k in SPEC) document.getElementById('r_'+k).addEventListener('input', e => { V[k] = +e.target.value; apply(); });
+document.getElementById('gl').onchange = e => document.body.classList.toggle('noglass', !e.target.checked);
+document.getElementById('oe').onchange = e => document.body.classList.toggle('origenv', e.target.checked);
+document.getElementById('rf').onchange = e => document.body.classList.toggle('showref', e.target.checked);
+document.getElementById('ro').oninput = e => { document.getElementById('ref').style.opacity = e.target.value; };
+document.getElementById('mk').onchange = e => document.body.classList.toggle('nomark', !e.target.checked);
+document.getElementById('isl').onchange = e => document.body.classList.toggle('noisland', !e.target.checked);
+document.getElementById('reset').onclick = () => { V = {...DEF}; apply(); };
+document.getElementById('copy').onclick = () => { try { navigator.clipboard.writeText(JSON.stringify(V)); } catch(e) {} };
+
+const stage = document.getElementById('stage');
+function fit() {
+  const v = stage.parentElement;
+  const s = Math.min((v.clientWidth-24)/1920, (v.clientHeight-24)/1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.margin = `${-(1080*(1-s))/2}px ${-(1920*(1-s))/2}px`;
+}
+addEventListener('resize', fit); fit(); apply();
+document.getElementById('t3').onchange = e => document.body.classList.toggle('three', e.target.checked);
+</script>
+<script type="module" src="phone3d.js"></script>
+</body>
+</html>
