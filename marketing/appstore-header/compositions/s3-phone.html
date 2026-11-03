@@ -1,0 +1,220 @@
+<template>
+  <style>
+    @font-face { font-family: "Hanken Grotesk"; font-weight: 700; src: url("assets/fonts/hanken-700.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 400; src: url("assets/fonts/inter-400.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 500; src: url("assets/fonts/inter-500.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 700; src: url("assets/fonts/inter-600.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #s3-ground { position: absolute; inset: 0; background: #2044d8; }
+    /* soft blue aura behind the phone (her ref: Teamble pink haze, recoloured to MedRoyale blue), drifting the whole shot */
+    #s3-aura { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+    .s3-blob { position: absolute; border-radius: 50%; }
+    #s3-b1 { left: -420px; top: -560px; width: 1400px; height: 1400px; background: radial-gradient(circle, rgba(32, 68, 216, 0.55) 0%, rgba(32, 68, 216, 0) 68%); }
+    #s3-b2 { left: 1080px; top: -380px; width: 1300px; height: 1300px; background: radial-gradient(circle, rgba(125, 151, 255, 0.62) 0%, rgba(125, 151, 255, 0) 68%); }
+    #s3-b3 { left: 520px; top: 520px; width: 1500px; height: 1500px; background: radial-gradient(circle, rgba(150, 190, 255, 0.6) 0%, rgba(150, 190, 255, 0) 68%); }
+    #s3-b4 { left: -360px; top: 560px; width: 1150px; height: 1150px; background: radial-gradient(circle, rgba(170, 160, 255, 0.45) 0%, rgba(170, 160, 255, 0) 68%); }
+    #s3-haze { position: absolute; left: -200px; top: 160px; width: 2320px; height: 520px;
+               background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%); }
+    /* camera (origin 0 0) over a phone authored in points, scaled 2.0, resting top 150, cropped by the bottom edge (ref: Airbnb frame) */
+    #s3-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1280px; transform-origin: 0 0; }
+    /* the rise: the phone comes up from below lying back (ref: Teamble) and stands upright; pivot near its lower edge */
+    #s3-rise { position: absolute; left: 530px; top: 150px; width: 860px; height: 1804px; transform-origin: 430px 1100px; }
+    #s3-phone { position: absolute; left: 0; top: 0; width: 430px; height: 902px; transform-origin: 0 0; transform: scale(2); }
+    /* real iPhone: natural-titanium band, black glass bezel, side buttons */
+    #s3-band { position: absolute; inset: 0; border-radius: 66px;
+               background: linear-gradient(140deg, #f4f5f7 0%, #c6c9cf 16%, #eef0f3 34%, #a9adb5 55%, #e7e9ec 76%, #bfc2c8 100%);
+               box-shadow: 0 46px 110px rgba(18, 24, 80, 0.24), 0 10px 26px rgba(18, 24, 80, 0.14), inset 0 0 0 0.8px rgba(255, 255, 255, 0.85), inset 0 0 0 2.2px rgba(120, 124, 132, 0.35); }
+    #s3-body { position: absolute; left: 5px; top: 5px; right: 5px; bottom: 5px; border-radius: 61px; background: #0a0a0d;
+               box-shadow: inset 0 0 0 1px #2a2b31; }
+    .s3-btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #9a9ea6, #e6e8eb 45%, #b5b8bf); }
+    #s3-glare { position: absolute; left: 14px; top: 14px; width: 402px; height: 874px; border-radius: 50px; pointer-events: none;
+                background: linear-gradient(115deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 32%); }
+    #s3-scr { position: absolute; left: 14px; top: 14px; width: 402px; height: 874px; border-radius: 50px; overflow: hidden; background: #fff; }
+    .s3-s { position: absolute; left: 0; top: 0; width: 402px; height: 874px; opacity: 0; transform-origin: 201px 437px; }
+    .s3-s img, .s3-s div { position: absolute; }
+    #s3-island { position: absolute; left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; z-index: 5; }
+    .app { font-family: "InterApp", sans-serif; color: #111; white-space: nowrap; }
+    /* touch dot, swipe trail and +20, in points inside the phone */
+    #s3-dot { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; opacity: 0;
+              background: rgba(255, 255, 255, 0.55); border: 3px solid rgba(255, 255, 255, 0.95); box-sizing: border-box;
+              box-shadow: 0 4px 14px rgba(14, 22, 100, 0.35); }
+    #s3-trail { position: absolute; left: 0; top: -9px; height: 18px; width: 210px; border-radius: 9px; opacity: 0; transform-origin: 0 50%;
+                background: linear-gradient(90deg, rgba(43, 59, 205, 0), rgba(43, 59, 205, 0.35)); }
+    #s3-plus { position: absolute; left: 0; top: 0; padding: 2px 10px 4px; border-radius: 14px; background: #219f60; color: #fff;
+               font: 700 17px "InterApp", sans-serif; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1280">
+    <div id="s3-ground"></div>
+    <div id="s3-aura" data-layout-ignore>
+      <div id="s3-b1" class="s3-blob"></div>
+      <div id="s3-b2" class="s3-blob"></div>
+      <div id="s3-b3" class="s3-blob"></div>
+      <div id="s3-b4" class="s3-blob"></div>
+      <div id="s3-haze"></div>
+    </div>
+
+    <div id="s3-cam" data-layout-allow-overflow>
+      <div id="s3-rise">
+      <div id="s3-phone">
+        <div class="s3-btn" style="left:-3px;top:150px;height:30px"></div>
+        <div class="s3-btn" style="left:-3px;top:206px;height:58px"></div>
+        <div class="s3-btn" style="left:-3px;top:276px;height:58px"></div>
+        <div class="s3-btn" style="right:-3px;top:226px;height:92px"></div>
+        <div id="s3-band"></div>
+        <div id="s3-body"></div>
+        <div id="s3-scr">
+          <!-- 1. Home (real Figma export); its content scrolls up fast to bring Find match into view -->
+          <div id="s3-home" class="s3-s" style="opacity:1">
+            <div id="s3-homeIn" style="left:0;top:0;width:402px;height:888px">
+              <img src="assets/screens/home.png" style="left:0;top:0;width:402px" alt="" />
+              <div id="s3-press" style="left:16px;top:463px;width:370px;height:68px;border-radius:14px;background:rgba(43,59,205,.12);opacity:0"></div>
+            </div>
+            <!-- the status bar stays put while the content scrolls under it (same Home export, top 54 pt) -->
+            <div style="left:0;top:0;width:402px;height:54px;overflow:hidden;background:#fff">
+              <img src="assets/screens/home.png" style="left:0;top:0;width:402px" alt="" />
+            </div>
+          </div>
+          <!-- 2. Finding match (real 3s / 5s states); player card = imeldaa; the searching card becomes ikhsansdq -->
+          <div id="s3-find" class="s3-s">
+            <img id="s3-f3" src="assets/screens/find3.png" style="left:0;top:0;width:402px" alt="" />
+            <img id="s3-f5" src="assets/screens/find5.png" style="left:0;top:0;width:402px;opacity:0" alt="" />
+            <img src="assets/avatars/imeldaa.png" style="left:30px;top:162px;width:99px;height:100px;border-radius:6px;object-fit:cover" alt="" />
+            <div style="left:122px;top:108px;width:200px;height:36px;background:#fff"></div>
+            <div class="app" style="left:126px;top:112px;font-size:21px;font-weight:500">imeldaa</div>
+            <div style="left:135px;top:188px;width:248px;height:80px;background:#fff"></div>
+            <div class="app" style="left:138px;top:189px;font-size:15px;color:#6f6f86">University of Manchester</div>
+            <div class="app" style="left:138px;top:241px;font-size:15px">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+            <div id="s3-opp" style="left:16px;top:455px;width:370px;height:212px;border-radius:16px;background:#fff;border:1px solid #e6e7ee;box-sizing:border-box;opacity:0;transform-origin:185px 106px">
+              <div class="app" style="left:16px;top:24px;height:24px;padding:0 9px;border-radius:8px;background:#f1f2f6;font-size:13px;line-height:24px;color:#555a70">Unranked</div>
+              <div class="app" style="left:112px;top:19px;font-size:21px;font-weight:500">ikhsansdq</div>
+              <div style="left:0;top:62px;width:368px;height:1px;background:#ececf1"></div>
+              <img src="assets/avatars/ikhsan.png" style="left:16px;top:76px;width:100px;height:100px;border-radius:6px;object-fit:cover" alt="" />
+              <div class="app" style="left:124px;top:80px;font-size:16px;color:#6f6f86">Medical Student</div>
+              <div class="app" style="left:124px;top:104px;font-size:15px;color:#6f6f86">University of Manchester</div>
+              <div class="app" style="left:124px;top:156px;font-size:15px">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+            </div>
+          </div>
+          <!-- 3. Duel (real qA); header patched so imeldaa (the player) is on the left; CCF answered green on the swipe -->
+          <div id="s3-duel" class="s3-s">
+            <img src="assets/screens/qA.png" style="left:0;top:0;width:402px" alt="" />
+            <div style="left:0;top:62px;width:402px;height:62px;background:#fff"></div>
+            <img src="assets/avatars/imeldaa.png" style="left:16px;top:74px;width:44px;height:44px;border-radius:10px" alt="" />
+            <div class="app" style="left:70px;top:77px;font-size:16px;font-weight:500">imeldaa</div>
+            <div id="s3-sc0" class="app" style="left:70px;top:99px;font-size:14px;color:#6c6c89">Score: 0</div>
+            <div id="s3-sc20" class="app" style="left:70px;top:99px;font-size:14px;color:#198754;font-weight:700;opacity:0;transform-origin:0 50%">Score: 20</div>
+            <img src="assets/avatars/ikhsan.png" style="left:342px;top:74px;width:44px;height:44px;border-radius:10px;object-fit:cover" alt="" />
+            <div class="app" style="right:70px;top:77px;font-size:16px;font-weight:500">ikhsansdq</div>
+            <div class="app" style="right:70px;top:99px;font-size:14px;color:#6c6c89">Score: 0</div>
+            <div id="s3-qline" style="left:12px;top:150px;width:160px;height:22px;background:#fff;opacity:0"></div>
+            <div id="s3-qline2" class="app" style="left:16px;top:152px;font-size:13px;color:#6c6c89;opacity:0">Question 1 | +20 score</div>
+            <!-- covers the exported row so nothing peeks out when the answer row is dragged right -->
+            <div style="left:16px;top:396px;width:370px;height:50px;background:#fff"></div>
+            <div id="s3-ccf" style="left:16px;top:396px;width:370px;height:50px;border-radius:11px;background:#fff;border:1px solid #ebebef;box-sizing:border-box">
+              <div class="app" style="left:12px;top:14px;font-size:15px">Congestive cardiac failure</div>
+            </div>
+          </div>
+          <div id="s3-island"></div>
+        </div>
+        <div id="s3-trail"></div>
+        <div id="s3-dot"></div>
+        <div id="s3-glare"></div>
+        <div id="s3-plus">+20</div>
+      </div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    (() => {
+      // camera pose: put screen point (fx, fy) at stage (sx, sy) at z px per point (the phone itself is 1.8 px/pt at rest)
+      const pose = (fx, fy, z, sx = 960, sy = 640) => {
+        const c = z / 2;
+        return { x: sx - c * (530 + (14 + fx) * 2), y: sy - c * (150 + (14 + fy) * 2), scale: c };
+      };
+      const REST = { x: 0, y: 0, scale: 1 };
+      const LIE = { y: 760, rotationX: 62, transformPerspective: 2200 }; // below the frame, lying back
+      const UP = { y: 0, rotationX: 0, transformPerspective: 2200 };
+      const FOCUS = pose(201, 317, 2.6);                                  // the phone travels up and the camera leans in on Find match
+      const FIND = pose(201, 400, 1.6);                                   // whole Finding match screen
+      const DUEL = pose(201, 300, 2.2);                                   // header + question + options
+      // dot positions are in phone points: screen point + 14 bezel
+      const D = (x, y) => ({ x: x + 14, y: y + 14 });
+
+      gsap.set("#s3-ground", { backgroundColor: "#2044d8" });
+      gsap.set("#s3-cam", REST);
+      gsap.set("#s3-rise", LIE);
+      gsap.set("#s3-aura", { opacity: 0 });
+      gsap.set(".s3-blob, #s3-haze", { x: 0, y: 0, scale: 1 });
+      gsap.set("#s3-homeIn", { y: 0, filter: "blur(0px)" });
+      gsap.set("#s3-dot", { ...D(300, 470), opacity: 0, scale: 1 });
+      gsap.set("#s3-trail", { ...D(110, 421), opacity: 0, scaleX: 0 });
+      gsap.set("#s3-plus", { ...D(230, 408), opacity: 0 });
+      gsap.set("#s3-ccf", { x: 0, backgroundColor: "#ffffff", borderColor: "#ebebef" });
+      const tl = gsap.timeline({ paused: true });
+      const once = { immediateRender: false };
+
+      // the aura fades in with the colour flood, then each blob drifts on its own slow path for the whole shot
+      tl.fromTo("#s3-aura", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out", ...once }, 0.1);
+      const drift = (id, a, b, c) => {
+        tl.fromTo(id, { x: 0, y: 0, scale: 1 }, { ...a, duration: 3.25, ease: "sine.inOut", ...once }, 0);
+        tl.fromTo(id, a, { ...b, duration: 3.25, ease: "sine.inOut", ...once }, 3.25);
+      };
+      drift("#s3-b1", { x: 300, y: 140, scale: 1.12 }, { x: 120, y: 260, scale: 1.0 });
+      drift("#s3-b2", { x: -260, y: 180, scale: 0.92 }, { x: -60, y: 60, scale: 1.1 });
+      drift("#s3-b3", { x: -220, y: -160, scale: 1.1 }, { x: 160, y: -60, scale: 0.95 });
+      drift("#s3-b4", { x: 240, y: -120, scale: 1.05 }, { x: 420, y: 40, scale: 1.18 });
+      drift("#s3-haze", { x: 120, y: 60, scale: 1.04 }, { x: -80, y: 20, scale: 0.98 });
+
+      // 0.0-1.1 ground back to white; the phone rises from below, lying back, and stands up straight on Home
+      tl.fromTo("#s3-ground", { backgroundColor: "#2044d8" }, { backgroundColor: "#f6f6fb", duration: 0.4, ease: "power2.inOut", ...once }, 0);
+      tl.fromTo("#s3-rise", { y: 760 }, { y: 0, duration: 1.0, ease: "power3.out", ...once }, 0);
+      tl.fromTo("#s3-rise", { rotationX: 62, transformPerspective: 2200 }, { rotationX: 0, transformPerspective: 2200, duration: 1.3, ease: "power2.out", ...once }, 0);
+
+      // 1.2-1.75 fast scroll: the finger flicks up, Home content jumps up 180 pt with motion blur
+      tl.fromTo("#s3-dot", { ...D(300, 470), opacity: 0 }, { ...D(300, 470), opacity: 1, duration: 0.1, ...once }, 1.2);
+      tl.fromTo("#s3-dot", D(300, 470), { ...D(300, 250), duration: 0.3, ease: "power3.inOut", ...once }, 1.35);
+      tl.fromTo("#s3-homeIn", { y: 0 }, { y: -180, duration: 0.35, ease: "power3.inOut", ...once }, 1.35);
+      // the phone moves with the scroll and the camera zooms in a little so Find match is the focus
+      tl.fromTo("#s3-cam", REST, { ...FOCUS, duration: 0.6, ease: "power2.inOut", ...once }, 1.35);
+      tl.fromTo("#s3-homeIn", { filter: "blur(0px)" }, { filter: "blur(5px)", duration: 0.17, ease: "power2.in", yoyo: true, repeat: 1, ...once }, 1.35);
+      // 1.8-2.2 finger lands on Find match (now at y 283-351) and taps
+      tl.fromTo("#s3-dot", D(300, 250), { ...D(200, 317), duration: 0.3, ease: "power2.inOut", ...once }, 1.8);
+      tl.fromTo("#s3-dot", { scale: 1 }, { scale: 0.8, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, ...once }, 2.12);
+      tl.fromTo("#s3-press", { opacity: 0 }, { opacity: 1, duration: 0.08, ...once }, 2.12);
+
+      // 2.3 Finding match; the camera moves onto the whole screen
+      tl.set("#s3-dot", { opacity: 0 }, 2.3);
+      tl.set("#s3-home", { opacity: 0 }, 2.3);
+      tl.fromTo("#s3-find", { opacity: 1, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out", ...once }, 2.3);
+      tl.fromTo("#s3-cam", FOCUS, { ...FIND, duration: 0.6, ease: "power2.inOut", ...once }, 2.3);
+      // timer 3s -> 5s, then ikhsansdq is found
+      tl.set("#s3-f5", { opacity: 1 }, 2.9);
+      tl.set("#s3-f3", { opacity: 0 }, 2.9);
+      tl.fromTo("#s3-opp", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out", ...once }, 3.2);
+
+      // 3.8 into the duel, camera punches in on header + options
+      tl.fromTo("#s3-find", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power2.in", ...once }, 3.8);
+      tl.fromTo("#s3-duel", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power2.out", ...once }, 3.85);
+      tl.fromTo("#s3-cam", FIND, { ...DUEL, duration: 0.5, ease: "power2.inOut", ...once }, 3.8);
+
+      // 4.4-4.9 swipe right on the right answer: the row follows the finger, then turns green
+      tl.fromTo("#s3-dot", { ...D(110, 421), opacity: 0 }, { ...D(110, 421), opacity: 1, duration: 0.1, ...once }, 4.4);
+      tl.fromTo("#s3-dot", D(110, 421), { ...D(320, 421), duration: 0.35, ease: "power2.inOut", ...once }, 4.5);
+      tl.fromTo("#s3-trail", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.35, ease: "power2.inOut", ...once }, 4.5);
+      tl.fromTo("#s3-ccf", { x: 0 }, { x: 46, duration: 0.35, ease: "power2.inOut", ...once }, 4.5);
+      tl.fromTo("#s3-ccf", { x: 46 }, { x: 0, duration: 0.3, ease: "expo.out", ...once }, 4.88);
+      tl.fromTo("#s3-ccf", { backgroundColor: "#ffffff", borderColor: "#ebebef" }, { backgroundColor: "#dbece5", borderColor: "#198754", duration: 0.15, ...once }, 4.88);
+      tl.set(["#s3-dot", "#s3-trail"], { opacity: 0 }, 5.0);
+
+      // 5.05-5.5 +20 carries from the answer into imeldaa's score
+      tl.fromTo("#s3-plus", { ...D(230, 408), opacity: 1 }, { ...D(84, 96), opacity: 1, duration: 0.45, ease: "power2.inOut", ...once }, 5.05);
+      tl.fromTo("#s3-plus", { filter: "blur(0px)" }, { filter: "blur(5px)", duration: 0.22, ease: "power2.in", yoyo: true, repeat: 1, ...once }, 5.05);
+      tl.set("#s3-plus", { opacity: 0 }, 5.5);
+      tl.set("#s3-sc0", { opacity: 0 }, 5.5);
+      tl.fromTo("#s3-sc20", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", ...once }, 5.5);
+      tl.set(["#s3-qline", "#s3-qline2"], { opacity: 1 }, 5.5);
+      tl.set({}, {}, 6.5);
+      window.__timelines["s3"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,136 @@
+<template>
+  <style>
+    @font-face { font-family: "Hanken Grotesk"; font-weight: 700; src: url("assets/fonts/hanken-700.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 400; src: url("assets/fonts/inter-400.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 500; src: url("assets/fonts/inter-500.woff2") format("woff2"); }
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #s2-ground { position: absolute; inset: 0; background: #f6f6fb; }
+    /* type world: "Made [card] social." with its own camera; widths at 150 px: Made 360, social. 400 */
+    #s2-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1280px; transform-origin: 940px 640px; }
+    .s2-w { position: absolute; top: 565px; font-family: "Hanken Grotesk", sans-serif; font-weight: 700; font-size: 150px; line-height: 1;
+            letter-spacing: -0.03em; white-space: nowrap; }
+    #s2-made { left: 338px; color: #1d1d24; }
+    #s2-social { left: 1182px; color: #2044d8; }
+    /* a faint, moving blue hint behind "Made social." on the white ground, grown from the dot of the "i" in shot 1 */
+    #s2-glow { position: absolute; inset: 0; overflow: hidden; }
+    .s2-o { position: absolute; border-radius: 50%; }
+    #s2-o1 { left: 410px; top: 90px; width: 1100px; height: 1100px;
+             background: radial-gradient(circle, rgba(32, 68, 216, 0.95) 0%, rgba(32, 68, 216, 0.55) 35%, rgba(32, 68, 216, 0) 70%); }
+    #s2-o2 { left: 160px; top: 860px; width: 1600px; height: 900px;
+             background: radial-gradient(ellipse, rgba(110, 150, 255, 0.30) 0%, rgba(110, 150, 255, 0) 68%); }
+    #s2-o4 { left: -260px; top: -240px; width: 1000px; height: 1000px;
+             background: radial-gradient(circle, rgba(140, 125, 255, 0.20) 0%, rgba(140, 125, 255, 0) 68%); }
+    /* the inserted object: imeldaa's wall card, drawn at full size and scaled 0.62 into the sentence */
+    #s2-obj { position: absolute; left: 630px; top: 484.5px; width: 620px; height: 311px; transform-origin: 310px 155.5px; }
+    #s2-obj .s2-card { box-shadow: 0 24px 60px rgba(20, 40, 160, 0.28); }
+    /* world 2: the site's player-card wall (real card images from staging.medroyale.co.uk + imeldaa rebuilt in the same style) */
+    #s2-wallcam { position: absolute; left: 0; top: 0; width: 1920px; height: 1280px; transform-origin: 0 0; }
+    .s2-row { position: absolute; left: 0; height: 311px; width: 3000px; }
+    .s2-slot { position: absolute; top: 0; width: 620px; height: 311px; }
+    img.s2-slot { border-radius: 30px; }
+    .s2-card { position: absolute; left: 0; top: 0; width: 620px; height: 311px; border-radius: 30px; background: #293246; font-family: "InterApp", sans-serif; color: #fff; }
+    .s2-card .pill { position: absolute; left: 27px; top: 22px; height: 40px; padding: 0 16px; border-radius: 20px; background: #1f2738; font: 500 22px/40px "InterApp"; color: #d7dbe6; white-space: nowrap; }
+    .s2-card .nm { position: absolute; left: 196px; top: 18px; font: 500 36px/48px "InterApp"; white-space: nowrap; }
+    .s2-card .ph { position: absolute; left: 27px; top: 113px; width: 167px; height: 167px; border-radius: 18px; overflow: hidden; background: #3a4560; }
+    .s2-card .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .s2-card .r1 { position: absolute; left: 214px; top: 122px; font: 400 27px "InterApp"; color: #e3e6ee; white-space: nowrap; }
+    .s2-card .r2 { position: absolute; left: 214px; top: 162px; font: 400 24px "InterApp"; color: #b9bfcd; white-space: nowrap; }
+    .s2-card .r3 { position: absolute; left: 214px; top: 214px; font: 500 24px "InterApp"; color: #fff; white-space: nowrap; }
+  </style>
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1280">
+    <div id="s2-ground"></div>
+    <div id="s2-glow" data-layout-ignore>
+      <div id="s2-o4" class="s2-o"></div>
+      <div id="s2-o2" class="s2-o"></div>
+      <div id="s2-o1" class="s2-o"></div>
+    </div>
+
+    <div id="s2-wallcam" data-layout-allow-overflow>
+      <div id="s2-row0" class="s2-row" style="top:120px">
+        <img class="s2-slot" style="left:-260px" src="assets/sitecards/v1tuxojd7lzdorxcqlsp.webp" alt="isla.mckenzie" />
+        <img class="s2-slot" style="left:390px" src="assets/sitecards/mv2h5gtlhfenwl10wv7o.webp" alt="lukasbern" />
+        <img class="s2-slot" style="left:1040px" src="assets/sitecards/nl5nsoeydkchgssfehi2.webp" alt="alexander.arnold" />
+        <img class="s2-slot" style="left:1690px" src="assets/sitecards/dqnmzzaqwpbiqf9xcoie.webp" alt="amelia.hart" />
+      </div>
+      <div id="s2-row1" class="s2-row" style="top:450px">
+        <img class="s2-slot" style="left:-585px" src="assets/sitecards/bd1oiyxe4vizkbnwpu68.webp" alt="staffanArmitage" />
+        <img class="s2-slot" style="left:65px" src="assets/sitecards/zxazkumxtf2hzbga8e3a.webp" alt="lachie_wells" />
+        <div id="s2-im" class="s2-slot" style="left:715px"><div class="s2-card"><div class="pill">Weekly #4</div><div class="nm">imeldaa</div><div class="ph"><img src="assets/avatars/imeldaa.png" alt="" /></div><div class="r1">Medical student</div><div class="r2">University of Manchester</div><div class="r3">&#x1F1EC;&#x1F1E7; United Kingdom</div></div></div>
+        <img class="s2-slot" style="left:1365px" src="assets/sitecards/us9ennqzcxrskfhalusg.webp" alt="ikhsansdq" />
+      </div>
+      <div id="s2-row2" class="s2-row" style="top:780px">
+        <img class="s2-slot" style="left:-260px" src="assets/sitecards/qz4kajzn0nwqwflqbfbn.webp" alt="elena.varga" />
+        <img class="s2-slot" style="left:390px" src="assets/sitecards/c5cy5qkd1heclfgm11sg.webp" alt="andreas_k" />
+        <img class="s2-slot" style="left:1040px" src="assets/sitecards/ee8yrsaluig3stn64wnv.webp" alt="sofia.k22" />
+        <img class="s2-slot" style="left:1690px" src="assets/sitecards/optja1hkfqqqx9u2ietq.webp" alt="cian.oconnell" />
+      </div>
+      <div id="s2-row3" class="s2-row" style="top:1110px">
+        <img class="s2-slot" style="left:-585px" src="assets/sitecards/hdv7rjqfrnnx1pkbpb6q.webp" alt="clara.meyer7" />
+        <img class="s2-slot" style="left:65px" src="assets/sitecards/owfwnvvzlgbjzvlgsyop.webp" alt="matteo.riva" />
+        <img class="s2-slot" style="left:715px" src="assets/sitecards/zplzqf3xyqrd36l9ysie.webp" alt="nikola.petrovic" />
+        <img class="s2-slot" style="left:1365px" src="assets/sitecards/zw7hflki078ayxopnqvc.webp" alt="ines.almeida" />
+      </div>
+    </div>
+
+    <div id="s2-cam" data-layout-allow-overflow>
+      <span id="s2-made" class="s2-w">Made</span>
+      <div id="s2-obj"><div class="s2-card"><div class="pill">Weekly #4</div><div class="nm">imeldaa</div><div class="ph"><img src="assets/avatars/imeldaa.png" alt="" /></div><div class="r1">Medical student</div><div class="r2">University of Manchester</div><div class="r3">&#x1F1EC;&#x1F1E7; United Kingdom</div></div></div>
+      <span id="s2-social" class="s2-w">social.</span>
+    </div>
+  </div>
+  <script>
+    (() => {
+      // imeldaa's card in the wall: row1 top 450, left 715, 620 x 311 -> centre (1025, 605.5); row1 drifts +150 px
+      const CX = 1025, CY = 605.5;
+      const wallPose = (k, drift = 0, fx = 940, fy = 640) => ({ x: fx - (CX + drift) * k, y: fy - CY * k, scale: k });
+      const K0 = 0.62 * 3.2; // wall scale at which its card matches the zoomed-in sentence card
+      gsap.set("#s2-ground", { backgroundColor: "#f6f6fb" });
+      gsap.set("#s2-glow", { opacity: 1 });
+      gsap.set("#s2-o1", { x: 0, y: 0, scale: 1, opacity: 0.2 });
+      gsap.set(["#s2-o2", "#s2-o4"], { x: 0, y: 0, scale: 0.6, opacity: 0 });
+      gsap.set("#s2-cam", { scale: 1.5, opacity: 1 });
+      gsap.set("#s2-made", { x: -260, opacity: 0, filter: "blur(16px)" });
+      gsap.set("#s2-social", { x: 260, opacity: 0, filter: "blur(16px)" });
+      gsap.set("#s2-obj", { scale: 0.2, opacity: 0, rotation: -8 });
+      gsap.set("#s2-wallcam", { ...wallPose(K0), opacity: 0, filter: "blur(0px)" });
+      gsap.set(".s2-row", { x: 0 });
+      const tl = gsap.timeline({ paused: true });
+      const once = { immediateRender: false };
+
+      // the faint glow from the "i" is already here; the ground stays white and the hints of blue drift around the words
+      tl.fromTo("#s2-o1", { x: 0, y: 0, scale: 1, opacity: 0.2 }, { x: -260, y: 60, scale: 1.35, opacity: 0.16, duration: 1.4, ease: "sine.inOut", ...once }, 0);
+      tl.fromTo("#s2-o2", { y: 0, scale: 0.6, opacity: 0 }, { y: -140, scale: 1.1, opacity: 1, duration: 1.2, ease: "power2.out", ...once }, 0.05);
+      tl.fromTo("#s2-o4", { x: 0, scale: 0.6, opacity: 0 }, { x: 220, scale: 1.15, opacity: 1, duration: 1.3, ease: "sine.inOut", ...once }, 0.1);
+
+      // 0.0-0.6 different entrance from shot 1: the two words whip in from opposite sides and meet
+      tl.fromTo("#s2-cam", { scale: 1.5 }, { scale: 1.0, duration: 1.2, ease: "power2.out", ...once }, 0);
+      tl.fromTo("#s2-made", { x: -260, opacity: 0, filter: "blur(16px)" }, { x: 222, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out", ...once }, 0);
+      tl.fromTo("#s2-social", { x: 260, opacity: 0, filter: "blur(16px)" }, { x: -222, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "expo.out", ...once }, 0.08);
+      // 0.6 imeldaa's card drops in between them and pushes them apart
+      tl.fromTo("#s2-made", { x: 222 }, { x: 0, duration: 0.4, ease: "expo.out", ...once }, 0.6);
+      tl.fromTo("#s2-social", { x: -222 }, { x: 0, duration: 0.4, ease: "expo.out", ...once }, 0.6);
+      tl.fromTo("#s2-obj", { scale: 0.2, opacity: 0, rotation: -8 }, { scale: 0.62, opacity: 1, rotation: 0, duration: 0.5, ease: "back.out(1.7)", ...once }, 0.62);
+
+      // 1.2-1.6 straight into the card (faster than before); the ground turns site blue behind it
+      tl.fromTo(["#s2-made", "#s2-social"], { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power2.in", ...once }, 1.2);
+      tl.fromTo("#s2-cam", { scale: 1.0 }, { scale: 3.2, duration: 0.4, ease: "power3.in", ...once }, 1.2);
+      tl.fromTo("#s2-ground", { backgroundColor: "#f6f6fb" }, { backgroundColor: "#2044d8", duration: 0.3, ease: "power2.inOut", ...once }, 1.25);
+      tl.fromTo("#s2-glow", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.in", ...once }, 1.25);
+
+      // 1.6 the card is the world: same framing in the wall, then pull back to reveal it
+      tl.set("#s2-cam", { opacity: 0 }, 1.6);
+      tl.set("#s2-wallcam", { opacity: 1 }, 1.6);
+      tl.fromTo("#s2-wallcam", wallPose(K0), { ...wallPose(1, 0, CX, CY), duration: 0.8, ease: "expo.out", ...once }, 1.6);
+      tl.fromTo("#s2-row0", { x: 0 }, { x: -150, duration: 2.4, ease: "none", ...once }, 1.6);
+      tl.fromTo("#s2-row1", { x: 0 }, { x: 150, duration: 2.4, ease: "none", ...once }, 1.6);
+      tl.fromTo("#s2-row2", { x: 0 }, { x: -150, duration: 2.4, ease: "none", ...once }, 1.6);
+      tl.fromTo("#s2-row3", { x: 0 }, { x: 150, duration: 2.4, ease: "none", ...once }, 1.6);
+
+      // 3.6-4.0 dive back into imeldaa's card: it becomes her card on the phone in s3
+      tl.fromTo("#s2-wallcam", wallPose(1, 0, CX, CY), { ...wallPose(2.6, 150, 960, 640), duration: 0.4, ease: "power3.in", ...once }, 3.6);
+      // no blur on this huge scaled layer: the GPU capture drops it to an empty frame at the end of the dive
+      tl.set({}, {}, 4.0);
+      window.__timelines["s2"] = tl;
+    })();
+  </script>
+</template>
