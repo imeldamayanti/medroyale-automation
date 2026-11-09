@@ -1,0 +1,59 @@
+import { findHookConflict, hookWordCount, MAX_HOOK_WORDS, type HookSuggestion } from '@mr/contracts';
+import { useEffect, useState } from 'react';
+import { Button, Card } from '../../components/ui';
+import { useCurrentUser, useData } from '../../data/DataProvider';
+import type { StepProps } from './types';
+
+export function HookStep({ video, readOnly, onDone }: StepProps) {
+  const data = useData();
+  const { user } = useCurrentUser();
+  const [suggestions, setSuggestions] = useState<HookSuggestion[]>([]);
+  const [posted, setPosted] = useState<string[]>([]);
+  const [text, setText] = useState(video.hookText);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    data.getHookSuggestions(video.videoId).then(setSuggestions);
+    data.postedHooks().then(setPosted);
+  }, [data, video.videoId]);
+
+  const conflict = text.trim() ? findHookConflict(text, posted) : null;
+  const words = hookWordCount(text);
+  const tooLong = words > MAX_HOOK_WORDS;
+  const fromAi = suggestions.some((s) => s.text === text);
+
+  const approve = async () => {
+    if (!user) return;
+    setBusy(true);
+    const edl = video.edl ? { ...video.edl, hook: { ...video.edl.hook, text } } : undefined;
+    await data.updateVideo(video.videoId, { hookText: text, hookSource: fromAi ? 'ai' : 'manual', edl });
+    onDone(await data.approve(video.videoId, user));
+  };
+
+  return (
+    <div className="stack">
+      <h2>Pick the hook</h2>
+      <p className="muted small">The first 3 seconds. Rank contrast + a teasing statement works best; no medical question, no spoiler, max {MAX_HOOK_WORDS} words.</p>
+      <div className="stack" style={{ gap: 10 }}>
+        {suggestions.map((s) => (
+          <button key={s.rank} type="button" className="chip" aria-pressed={text === s.text} disabled={readOnly} onClick={() => setText(s.text)} style={{ padding: 14 }}>
+            <strong>{s.text}</strong>
+            <span className="sub">{s.reason}{s.retention3s !== undefined ? ` · similar hooks: 3 s retention ${s.retention3s.toFixed(0)}%` : ''}</span>
+          </button>
+        ))}
+      </div>
+      <Card className="stack" style={{ gap: 8 }}>
+        <label htmlFor="own-hook" className="label">Your own hook</label>
+        <input id="own-hook" className="field" value={text} disabled={readOnly} onChange={(e) => setText(e.target.value)} placeholder="Type a hook…" />
+        <span className="small muted">{words}/{MAX_HOOK_WORDS} words</span>
+        {conflict && <div className="warn" role="alert">Already posted: “{conflict.with}” ({conflict.kind === 'exact' ? 'same hook' : '4+ words in a row match'}). Pick something new.</div>}
+        {tooLong && <div className="warn" role="alert">Max {MAX_HOOK_WORDS} words. This one has {words}.</div>}
+      </Card>
+      {!readOnly && (
+        <div className="row">
+          <Button onClick={approve} disabled={busy || !text.trim() || !!conflict || tooLong}>Approve hook</Button>
+        </div>
+      )}
+    </div>
+  );
+}

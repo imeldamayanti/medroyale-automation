@@ -12,3 +12,15 @@ describe('formatPostTime', () => {
     expect(formatPostTime('not a date')).toBe('—');
   });
 });
+
+import { isoToUkWall, ukWallToIso } from './time';
+
+describe('UK wall time <-> ISO', () => {
+  it('round-trips a winter time', () => {
+    expect(isoToUkWall('2026-11-10T18:00:00.000+00:00')).toBe('2026-11-10T18:00');
+    expect(ukWallToIso('2026-11-10T18:00')).toBe('2026-11-10T18:00:00.000Z');
+  });
+  it('applies BST in summer', () => {
+    expect(ukWallToIso('2026-07-01T18:00')).toBe('2026-07-01T17:00:00.000Z');
+  });
+});

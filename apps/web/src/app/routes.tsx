@@ -4,6 +4,8 @@ import { Layout } from '../components/Layout';
 import { useCurrentUser } from '../data/DataProvider';
 import { BoardPage } from '../pages/BoardPage';
 import { LoginPage } from '../pages/LoginPage';
+import { NewVideoPage } from '../pages/NewVideoPage';
+import { VideoWizardPage } from '../pages/VideoWizardPage';
 
 function RequireUser({ children }: { children: ReactNode }) {
   const { user } = useCurrentUser();
@@ -18,8 +20,8 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireUser><Layout /></RequireUser>}>
         <Route index element={<BoardPage />} />
-        <Route path="videos/new" element={<Soon name="New video" />} />
-        <Route path="videos/:id/:step" element={<Soon name="Video" />} />
+        <Route path="videos/new" element={<NewVideoPage />} />
+        <Route path="videos/:id/:step" element={<VideoWizardPage />} />
         <Route path="calendar" element={<Soon name="Calendar" />} />
         <Route path="recap" element={<Soon name="Recap" />} />
         <Route path="styles" element={<Soon name="Styles" />} />

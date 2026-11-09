@@ -37,3 +37,5 @@ button, input, textarea { font: inherit; color: inherit; }
 .board section { background: #ece5d8; border-radius: var(--r-card); padding: 12px; min-height: 220px; }
 .board .vcard { display: block; text-decoration: none; margin-top: 10px; padding: 14px; }
 @media (max-width: 900px) { .board { grid-template-columns: 1fr; overflow: visible; } }
+.wizard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .wizard { grid-template-columns: minmax(0, 1fr); justify-items: center; } .wizard > .stack { width: 100%; } }

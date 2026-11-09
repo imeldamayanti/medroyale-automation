@@ -12,3 +12,23 @@ export function formatPostTime(iso: string): string {
   const wita = parts(d, 'Asia/Makassar');
   return `${uk.weekday} ${uk.day} ${uk.month} · ${uk.time} UK · ${wita.time} WITA`;
 }
+
+function londonParts(d: Date) {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/** ISO instant → "YYYY-MM-DDTHH:mm" as seen on a London clock (for <input type="datetime-local">). */
+export function isoToUkWall(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : londonParts(d);
+}
+
+/** "YYYY-MM-DDTHH:mm" on a London clock → ISO instant (handles GMT/BST). */
+export function ukWallToIso(wall: string): string {
+  const guess = new Date(`${wall}:00.000Z`);
+  if (Number.isNaN(guess.getTime())) return '';
+  const shown = new Date(`${londonParts(guess)}:00.000Z`);
+  return new Date(guess.getTime() - (shown.getTime() - guess.getTime())).toISOString();
+}
