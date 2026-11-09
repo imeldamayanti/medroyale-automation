@@ -1,206 +1,211 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iPhone 17 Placement</title>
-<style>
-  :root { --ui-bg:#0e0e10; --ui-fg:#e8e8ea; --ui-dim:#8a8a90; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--ui-bg); color:var(--ui-fg);
-    font:13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
-  .app { display:flex; height:100%; }
-  .view { flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .panel { width:260px; padding:16px; border-left:1px solid #222; overflow:auto; }
-  .panel h1 { font-size:13px; margin:0 0 12px; font-weight:600; }
-  .row { margin-bottom:10px; }
-  .row label { display:flex; justify-content:space-between; color:var(--ui-dim); margin-bottom:2px; }
-  .row input[type=range] { width:100%; }
-  .btns { display:flex; gap:8px; margin-top:12px; }
-  button { flex:1; background:#1c1c20; color:var(--ui-fg); border:1px solid #333; border-radius:6px; padding:6px; cursor:pointer; }
-  pre { background:#151518; padding:8px; border-radius:6px; font-size:11px; white-space:pre-wrap; color:var(--ui-dim); }
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=2560, height=1440">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      /* layout stays 1920x1080; zoom renders it at 2560x1440 so the phone screen keeps its detail */
+      html, body { width: 2560px; height: 1440px; overflow: hidden; background: #000; }
+      #root { position: relative; zoom: 1.3333333; width: 1920px; height: 1080px; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      /* screen recording sits UNDER the 3D canvas and shows through the screen opening */
+      #screen { position: absolute; left: 0; top: 0; width: 886px; height: 1920px;
+        transform-origin: 0 0; background: #000; clip-path: inset(0 round 119px); }
+      #c3d { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <div data-hf-id="hf-z09u" id="root" data-composition-id="main" data-no-timeline="" data-start="0" data-duration="12.033" data-width="2560" data-height="1440">
+      <svg data-hf-id="hf-26f1" id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-allow-overflow="">
+        <defs data-hf-id="hf-mh0t">
+          <radialgradient data-hf-id="hf-dfbq" id="top" gradientUnits="userSpaceOnUse" cx="1780" cy="-120" r="1750">
+            <stop data-hf-id="hf-rsm3" offset="0" stop-color="#7a7b80" /><stop data-hf-id="hf-4jmn" offset=".22" stop-color="#55565a" />
+            <stop data-hf-id="hf-f0dk" offset=".5" stop-color="#34353a" /><stop data-hf-id="hf-7fkx" offset=".8" stop-color="#1f2022" /><stop data-hf-id="hf-q3jk" offset="1" stop-color="#151617" />
+          </radialgradient>
+          <lineargradient data-hf-id="hf-k4c2" id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="900" y2="700">
+            <stop data-hf-id="hf-bt9y" offset="0" stop-color="#000" stop-opacity=".45" /><stop data-hf-id="hf-slqe" offset="1" stop-color="#000" stop-opacity="0" />
+          </lineargradient>
+          <lineargradient data-hf-id="hf-bu6j" id="side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" gradientTransform="translate(0,178) scale(1,100)">
+            <stop data-hf-id="hf-mcpk" offset="0" stop-color="#2a2b2e" /><stop data-hf-id="hf-nwm6" offset=".08" stop-color="#18191b" /><stop data-hf-id="hf-y6sk" offset="1" stop-color="#060607" />
+          </lineargradient>
+          <lineargradient data-hf-id="hf-5lis" id="floor" gradientUnits="userSpaceOnUse" x1="200" y1="280" x2="700" y2="1080">
+            <stop data-hf-id="hf-6a2l" offset="0" stop-color="#17181a" /><stop data-hf-id="hf-w7ib" offset=".5" stop-color="#0a0a0b" /><stop data-hf-id="hf-y4s7" offset="1" stop-color="#030304" />
+          </lineargradient>
+          <radialgradient data-hf-id="hf-kb86" id="vig" cx=".55" cy=".45" r=".8">
+            <stop data-hf-id="hf-na1d" offset=".55" stop-color="#000" stop-opacity="0" /><stop data-hf-id="hf-rxn6" offset="1" stop-color="#000" stop-opacity=".55" />
+          </radialgradient>
+          <filter data-hf-id="hf-etd3" id="grain" x="0" y="0" width="100%" height="100%">
+            <feturbulence data-hf-id="hf-4ktq" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" />
+            <fecolormatrix data-hf-id="hf-vgba" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .12 0" />
+          </filter>
+        </defs>
+        <rect data-hf-id="hf-kcgl" width="1920" height="1080" fill="url(#floor)" />
+        <polygon data-hf-id="hf-lx1c" points="0,178 1920,1165 1920,1265 0,278" fill="url(#side)" />
+        <polygon data-hf-id="hf-isr7" points="0,178 1920,1165 1920,0 0,0" fill="url(#top)" />
+        <polygon data-hf-id="hf-a6d9" points="0,178 1920,1165 1920,0 0,0" fill="url(#shade)" />
+        <line data-hf-id="hf-zfu2" x1="0" y1="179" x2="1920" y2="1166" stroke="#9a9ba1" stroke-opacity=".7" stroke-width="2" />
+        <polygon data-hf-id="hf-cc3a" points="0,181 1920,1168 1920,1180 0,193" fill="#8a8b90" opacity=".08" />
+        <ellipse data-hf-id="hf-cvft" cx="1330" cy="430" rx="620" ry="420" fill="#a9aab0" opacity=".10" style="mix-blend-mode:screen;filter:blur(60px)" />
+        <rect data-hf-id="hf-wxem" width="1920" height="1080" filter="url(#grain)" style="mix-blend-mode:soft-light" />
+        <rect data-hf-id="hf-gush" width="1920" height="1080" fill="url(#vig)" />
+      </svg>
 
-  /* ---- 1920x1080 stage ---- */
-  #stage { position:relative; width:1920px; height:1080px; flex:none; overflow:hidden; background:#000;
-    transform-origin:center center; }
-  #env { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; }
-  body.origenv #env { display:block; }
-  body.origenv #scene { display:none; }
-  #scene { position:absolute; inset:0; width:100%; height:100%; }
-  #ref { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:50;
-    pointer-events:none; opacity:.5; display:none; }
-  body.showref #ref { display:block; }
+      <video id="screen" class="clip" src="flow-hero-6-taps-png.mp4" muted playsinline
+             data-start="0" data-duration="12.033" data-track-index="1"></video>
 
-  /* ---- iPhone 17: 149.6 x 71.5 x 8.25 mm, 6.3" 1206x2622. 5.03 px/mm ---- */
-  #phone { position:absolute; left:0; top:0; width:360px; height:752px; margin:-376px 0 0 -180px;
-    transform-style:preserve-3d; }
-  #phone > * { position:absolute; }
-  .layer { inset:0; border-radius:56px; }
-  :root { --metal:conic-gradient(from 0deg at 50% 50%, #8f9197 0deg, #c4c6cc 35deg, #6a6c72 80deg, #2a2b2e 130deg, #0f1011 185deg, #1b1c1e 240deg, #3e3f43 295deg, #7b7d83 335deg, #8f9197 360deg); }
-  .side  { background:linear-gradient(rgba(0,0,0,var(--d,0)),rgba(0,0,0,var(--d,0))), var(--metal); }
-  .top   { inset:0; border-radius:56px; background:var(--metal);
-    box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.35), inset 0 0 0 3.5px rgba(0,0,0,.55), inset 0 0 6px 3px rgba(0,0,0,.35); }
-  .ao { inset:-3px; border-radius:60px; background:#000; filter:blur(5px); opacity:.95; transform:translate3d(-9px,6px,0); }
-  .glass { position:absolute; inset:0; mix-blend-mode:screen;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.26) 36%,rgba(255,255,255,.06) 45%,rgba(255,255,255,0) 52%),
-               linear-gradient(200deg,rgba(255,255,255,.12),rgba(255,255,255,0) 38%); }
-  body.noglass .glass { display:none; }
-  .shadow { inset:-10px; border-radius:70px; background:rgba(0,0,0,.7); filter:blur(16px);
-    transform:translate3d(-26px,12px,0); }
-  .bezel { left:11.7px; top:10.5px; width:336.5px; height:731px; border-radius:45px; background:#000; }
-  .screen { left:11.7px; top:10.5px; width:336.5px; height:731px; border-radius:45px; background:#00ff00; overflow:hidden; }
-  .plus { position:absolute; width:26px; height:26px; }
-  .plus::before, .plus::after { content:""; position:absolute; background:#fff; }
-  .plus::before { left:11.5px; top:0; width:3px; height:26px; }
-  .plus::after  { left:0; top:11.5px; width:26px; height:3px; }
-  .island { left:50%; top:20px; width:105px; height:31px; margin-left:-52.5px; border-radius:16px; background:#000; }
-  .btn { background:linear-gradient(90deg,#9a9ca2,#3c3d41 60%,#17181a); border-radius:2px; }
-  .island::after { content:""; position:absolute; right:14px; top:8px; width:14px; height:14px; border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#3b4a7a 0,#10131f 45%,#000 70%); box-shadow:0 0 0 1.5px #0a0a0b; }
-  body.nomark .plus { display:none; }
-  body.noisland .island { display:none; }
-  body.three #phone, body.three #controls { display:none; }
-  body:not(.three) #c3d, body:not(.three) .only3 { display:none; }
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-</head>
-<body class="three">
-<div class="app">
-  <div class="view"><div id="stage">
-    <img id="env" src="env.webp" alt="">
-    <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="top" gradientUnits="userSpaceOnUse" cx="1780" cy="-120" r="1750">
-          <stop offset="0" stop-color="#7a7b80"/><stop offset=".22" stop-color="#55565a"/>
-          <stop offset=".5" stop-color="#34353a"/><stop offset=".8" stop-color="#1f2022"/><stop offset="1" stop-color="#151617"/>
-        </radialGradient>
-        <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="900" y2="700">
-          <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-        </linearGradient>
-        <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" gradientTransform="translate(0,178) scale(1,100)">
-          <stop offset="0" stop-color="#2a2b2e"/><stop offset=".08" stop-color="#18191b"/><stop offset="1" stop-color="#060607"/>
-        </linearGradient>
-        <linearGradient id="floor" gradientUnits="userSpaceOnUse" x1="200" y1="280" x2="700" y2="1080">
-          <stop offset="0" stop-color="#17181a"/><stop offset=".5" stop-color="#0a0a0b"/><stop offset="1" stop-color="#030304"/>
-        </linearGradient>
-        <radialGradient id="vig" cx=".55" cy=".45" r=".8">
-          <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
-        </radialGradient>
-        <filter id="grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/>
-          <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .12 0"/>
-        </filter>
-      </defs>
-      <rect width="1920" height="1080" fill="url(#floor)"/>
-      <polygon points="0,178 1920,1165 1920,1265 0,278" fill="url(#side)"/>
-      <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#top)"/>
-      <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#shade)"/>
-      <line x1="0" y1="179" x2="1920" y2="1166" stroke="#9a9ba1" stroke-opacity=".7" stroke-width="2"/>
-      <polygon points="0,181 1920,1168 1920,1180 0,193" fill="#8a8b90" opacity=".08"/>
-      <ellipse cx="1330" cy="430" rx="620" ry="420" fill="#a9aab0" opacity=".10" style="mix-blend-mode:screen;filter:blur(60px)"/>
-      <rect width="1920" height="1080" filter="url(#grain)" style="mix-blend-mode:soft-light"/>
-      <rect width="1920" height="1080" fill="url(#vig)"/>
-    </svg>
-    <img id="ref" src="ref.webp" alt="">
-    <div id="phone">
-      <div class="layer shadow" id="shadow"></div>
-      <div class="layer ao"></div>
-      <div class="side-stack" id="stack"></div>
-      <div class="btn" style="left:-3px;top:150px;width:3px;height:34px"></div>
-      <div class="btn" style="left:-3px;top:210px;width:3px;height:62px"></div>
-      <div class="btn" style="left:-3px;top:286px;width:3px;height:62px"></div>
-      <div class="btn" style="right:-3px;top:240px;width:3px;height:96px"></div>
-      <div class="btn" style="right:-3px;top:580px;width:3px;height:52px"></div>
-      <div class="top" id="topface"></div>
-      <div class="bezel"></div>
-      <div class="screen">
-        <div class="plus" style="left:36px;top:36px"></div>
-        <div class="plus" style="right:36px;top:36px"></div>
-        <div class="plus" style="left:36px;bottom:36px"></div>
-        <div class="plus" style="right:36px;bottom:36px"></div>
-        <div class="glass"></div>
-      </div>
-      <div class="island"></div>
+      <canvas data-hf-id="hf-xjaq" id="c3d" width="1920" height="1080" data-layout-allow-occlusion=""></canvas>
     </div>
-  </div></div>
-  <aside class="panel">
-    <h1>iPhone 17 placement · 1920×1080</h1>
-    <div class="row"><label><span>3D phone (Three.js)</span><input type="checkbox" id="t3" checked></label></div>
-    <div class="row only3"><label><span>Screen video (off = green key plate)</span><input type="checkbox" id="sv" checked></label></div>
-    <div class="row only3"><button id="restart">Restart video</button></div>
-    <div id="controls"></div>
-    <div class="only3"><div id="controls3"></div>
-      <div class="btns"><button id="copy3">Copy 3D values</button><button id="reset3">Reset 3D</button></div>
-      <pre id="out3"></pre></div>
-    <div class="row"><label><span>Original env image</span><input type="checkbox" id="oe"></label></div>
-    <div class="row"><label><span>Reference overlay</span><input type="checkbox" id="rf"></label></div>
-    <div class="row"><label><span>Overlay opacity</span></label><input type="range" id="ro" min="0" max="1" step="0.05" value="0.5" style="width:100%"></div>
-    <div class="row"><label><span>Glass glare (off for key plate)</span><input type="checkbox" id="gl" checked></label></div>
-    <div class="row"><label><span>Plus markers</span><input type="checkbox" id="mk" checked></label></div>
-    <div class="row"><label><span>Dynamic Island</span><input type="checkbox" id="isl" checked></label></div>
-    <div class="btns"><button id="copy">Copy values</button><button id="reset">Reset</button></div>
-    <pre id="out"></pre>
-  </aside>
-</div>
-<script>
-const DEF = { x:1289, y:580, s:1.25, rx:21.3, ry:0, rz:-8, p:2050 }; // fitted to ref.webp, IoU 0.967
-const SPEC = { x:[0,1920,1,'x px'], y:[0,1080,1,'y px'], s:[0.3,1.6,0.01,'scale'],
-  rx:[0,80,0.5,'tilt X °'], ry:[-40,40,0.5,'tilt Y °'], rz:[-90,90,0.5,'spin Z °'], p:[600,6000,50,'perspective'] };
-let V = {...DEF};
-try { Object.assign(V, JSON.parse(localStorage.getItem('iphone-hero') || '{}')); } catch(e) {}
 
-// extrusion: body wall from top face down to the table
-const stack = document.getElementById('stack');
-const DEPTH = 41; // 8.25 mm * 5.03
-const N = 41;
-for (let i = 1; i <= N; i++) {
-  const d = document.createElement('div');
-  d.className = 'layer side';
-  d.style.transform = `translateZ(${DEPTH - i * (DEPTH/N)}px)`;
-  d.style.setProperty('--d', (0.05 + (i/N) * 0.45).toFixed(2));
-  stack.appendChild(d);
-}
-stack.style.cssText = 'inset:0;transform-style:preserve-3d';
-document.getElementById('topface').style.transform = `translateZ(${DEPTH}px)`;
-document.querySelector('.bezel').style.transform = `translateZ(${DEPTH+0.5}px)`;
-document.querySelector('.screen').style.transform = `translateZ(${DEPTH+1}px)`;
-document.querySelector('.island').style.transform = `translateZ(${DEPTH+2}px)`;
+    <script type="module">
+      import * as THREE from "three";
 
-const ctl = document.getElementById('controls');
-for (const k in SPEC) {
-  const [mn,mx,st,name] = SPEC[k];
-  ctl.insertAdjacentHTML('beforeend',
-    `<div class="row"><label><span>${name}</span><b id="v_${k}"></b></label>
-     <input type="range" id="r_${k}" min="${mn}" max="${mx}" step="${st}"></div>`);
-}
-const phone = document.getElementById('phone');
-function apply() {
-  phone.style.transform =
-    `translate(${V.x}px,${V.y}px) perspective(${V.p}px) rotateX(${V.rx}deg) rotateY(${V.ry}deg) rotateZ(${V.rz}deg) scale(${V.s})`;
-  for (const k in SPEC) { document.getElementById('v_'+k).textContent = V[k]; document.getElementById('r_'+k).value = V[k]; }
-  document.getElementById('out').textContent = JSON.stringify(V);
-  try { localStorage.setItem('iphone-hero', JSON.stringify(V)); } catch(e) {}
-}
-for (const k in SPEC) document.getElementById('r_'+k).addEventListener('input', e => { V[k] = +e.target.value; apply(); });
-document.getElementById('gl').onchange = e => document.body.classList.toggle('noglass', !e.target.checked);
-document.getElementById('oe').onchange = e => document.body.classList.toggle('origenv', e.target.checked);
-document.getElementById('rf').onchange = e => document.body.classList.toggle('showref', e.target.checked);
-document.getElementById('ro').oninput = e => { document.getElementById('ref').style.opacity = e.target.value; };
-document.getElementById('mk').onchange = e => document.body.classList.toggle('nomark', !e.target.checked);
-document.getElementById('isl').onchange = e => document.body.classList.toggle('noisland', !e.target.checked);
-document.getElementById('reset').onclick = () => { V = {...DEF}; apply(); };
-document.getElementById('copy').onclick = () => { try { navigator.clipboard.writeText(JSON.stringify(V)); } catch(e) {} };
+      // iPhone 17: 149.6 x 71.5 x 8.25 mm, screen 66.9 x 145.4 mm. Units = mm.
+      const W = 71.5, H = 149.6, D = 8.25, R = 11.2, SW = 66.9, SH = 145.4, SR = 9.0;
+      // placement fitted to the reference frame (see videos/iphone-hero/phone3d.js)
+      const V = { px: 50.5, pz: 6.1, yaw: 4.9, dist: 325.6, pitch: 67.2, fov: 29.5 };
 
-const stage = document.getElementById('stage');
-function fit() {
-  const v = stage.parentElement;
-  const s = Math.min((v.clientWidth-24)/1920, (v.clientHeight-24)/1080);
-  stage.style.transform = `scale(${s})`;
-  stage.style.margin = `${-(1080*(1-s))/2}px ${-(1920*(1-s))/2}px`;
-}
-addEventListener('resize', fit); fit(); apply();
-document.getElementById('t3').onchange = e => document.body.classList.toggle('three', e.target.checked);
-</script>
-<script type="module" src="phone3d.js"></script>
-</body>
+      const rr = (w, h, r) => {
+        const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+        s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+        s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+        s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, 1.5 * Math.PI);
+        return s;
+      };
+
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c3d"), antialias: true, alpha: true });
+      renderer.setPixelRatio(4 / 3);
+      renderer.setSize(1920, 1080, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.VSMShadowMap;
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(V.fov, 1920 / 1080, 5, 3000);
+
+      { // studio reflections for the metal
+        const env = new THREE.Scene();
+        env.background = new THREE.Color(0x050506);
+        const glow = (c, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide });
+        const box = new THREE.Mesh(new THREE.PlaneGeometry(500, 300), glow(0xffffff, 6));
+        box.position.set(380, 420, -300); box.lookAt(0, 0, 0); env.add(box);
+        const strip = new THREE.Mesh(new THREE.PlaneGeometry(40, 500), glow(0xbfc6d6, 3));
+        strip.position.set(-420, 200, 80); strip.lookAt(0, 0, 0); env.add(strip);
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), glow(0x2a2b2e, 0.5));
+        floor.rotation.x = -Math.PI / 2; floor.position.y = -60; env.add(floor);
+        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.03).texture;
+      }
+
+      const key = new THREE.DirectionalLight(0xffffff, 1.4);
+      key.position.set(420, 600, -320);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      Object.assign(key.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 100, far: 1500 });
+      key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
+      scene.add(key, key.target);
+
+      const phone = new THREE.Group();
+      const body = new THREE.Group();
+      body.rotation.x = -Math.PI / 2;
+      phone.add(body);
+
+      const BEV = 0.9;
+      const frameGeo = new THREE.ExtrudeGeometry(rr(W - 2 * BEV, H - 2 * BEV, R - BEV), {
+        depth: D - 2 * BEV, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 8, curveSegments: 64,
+      });
+      frameGeo.translate(0, 0, BEV);
+      const metal = new THREE.MeshPhysicalMaterial({ color: 0x2c2d31, metalness: 1, roughness: 0.34, envMapIntensity: 1.5, clearcoat: 0.15 });
+      const frame = new THREE.Mesh(frameGeo, metal);
+      frame.castShadow = true;
+      body.add(frame);
+
+      const plane = (shape, z, mat, order = 0) => {
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 48), mat);
+        m.position.z = z; m.renderOrder = order; body.add(m); return m;
+      };
+
+      // occluder: writes depth only, so the frame cap, shadow and AO planes behind the screen
+      // never reach the canvas and the video shows through
+      const screenShape = rr(SW, SH, SR);
+      plane(screenShape, D + 0.03, new THREE.MeshBasicMaterial({ colorWrite: false }), -10);
+
+      // black front glass with the screen opening cut out
+      const glassShape = rr(W - 2.2, H - 2.2, R - 1.1);
+      glassShape.holes.push(rr(SW, SH, SR));
+      plane(glassShape, D + 0.02, new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.25, metalness: 0 }));
+
+      const island = plane(rr(20.8, 6.2, 3.1), D + 0.06, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+      island.position.y = SH / 2 - 1.8 - 3.1;
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(1.15, 32), new THREE.MeshPhysicalMaterial({ color: 0x0a0e1c, roughness: 0.1, metalness: 0.2 }));
+      lens.position.set(5.6, SH / 2 - 1.8 - 3.1, D + 0.08); body.add(lens);
+
+      // glass reflections over the whole front, including the screen
+      plane(rr(W - 2.2, H - 2.2, R - 1.1), D + 0.1,
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.10, envMapIntensity: 2.4, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false }));
+
+      const btnMat = metal.clone(); btnMat.roughness = 0.42;
+      const btn = (side, yc, len) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, len, 1.6), btnMat);
+        m.position.set(side * (W / 2 + 0.05), yc, D / 2); m.castShadow = true; body.add(m);
+      };
+      btn(-1, H / 2 - 26, 8); btn(-1, H / 2 - 41, 11.5); btn(-1, H / 2 - 55, 11.5);
+      btn(+1, H / 2 - 54, 22); btn(+1, H / 2 - 83, 10);
+      scene.add(phone);
+
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), new THREE.ShadowMaterial({ opacity: 0.6 }));
+      catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.02; catcher.receiveShadow = true; scene.add(catcher);
+      {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d"); const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+        gr.addColorStop(0, "rgba(0,0,0,.9)"); gr.addColorStop(.55, "rgba(0,0,0,.45)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(W + 22, H + 22), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.position.y = 0.03; phone.add(m);
+      }
+
+      // static camera + placement
+      phone.position.set(V.px, 0, V.pz);
+      phone.rotation.y = THREE.MathUtils.degToRad(V.yaw);
+      const e = THREE.MathUtils.degToRad(V.pitch);
+      camera.position.set(0, V.dist * Math.sin(e), V.dist * Math.cos(e));
+      camera.lookAt(0, 0, 0);
+      phone.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+
+      // homography: video rectangle -> projected screen rectangle, applied as CSS matrix3d
+      const proj = (x, y) => {
+        const v = new THREE.Vector3(x, y, D + 0.03); body.localToWorld(v); v.project(camera);
+        return [(v.x * 0.5 + 0.5) * 1920, (-v.y * 0.5 + 0.5) * 1080];
+      };
+      const VW = 886, VH = 1920;
+      const src = [[0, 0], [VW, 0], [VW, VH], [0, VH]];
+      const dst = [proj(-SW / 2, SH / 2), proj(SW / 2, SH / 2), proj(SW / 2, -SH / 2), proj(-SW / 2, -SH / 2)];
+      const A = [], b = [];
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = src[i], [u, v] = dst[i];
+        A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+        A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+      }
+      for (let i = 0; i < 8; i++) { // gaussian elimination
+        let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+        [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+        for (let r = i + 1; r < 8; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+      }
+      const h = new Array(8);
+      for (let i = 7; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < 8; c++) s -= A[i][c] * h[c]; h[i] = s / A[i][i]; }
+      const [h11, h12, h13, h21, h22, h23, h31, h32] = h;
+      document.getElementById("screen").style.transform =
+        `matrix3d(${h11},${h21},0,${h31}, ${h12},${h22},0,${h32}, 0,0,1,0, ${h13},${h23},0,1)`;
+
+      const renderAt = () => renderer.render(scene, camera);
+      window.addEventListener("hf-seek", renderAt);
+      renderAt();
+    </script>
+  </body>
 </html>
