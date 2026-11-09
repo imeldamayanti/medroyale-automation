@@ -1,4 +1,4 @@
-import { advance, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type Week } from '@mr/contracts';
+import { advance, revise, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type VideoPatch, type VideoStatus, type Week } from '@mr/contracts';
 import type { DataSource } from './DataSource';
 import { seedHookSuggestions, seedPostedHooks, seedReels, seedVideos, seedWeeks } from './seed';
 
@@ -47,9 +47,13 @@ export class MockDataSource implements DataSource {
   }
 
   getHookSuggestions(videoId: string) { return this.wait(this.hooks.filter((h) => h.videoId === videoId)); }
-  postedHooks() { return this.wait(seedPostedHooks); }
+  postedHooks() {
+    const used: VideoStatus[] = ['scheduled', 'rendering', 'ready', 'posting', 'posted', 'measured'];
+    const fromVideos = [...this.videos.values()].filter((v) => used.includes(v.status) && v.hookText).map((v) => v.hookText);
+    return this.wait([...new Set([...seedPostedHooks, ...seedReels.map((r) => r.hookText), ...fromVideos])]);
+  }
 
-  updateVideo(id: string, patch: Partial<Video>) {
+  updateVideo(id: string, patch: VideoPatch) {
     const v = this.videos.get(id);
     if (!v) return Promise.reject(new Error(`No video ${id}`));
     const next = { ...v, ...clone(patch) };
@@ -57,12 +61,25 @@ export class MockDataSource implements DataSource {
     return this.wait(next);
   }
 
-  approve(id: string, by: UserId) {
+  approve(id: string, by: UserId, expected: VideoStatus) {
+    return this.transition(id, (v) => advance(v, by, expected));
+  }
+
+  revise(id: string, stage: 'hook') {
+    return this.transition(id, (v) => revise(v, stage));
+  }
+
+  /** Check + write happen synchronously, so a second call already sees the new status. */
+  private transition(id: string, fn: (v: Video) => Video) {
     const v = this.videos.get(id);
     if (!v) return Promise.reject(new Error(`No video ${id}`));
-    const next = advance(v, by);
-    this.videos.set(id, next);
-    return this.wait(next);
+    try {
+      const next = fn(v);
+      this.videos.set(id, next);
+      return this.wait(next);
+    } catch (e) {
+      return Promise.reject(e);
+    }
   }
 
   listReels(): Promise<Reel[]> { return this.wait(seedReels); }

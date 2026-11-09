@@ -82,8 +82,12 @@ const NEXT: Partial<Record<VideoStatus, VideoStatus>> = {
   schedule_pending: 'scheduled',
 };
 
-/** Approve the current step. Prototype: approving `editing` skips straight past `edit_pending`. */
-export function advance(v: Video, by: UserId): Video {
+/**
+ * Approve the current step. Prototype: approving `editing` skips straight past `edit_pending`.
+ * `expected` is compare-and-set: a double click or a stale tab must not approve the next step unseen.
+ */
+export function advance(v: Video, by: UserId, expected?: VideoStatus): Video {
+  if (expected && v.status !== expected) throw new Error(`Stale approval: video is "${v.status}", not "${expected}"`);
   const next = NEXT[v.status];
   if (!next) throw new Error(`Cannot approve a video in status "${v.status}"`);
   const out: Video = { ...v, status: next };
@@ -91,3 +95,14 @@ export function advance(v: Video, by: UserId): Video {
   if (v.status === 'schedule_pending') out.scheduleApprovedBy = by;
   return out;
 }
+
+const REVISABLE: VideoStatus[] = ['first_frame_pending', 'editing', 'edit_pending', 'schedule_pending'];
+
+/** Send a video back to an earlier step. The only way back; screens never set `status` directly. */
+export function revise(v: Video, stage: 'hook'): Video {
+  if (!REVISABLE.includes(v.status)) throw new Error(`Cannot revise a video in status "${v.status}"`);
+  return stage === 'hook' ? { ...v, status: 'hook_pending' } : v;
+}
+
+/** Fields a screen may edit freely. Status and approvers only change through advance/revise. */
+export type VideoPatch = Partial<Omit<Video, 'videoId' | 'status' | 'editApprovedBy' | 'scheduleApprovedBy'>>;

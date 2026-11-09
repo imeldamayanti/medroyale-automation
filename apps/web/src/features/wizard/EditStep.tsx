@@ -1,17 +1,26 @@
 import type { Caption, Edl } from '@mr/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Chip } from '../../components/ui';
-import { useCurrentUser, useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { blankEdl, fakeEditRun } from './fakeEditRun';
 import type { StepProps } from './types';
+import { useApprove } from './useApprove';
 
 export const EDIT_STEP_MS = 700;
 
-export function EditStep({ video, readOnly, onDone }: StepProps) {
-  const data = useData();
-  const { user } = useCurrentUser();
-  const source = video.edl!;
+export function EditStep(props: StepProps) {
+  if (!props.video.edl) {
+    return (
+      <div className="stack">
+        <h2>AI edit</h2>
+        <p className="muted">The AI is starting the edit. Steps will appear here as it works.</p>
+      </div>
+    );
+  }
+  return <EditStepInner {...props} source={props.video.edl} />;
+}
+
+function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source: Edl }) {
   const steps = useMemo(() => fakeEditRun(source), [source]);
   const alreadyDone = video.status !== 'editing';
   const [done, setDone] = useState(alreadyDone ? steps.length : 0);
@@ -33,11 +42,7 @@ export function EditStep({ video, readOnly, onDone }: StepProps) {
   const setCaption = (i: number, patch: Partial<Caption>) =>
     setDraft((d) => ({ ...d, captions: d.captions.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
 
-  const approve = async () => {
-    if (!user) return;
-    await data.updateVideo(video.videoId, { edl: draft });
-    onDone(await data.approve(video.videoId, user));
-  };
+  const { approve, busy, error } = useApprove(video, onDone);
 
   return (
     <div className="wizard">
@@ -79,7 +84,10 @@ export function EditStep({ video, readOnly, onDone }: StepProps) {
               <input className="field" style={{ flex: 1, minWidth: 180 }} aria-label="Ask for a change" placeholder="Ask for a change, e.g. start at 10 s" value={ask} onChange={(e) => setAsk(e.target.value)} />
               <Button variant="ghost" disabled={!ask.trim()} onClick={() => { setLog((l) => [...l, `You asked: “${ask.trim()}”`, 'AI: noted (mock; real edits arrive in T16)']); setAsk(''); }}>Send</Button>
             </Card>
-            <div className="row"><Button onClick={approve} disabled={running}>Approve edit</Button></div>
+            <div className="row">
+              <Button onClick={() => approve({ edl: draft })} disabled={running || busy}>Approve edit</Button>
+              {error && <span className="warn" role="alert">{error}</span>}
+            </div>
           </>
         )}
       </div>

@@ -1,26 +1,22 @@
 import { useState } from 'react';
 import { Button, Chip } from '../../components/ui';
-import { useCurrentUser, useData } from '../../data/DataProvider';
+import { useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
 import type { StepProps } from './types';
+import { useApprove } from './useApprove';
 
 const COLOR_NAMES = ['Colour 1', 'Colour 2', 'Colour 3', 'Colour 4'];
 
 export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps) {
   const data = useData();
-  const { user } = useCurrentUser();
   const [color, setColor] = useState(video.edl?.hook.colorIndex ?? 0);
+  const { approve, busy, error } = useApprove(video, onDone);
   const palette = STYLE_TOKENS[video.styleId].hookBg;
   if (!video.edl) return <p className="muted">No edit data yet.</p>;
   const edl = { ...video.edl, hook: { ...video.edl.hook, colorIndex: color } };
 
-  const approve = async () => {
-    if (!user) return;
-    await data.updateVideo(video.videoId, { edl });
-    onDone(await data.approve(video.videoId, user));
-  };
-  const revise = async () => onChange(await data.updateVideo(video.videoId, { status: 'hook_pending' }));
+  const revise = async () => onChange(await data.revise(video.videoId, 'hook'));
 
   return (
     <div className="wizard">
@@ -36,8 +32,9 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
         </div>
         {!readOnly && (
           <div className="row">
-            <Button onClick={approve}>Approve first frame</Button>
-            <Button variant="ghost" onClick={revise}>Revise hook</Button>
+            <Button onClick={() => approve({ edl })} disabled={busy}>Approve first frame</Button>
+            <Button variant="ghost" onClick={revise} disabled={busy}>Revise hook</Button>
+            {error && <span className="warn" role="alert">{error}</span>}
           </div>
         )}
       </div>

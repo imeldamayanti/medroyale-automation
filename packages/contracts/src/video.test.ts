@@ -44,3 +44,23 @@ describe('advance', () => {
     expect(() => advance({ ...base, status: 'posted' }, 'aamir')).toThrow();
   });
 });
+
+import { revise } from './video';
+
+describe('advance with expected status (compare-and-set)', () => {
+  it('rejects a stale approval', () => {
+    expect(() => advance({ ...base, status: 'schedule_pending' }, 'aamir', 'edit_pending')).toThrow(/stale/i);
+  });
+  it('accepts a matching expected status', () => {
+    expect(advance({ ...base, status: 'edit_pending' }, 'aamir', 'edit_pending').status).toBe('schedule_pending');
+  });
+});
+
+describe('revise', () => {
+  it('sends an approval-pending video back to the hook step', () => {
+    expect(revise({ ...base, status: 'first_frame_pending' }, 'hook').status).toBe('hook_pending');
+  });
+  it('refuses to revise a scheduled video', () => {
+    expect(() => revise({ ...base, status: 'scheduled' }, 'hook')).toThrow();
+  });
+});

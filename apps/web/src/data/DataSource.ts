@@ -1,4 +1,4 @@
-import type { HookSuggestion, Reel, StyleId, UserId, Video, Week } from '@mr/contracts';
+import type { HookSuggestion, Reel, StyleId, UserId, Video, VideoPatch, VideoStatus, Week } from '@mr/contracts';
 
 /** The only way screens touch data. Mock now (T02); ApiDataSource → Cloudflare Worker in T12. */
 export interface DataSource {
@@ -6,9 +6,12 @@ export interface DataSource {
   getVideo(id: string): Promise<Video | undefined>;
   createVideo(input: { episode: string; styleId: StyleId; by: UserId }): Promise<Video>;
   getHookSuggestions(videoId: string): Promise<HookSuggestion[]>;
+  /** Every hook already used on the account: reels + posted/scheduled videos. */
   postedHooks(): Promise<string[]>;
-  updateVideo(id: string, patch: Partial<Video>): Promise<Video>;
-  approve(id: string, by: UserId): Promise<Video>;
+  updateVideo(id: string, patch: VideoPatch): Promise<Video>;
+  /** Rejects when the video is no longer in `expected` (double click, stale tab). */
+  approve(id: string, by: UserId, expected: VideoStatus): Promise<Video>;
+  revise(id: string, stage: 'hook'): Promise<Video>;
   listReels(): Promise<Reel[]>;
   listWeeks(): Promise<Week[]>;
 }

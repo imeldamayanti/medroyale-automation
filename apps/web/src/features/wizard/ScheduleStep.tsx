@@ -1,21 +1,15 @@
 import { useState } from 'react';
 import { Button, Card, Chip } from '../../components/ui';
-import { useCurrentUser, useData } from '../../data/DataProvider';
 import { formatPostTime, isoToUkWall, ukWallToIso } from '../../lib/time';
 import type { StepProps } from './types';
+import { useApprove } from './useApprove';
 
 export function ScheduleStep({ video, readOnly, onDone }: StepProps) {
-  const data = useData();
-  const { user } = useCurrentUser();
   const [when, setWhen] = useState(video.postAtUk);
   const [caption, setCaption] = useState(video.caption);
   const [trial, setTrial] = useState(video.trialStrategy);
 
-  const approve = async () => {
-    if (!user) return;
-    await data.updateVideo(video.videoId, { postAtUk: when, caption, trialStrategy: trial });
-    onDone(await data.approve(video.videoId, user));
-  };
+  const { approve, busy, error } = useApprove(video, onDone);
 
   return (
     <div className="stack" style={{ maxWidth: 720 }}>
@@ -38,7 +32,10 @@ export function ScheduleStep({ video, readOnly, onDone }: StepProps) {
       {readOnly ? (
         <p className="small muted">Approved{video.scheduleApprovedBy ? ` by ${video.scheduleApprovedBy === 'aamir' ? 'Aamir' : 'Imelda'}` : ''}.</p>
       ) : (
-        <div className="row"><Button onClick={approve}>Approve schedule</Button></div>
+        <div className="row">
+          <Button onClick={() => approve({ postAtUk: when, caption, trialStrategy: trial })} disabled={busy}>Approve schedule</Button>
+          {error && <span className="warn" role="alert">{error}</span>}
+        </div>
       )}
     </div>
   );

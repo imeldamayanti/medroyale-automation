@@ -1,34 +1,29 @@
 import { findHookConflict, hookWordCount, MAX_HOOK_WORDS, type HookSuggestion } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Button, Card } from '../../components/ui';
-import { useCurrentUser, useData } from '../../data/DataProvider';
+import { useData } from '../../data/DataProvider';
 import type { StepProps } from './types';
+import { useApprove } from './useApprove';
 
 export function HookStep({ video, readOnly, onDone }: StepProps) {
   const data = useData();
-  const { user } = useCurrentUser();
   const [suggestions, setSuggestions] = useState<HookSuggestion[]>([]);
-  const [posted, setPosted] = useState<string[]>([]);
+  const [posted, setPosted] = useState<string[] | null>(null);
   const [text, setText] = useState(video.hookText);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     data.getHookSuggestions(video.videoId).then(setSuggestions);
     data.postedHooks().then(setPosted);
   }, [data, video.videoId]);
 
-  const conflict = text.trim() ? findHookConflict(text, posted) : null;
+  const conflict = text.trim() && posted ? findHookConflict(text, posted) : null;
   const words = hookWordCount(text);
   const tooLong = words > MAX_HOOK_WORDS;
   const fromAi = suggestions.some((s) => s.text === text);
 
-  const approve = async () => {
-    if (!user) return;
-    setBusy(true);
-    const edl = video.edl ? { ...video.edl, hook: { ...video.edl.hook, text } } : undefined;
-    await data.updateVideo(video.videoId, { hookText: text, hookSource: fromAi ? 'ai' : 'manual', edl });
-    onDone(await data.approve(video.videoId, user));
-  };
+  const { approve, busy, error } = useApprove(video, onDone);
+  const onApprove = () =>
+    approve({ hookText: text, hookSource: fromAi ? 'ai' : 'manual', edl: video.edl ? { ...video.edl, hook: { ...video.edl.hook, text } } : undefined });
 
   return (
     <div className="stack">
@@ -51,7 +46,9 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
       </Card>
       {!readOnly && (
         <div className="row">
-          <Button onClick={approve} disabled={busy || !text.trim() || !!conflict || tooLong}>Approve hook</Button>
+          <Button onClick={onApprove} disabled={busy || !posted || !text.trim() || !!conflict || tooLong}>Approve hook</Button>
+          {!posted && <span className="small muted">Checking past hooks…</span>}
+          {error && <span className="warn" role="alert">{error}</span>}
         </div>
       )}
     </div>
