@@ -1,0 +1,70 @@
+import { advance, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type Week } from '@mr/contracts';
+import type { DataSource } from './DataSource';
+import { seedHookSuggestions, seedPostedHooks, seedReels, seedVideos, seedWeeks } from './seed';
+
+const clone = <T,>(x: T): T => structuredClone(x);
+
+/** In-memory adapter for the prototype. Each instance owns a fresh copy of the seed. */
+export class MockDataSource implements DataSource {
+  private videos = new Map<string, Video>(seedVideos.map((v) => [v.videoId, clone(v)]));
+  private hooks: HookSuggestion[] = clone(seedHookSuggestions);
+  private readonly latencyMs: number;
+  private counter = 0;
+
+  constructor(opts: { latencyMs?: number } = {}) {
+    this.latencyMs = opts.latencyMs ?? 250;
+  }
+
+  private wait<T>(value: T): Promise<T> {
+    return new Promise((r) => setTimeout(() => r(clone(value)), this.latencyMs));
+  }
+
+  listVideos() { return this.wait([...this.videos.values()]); }
+  getVideo(id: string) { return this.wait(this.videos.get(id)); }
+
+  createVideo(input: { episode: string; styleId: StyleId; by: UserId }) {
+    const videoId = `new-${Date.now().toString(36)}-${++this.counter}`;
+    const template = seedVideos[0]!;
+    const v: Video = {
+      ...clone(template),
+      videoId,
+      createdAt: new Date().toISOString(),
+      createdBy: input.by,
+      episode: input.episode || 'Untitled match',
+      styleId: input.styleId,
+      status: 'hook_pending',
+      hookText: '',
+      editApprovedBy: undefined,
+      scheduleApprovedBy: undefined,
+      permalink: undefined,
+    };
+    this.videos.set(videoId, v);
+    const texts = ['F2 vs Registrar. Someone did not revise.', 'Same question. Very different doctors.', 'The Registrar was not ready for this.'];
+    texts.forEach((text, i) =>
+      this.hooks.push({ videoId, rank: (i + 1) as 1 | 2 | 3, text, reason: 'Rank contrast + tease statement (mock suggestion).', evidenceReelIds: ['r-sho-reg'], retention3s: [67.1, 63.0, 60.0][i] }),
+    );
+    return this.wait(v);
+  }
+
+  getHookSuggestions(videoId: string) { return this.wait(this.hooks.filter((h) => h.videoId === videoId)); }
+  postedHooks() { return this.wait(seedPostedHooks); }
+
+  updateVideo(id: string, patch: Partial<Video>) {
+    const v = this.videos.get(id);
+    if (!v) return Promise.reject(new Error(`No video ${id}`));
+    const next = { ...v, ...clone(patch) };
+    this.videos.set(id, next);
+    return this.wait(next);
+  }
+
+  approve(id: string, by: UserId) {
+    const v = this.videos.get(id);
+    if (!v) return Promise.reject(new Error(`No video ${id}`));
+    const next = advance(v, by);
+    this.videos.set(id, next);
+    return this.wait(next);
+  }
+
+  listReels(): Promise<Reel[]> { return this.wait(seedReels); }
+  listWeeks(): Promise<Week[]> { return this.wait(seedWeeks); }
+}
