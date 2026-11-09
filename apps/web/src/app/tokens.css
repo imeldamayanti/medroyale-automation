@@ -1,0 +1,18 @@
+:root {
+  --bg: #f3eee4;
+  --card: #fbf8f2;
+  --ink: #2b2622;
+  --muted: #7a7068;
+  --line: #e2d9cb;
+  --accent: #2b2622;
+  --correct: #30d158;
+  --wrong: #ff453a;
+  --blue: #0a84ff;
+  --warn-bg: #fdeee0;
+  --warn-ink: #8a3d0b;
+  --font-head: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --r-card: 16px;
+  --r-chip: 10px;
+  --gap: 16px;
+}
