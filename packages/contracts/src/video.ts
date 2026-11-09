@@ -1,0 +1,93 @@
+import { z } from 'zod';
+import { EdlSchema } from './edl';
+
+export const VIDEO_STATUSES = [
+  'uploaded', 'analyzing', 'hook_pending', 'first_frame_pending', 'editing', 'edit_pending',
+  'schedule_pending', 'scheduled', 'rendering', 'ready', 'posting', 'posted', 'measured', 'failed',
+] as const;
+export type VideoStatus = (typeof VIDEO_STATUSES)[number];
+
+export const StyleIdSchema = z.enum(['blue', 'black']);
+export type StyleId = z.infer<typeof StyleIdSchema>;
+export const UserIdSchema = z.enum(['imelda', 'aamir']);
+export type UserId = z.infer<typeof UserIdSchema>;
+
+export const VideoSchema = z.object({
+  videoId: z.string(),
+  createdAt: z.string(),
+  createdBy: UserIdSchema,
+  episode: z.string(),
+  styleId: StyleIdSchema,
+  status: z.enum(VIDEO_STATUSES),
+  contextSummary: z.string().optional(),
+  hookText: z.string(),
+  hookSource: z.enum(['ai', 'manual']),
+  caption: z.string(),
+  postAtUk: z.string(),
+  trialStrategy: z.enum(['SS_PERFORMANCE', 'MANUAL']),
+  rawDriveId: z.string().optional(),
+  firstFrameDriveId: z.string().optional(),
+  finalDriveId: z.string().optional(),
+  durationS: z.number().optional(),
+  edlVersion: z.number().optional(),
+  editApprovedBy: UserIdSchema.optional(),
+  scheduleApprovedBy: UserIdSchema.optional(),
+  igMediaId: z.string().optional(),
+  permalink: z.string().optional(),
+  error: z.string().optional(),
+  edl: EdlSchema.optional(),
+  /** Prototype only: local sample media. */
+  src: z.string().optional(),
+  poster: z.string().optional(),
+});
+export type Video = z.infer<typeof VideoSchema>;
+
+export const HookSuggestionSchema = z.object({
+  videoId: z.string(),
+  rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  text: z.string(),
+  reason: z.string(),
+  evidenceReelIds: z.array(z.string()),
+  retention3s: z.number().optional(),
+});
+export type HookSuggestion = z.infer<typeof HookSuggestionSchema>;
+
+export const WIZARD_STEPS = ['upload', 'hook', 'first-frame', 'edit', 'schedule'] as const;
+export type WizardStep = (typeof WIZARD_STEPS)[number];
+
+export function stepForStatus(s: VideoStatus): WizardStep | 'done' {
+  switch (s) {
+    case 'uploaded':
+    case 'analyzing':
+      return 'upload';
+    case 'hook_pending':
+      return 'hook';
+    case 'first_frame_pending':
+      return 'first-frame';
+    case 'editing':
+    case 'edit_pending':
+      return 'edit';
+    case 'schedule_pending':
+      return 'schedule';
+    default:
+      return 'done';
+  }
+}
+
+const NEXT: Partial<Record<VideoStatus, VideoStatus>> = {
+  hook_pending: 'first_frame_pending',
+  first_frame_pending: 'editing',
+  editing: 'schedule_pending',
+  edit_pending: 'schedule_pending',
+  schedule_pending: 'scheduled',
+};
+
+/** Approve the current step. Prototype: approving `editing` skips straight past `edit_pending`. */
+export function advance(v: Video, by: UserId): Video {
+  const next = NEXT[v.status];
+  if (!next) throw new Error(`Cannot approve a video in status "${v.status}"`);
+  const out: Video = { ...v, status: next };
+  if (v.status === 'editing' || v.status === 'edit_pending') out.editApprovedBy = by;
+  if (v.status === 'schedule_pending') out.scheduleApprovedBy = by;
+  return out;
+}
