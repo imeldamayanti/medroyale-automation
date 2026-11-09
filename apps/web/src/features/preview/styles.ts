@@ -15,7 +15,8 @@ export type StyleTokens = {
   names: { top: number; xLeft: number; xRight: number; size: number; weight: number; layout: 'inline' | 'stacked'; strokeW: number };
   score: { top: number; size: number; weight: number; strokeW: number };
   question: { top: number; size: number; weight: number; treatment: 'box' | 'outline'; boxBg?: string; strokeW: number };
-  speech: { top: number; size: number; weight: number; strokeW: number };
+  /** Speech captions: on the speaker's side at xLeft/xRight; a correct answer centres. */
+  speech: { top: number; xLeft: number; xRight: number; size: number; weight: number; strokeW: number };
   answer: { size: number; correct: string; wrong: string };
   /** Hook box (trial-reel format, 0–3.5 s). Always 4 colours. */
   hookBg: string[];
@@ -30,7 +31,7 @@ export const STYLE_TOKENS: Record<StyleId, StyleTokens> = {
     names: { top: 37.6, xLeft: 26, xRight: 77, size: 4.7, weight: 800, layout: 'inline', strokeW: 0.8 },
     score: { top: 42.2, size: 8.3, weight: 800, strokeW: 1.1 },
     question: { top: 70.9, size: 3.9, weight: 700, treatment: 'box', boxBg: '#4048DC', strokeW: 0 },
-    speech: { top: 62, size: 4.4, weight: 700, strokeW: 0.6 },
+    speech: { top: 74.5, xLeft: 25, xRight: 77, size: 4.4, weight: 700, strokeW: 0.6 },
     answer: { size: 5.2, correct: '#00F820', wrong: '#FF453A' },
     hookBg: ['#4048DC', '#64D2FF', '#FFD60A', '#FF9F0A'],
   },
@@ -42,7 +43,7 @@ export const STYLE_TOKENS: Record<StyleId, StyleTokens> = {
     names: { top: 30.4, xLeft: 29, xRight: 70, size: 5.6, weight: 700, layout: 'stacked', strokeW: 0.7 },
     score: { top: 40.6, size: 4.6, weight: 700, strokeW: 0.6 },
     question: { top: 68.4, size: 3.6, weight: 500, treatment: 'outline', strokeW: 0.35 },
-    speech: { top: 62, size: 4.4, weight: 500, strokeW: 0.45 },
+    speech: { top: 72.5, xLeft: 28, xRight: 72, size: 4.4, weight: 500, strokeW: 0.45 },
     answer: { size: 5.5, correct: '#00F820', wrong: '#FF453A' },
     hookBg: ['#111111', '#FFD60A', '#64D2FF', '#FF9F0A'],
   },

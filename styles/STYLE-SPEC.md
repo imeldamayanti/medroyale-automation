@@ -18,8 +18,9 @@ To compare in the app, copy the reels to `apps/web/public/samples/ref-blue.mp4` 
 | Element | Rule |
 | --- | --- |
 | Text | White, Montserrat, outline drawn outside the letters (CapCut "stroke") |
-| Correct answer | Green `#00F820`, same outline as the style |
-| Wrong answer | Red `#FF453A`. Imelda's rule; the references show no red |
+| Speech | Spoken lines, including wrong or unjudged answers, sit on the speaker's side: Blue x 25% / 77%, top 74.5%; Black x 28% / 72%, top 72.5% |
+| Correct answer | Green `#00F820`, same outline as the style, **centred** ("Atropine", "JAK2", "Clozapine") |
+| Wrong answer | Red `#FF453A` on the speaker's side. Imelda's rule; the references show no red |
 | Question | Numbered ("1. …"), centred, lower third |
 | Score | Under each player's name, counts up on a correct answer |
 | Long names | Font shrinks to fit (`fitSize`) instead of leaving the frame |
@@ -51,6 +52,6 @@ To compare in the app, copy the reels to `apps/web/public/samples/ref-blue.mp4` 
 
 ## Seen in the references, not in the rules yet (for Imelda)
 
-1. **Where speech sits.** Both reels put a player's spoken answer near that player (left or right), not in the centre. Two examples: "Pericarditis" sits left and "Endocarditis" right, and "Ectopic (pregnancy)" appears on both sides before the green version shows centred. Imelda's rule is that captions stay centred and only a correct answer moves to the speaker's side. The prototype follows her rule.
+1. **Where speech sits: decided 2026-11-09 (Imelda: "ikut referensi").** Speech goes on the speaker's side and a correct answer is centred in green, as in both reels. This replaces the earlier rule, where captions sat centred and only a correct answer moved to the speaker.
 2. **Emphasis.** Big, sometimes rotated speech ("Not Lithium????", "carbamazepine???", "Three?") and reaction meme inserts (Mr Bean, SpongeBob). These are v2 material.
 3. **Names before the score.** The Blue intro tags the players ("@franceska.x", "F1") before the names appear.

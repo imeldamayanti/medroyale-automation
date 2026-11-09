@@ -42,7 +42,7 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
   const [before, after] = o.caption && answer ? splitAround(o.caption.text, answer.text) : [o.caption?.text ?? '', ''];
 
   const answerEl = answer && (
-    <span data-verdict={answer.verdict} data-place={o.answerPlacement} style={outlined(s, s.answer.size, 800, s.speech.strokeW, answer.verdict === 'correct' ? s.answer.correct : s.answer.wrong)}>
+    <span data-verdict={answer.verdict} data-place={o.placement} style={outlined(s, s.answer.size, 800, s.speech.strokeW, answer.verdict === 'correct' ? s.answer.correct : s.answer.wrong)}>
       {answer.text}
     </span>
   );
@@ -104,21 +104,14 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
         </Abs>
       )}
 
-      {o.caption && (
-        <div style={{ position: 'absolute', top: `${s.speech.top}%`, left: '4%', right: '4%', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '1.5cqw' }}>
-          <div style={{ justifySelf: 'start' }}>{o.answerPlacement === 'left' && answerEl}</div>
-          {/* Speech sits in the centre column; a correct answer moves to the speaker's side column. */}
-          {before.trim() || after.trim() || o.answerPlacement === 'center' ? (
-            <div style={{ ...outlined(s, s.speech.size, s.speech.weight, s.speech.strokeW), textAlign: 'center', maxWidth: '62cqw' }}>
-              {before.trim()}
-              {o.answerPlacement === 'center' && <> {answerEl} </>}
-              {after.trim()}
-            </div>
-          ) : (
-            <div />
-          )}
-          <div style={{ justifySelf: 'end' }}>{o.answerPlacement === 'right' && answerEl}</div>
-        </div>
+      {o.caption && o.placement && (
+        <Abs top={s.speech.top} x={o.placement === 'center' ? undefined : o.placement === 'left' ? s.speech.xLeft : s.speech.xRight} size={s.speech.size} testId="speech">
+          <div style={{ ...outlined(s, s.speech.size, s.speech.weight, s.speech.strokeW), width: o.placement === 'center' ? undefined : '46cqw' }}>
+            {before}
+            {answerEl}
+            {after}
+          </div>
+        </Abs>
       )}
     </div>
   );

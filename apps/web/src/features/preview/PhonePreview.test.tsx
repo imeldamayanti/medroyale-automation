@@ -10,20 +10,20 @@ describe('PhonePreview', () => {
     expect(screen.getByText('F2 vs Registrar. Guess who revised longer.')).toBeInTheDocument();
   });
 
-  it('colours a correct answer green on the speaker side and shows the score', () => {
+  it('colours a correct answer green in the centre and shows the score', () => {
     render(<PhonePreview edl={fixtureEdl} styleId="blue" time={13} />);
     const answer = screen.getByText('Lithium');
     expect(answer).toHaveAttribute('data-verdict', 'correct');
-    expect(answer).toHaveAttribute('data-place', 'left');
+    expect(answer).toHaveAttribute('data-place', 'center');
     expect(screen.getByTestId('score-left')).toHaveTextContent('1');
     expect(screen.getByTestId('score-right')).toHaveTextContent('0');
   });
 
-  it('keeps a wrong answer centered and red', () => {
+  it('puts a wrong answer in red on the speaker side', () => {
     render(<PhonePreview edl={fixtureEdl} styleId="black" time={21} />);
     const answer = screen.getByText('Valproate');
     expect(answer).toHaveAttribute('data-verdict', 'wrong');
-    expect(answer).toHaveAttribute('data-place', 'center');
+    expect(answer).toHaveAttribute('data-place', 'right');
   });
 });
 
@@ -48,5 +48,12 @@ describe('PhonePreview videoTime', () => {
     const { container } = render(<PhonePreview src="/x.mp4" edl={fixtureEdl} styleId="blue" time={6} videoTime={9} />);
     expect(container.querySelector('video')).toHaveAttribute('data-video-time', '9');
     expect(screen.getByTestId('question')).toBeInTheDocument();
+  });
+});
+
+describe('PhonePreview speech text', () => {
+  it('keeps the original spacing around the coloured answer', () => {
+    render(<PhonePreview edl={fixtureEdl} styleId="blue" time={13} />);
+    expect(screen.getByTestId('speech')).toHaveTextContent(/^Is it Lithium\?$/);
   });
 });
