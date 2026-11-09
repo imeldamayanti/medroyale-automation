@@ -1,0 +1,14 @@
+node_modules
+dist
+.superpowers
+*.mp4
+*.mov
+*.png
+*.jpg
+*.webp
+.env*
+!.env.example
+apps/web/public/samples/
+.DS_Store
+*.tsbuildinfo
+coverage
