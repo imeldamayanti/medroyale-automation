@@ -3,3 +3,5 @@ export * from './edl';
 export * from './video';
 export * from './reel';
 export * from './fixtures';
+export * from './hookRules';
+export * from './overlay';
