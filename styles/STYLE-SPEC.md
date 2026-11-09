@@ -1,0 +1,56 @@
+# Style spec: Blue and Black
+
+Measured 2026-11-09 from Imelda's reference reels (720×1280, 30 fps):
+
+- **Blue** = [instagram.com/reel/DVV3D81DHUB](https://www.instagram.com/reel/DVV3D81DHUB/) (16-Doctor Tournament, Dr Franceska vs Dr Sajid, 90.6 s)
+- **Black** = [instagram.com/reel/DV1bJFyjDOt](https://www.instagram.com/reel/DV1bJFyjDOt/) (Round of 16 Match 5, Dr Sandy vs Dr Ben, 143 s)
+
+Code: `apps/web/src/features/preview/styles.ts` (`STYLE_TOKENS`). How to read the numbers:
+
+- `top` is % of frame height.
+- `x`, `size` and `stroke` are % of frame width (CSS `cqw`).
+- Measurements use the cap-top of the text.
+
+To compare in the app, copy the reels to `apps/web/public/samples/ref-blue.mp4` and `ref-black.mp4` (gitignored). The Styles page then draws our overlay on top of them.
+
+## Shared by both styles
+
+| Element | Rule |
+| --- | --- |
+| Text | White, Montserrat, outline drawn outside the letters (CapCut "stroke") |
+| Correct answer | Green `#00F820`, same outline as the style |
+| Wrong answer | Red `#FF453A`. Imelda's rule; the references show no red |
+| Question | Numbered ("1. …"), centred, lower third |
+| Score | Under each player's name, counts up on a correct answer |
+| Long names | Font shrinks to fit (`fitSize`) instead of leaving the frame |
+| Hook box | Trial-reel format, top 8%, 0–3.5 s, palette of 4 |
+| End card | MedRoyale "16-Doctor 1v1 Tournament" bracket (both reels), not built yet (T06/T07) |
+
+## Blue
+
+| Element | Measured | Token |
+| --- | --- | --- |
+| Outline colour | navy | `#1F2F86` |
+| Player names | one line "Dr Franceska F1", cap-top 38.8%, centres x 26% / 77%, ~4.7 cqw, weight 800 | `names` |
+| Scores | big digits, top 43.0–46.6%, ~8.3 cqw | `score` |
+| Question | white bold text on per-line indigo boxes `#4048DC`, rounded, block 70.9–84.4% | `question.treatment = 'box'` |
+| Prize badge | navy `#0C3088` box "£100 amazon Gift Card Prize", top ~30% | not built yet |
+| Logo | white "MedRoyale" wordmark, top-left ~24% | not built yet |
+| Intro | "16-Doctor TOURNAMENT" title card + "Dr A Vs Dr B" at 0 s | not built yet |
+
+## Black
+
+| Element | Measured | Token |
+| --- | --- | --- |
+| Outline colour | black | `#000000` |
+| Player names | two lines (name / role "F3 (LED)"), 31.0–38.8%, centres x 29% / 70%, ~5.6 cqw, weight 700 | `names.layout = 'stacked'` |
+| Scores | small digits, 41.1–43.6%, ~4.6 cqw | `score` |
+| Question | white regular-weight outlined text, no box, 68.7–78.8% | `question.treatment = 'outline'` |
+| Correct answer | green, ~5.5 cqw, near the speaker or centred | `answer` |
+| Tagline | "Powered by MedRoyale / The 1v1 game for medicine", top-left 14–20%, typewriter, from ~60 s | not built yet |
+
+## Seen in the references, not in the rules yet (for Imelda)
+
+1. **Where speech sits.** Both reels put a player's spoken answer near that player (left or right), not in the centre. Two examples: "Pericarditis" sits left and "Endocarditis" right, and "Ectopic (pregnancy)" appears on both sides before the green version shows centred. Imelda's rule is that captions stay centred and only a correct answer moves to the speaker's side. The prototype follows her rule.
+2. **Emphasis.** Big, sometimes rotated speech ("Not Lithium????", "carbamazepine???", "Three?") and reaction meme inserts (Mr Bean, SpongeBob). These are v2 material.
+3. **Names before the score.** The Blue intro tags the players ("@franceska.x", "F1") before the names appear.

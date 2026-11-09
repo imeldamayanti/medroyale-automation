@@ -14,3 +14,12 @@ describe('EdlSchema', () => {
     expect(() => EdlSchema.parse({ ...fixtureEdl, font: 'Comic Sans' })).toThrow();
   });
 });
+
+describe('EdlSchema players and questions', () => {
+  it('accepts player roles shown under the names', () => {
+    expect(EdlSchema.parse(fixtureEdl).players.leftRole).toBe('F2');
+  });
+  it('rejects a question with a non-positive number', () => {
+    expect(() => EdlSchema.parse({ ...fixtureEdl, questions: [{ start: 1, end: 2, number: 0, text: 'x' }] })).toThrow();
+  });
+});

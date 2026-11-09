@@ -17,13 +17,21 @@ export const CaptionSchema = z
   .strict();
 export type Caption = z.infer<typeof CaptionSchema>;
 
+/** Numbered quiz question shown centred under the players ("1. What is the first line…"). */
+export const QuestionSchema = z
+  .object({ start: z.number().nonnegative(), end: z.number().nonnegative(), number: z.number().int().positive(), text: z.string() })
+  .strict();
+export type Question = z.infer<typeof QuestionSchema>;
+
 export const EdlSchema = z
   .object({
     trimIn: z.number().nonnegative(),
     trimOut: z.number().nonnegative(),
     cuts: z.array(z.object({ from: z.number(), to: z.number() }).strict()),
     hook: z.object({ text: z.string(), colorIndex: z.number().int().min(0).max(HOOK_PALETTE_SIZE - 1) }).strict(),
-    players: z.object({ left: z.string(), right: z.string() }).strict(),
+    /** Roles show with the names, e.g. 'F2', 'F3 (LED)', 'Registrar'. */
+    players: z.object({ left: z.string(), right: z.string(), leftRole: z.string().optional(), rightRole: z.string().optional() }).strict(),
+    questions: z.array(QuestionSchema),
     captions: z.array(CaptionSchema),
     scoreEvents: z.array(z.object({ t: z.number(), side: SideSchema }).strict()),
     sfx: z.array(z.object({ t: z.number(), kind: z.enum(['correct', 'wrong']) }).strict()),

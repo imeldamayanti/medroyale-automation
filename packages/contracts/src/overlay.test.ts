@@ -22,3 +22,14 @@ describe('overlayAt', () => {
     expect(o.answerPlacement).toBeNull();
   });
 });
+
+describe('overlayAt questions', () => {
+  it('shows the numbered question on screen during its window', () => {
+    const o = overlayAt(fixtureEdl, 6);
+    expect(o.question?.number).toBe(1);
+    expect(o.question?.text).toMatch(/mood stabilisation/);
+  });
+  it('shows no question outside its window', () => {
+    expect(overlayAt(fixtureEdl, 13).question).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@ import type { Edl, HookSuggestion, Reel, Video, Week } from '@mr/contracts';
 
 /** Prototype seed. Hooks, captions and post times are the real 9 Nov 2026 plan; EDL dialogue is mock. */
 function quizEdl(o: {
-  hook: string; left: string; right: string; duration: number;
+  hook: string; left: string; right: string; leftRole: string; rightRole: string; duration: number; question: string;
   correct: string; correctLine: string; wrong: string; wrongLine: string;
 }): Edl {
   return {
@@ -10,14 +10,15 @@ function quizEdl(o: {
     trimOut: o.duration,
     cuts: [],
     hook: { text: o.hook, colorIndex: 0 },
-    players: { left: o.left, right: o.right },
+    players: { left: o.left, right: o.right, leftRole: o.leftRole, rightRole: o.rightRole },
+    questions: [{ start: 3.6, end: 9.5, number: 1, text: o.question }],
     captions: [
-      { start: 4, end: 8, text: o.wrongLine, speaker: 'right', answer: { text: o.wrong, verdict: 'wrong' } },
-      { start: 10, end: 14, text: o.correctLine, speaker: 'left', answer: { text: o.correct, verdict: 'correct' } },
-      { start: 16, end: 19, text: 'No way. Next question.', speaker: 'right', answer: null },
+      { start: 10, end: 13, text: o.wrongLine, speaker: 'right', answer: { text: o.wrong, verdict: 'wrong' } },
+      { start: 14, end: 18, text: o.correctLine, speaker: 'left', answer: { text: o.correct, verdict: 'correct' } },
+      { start: 19, end: 22, text: 'No way. Next question.', speaker: 'right', answer: null },
     ],
-    scoreEvents: [{ t: 12, side: 'left' }, { t: Math.min(o.duration - 2, 30), side: 'right' }],
-    sfx: [{ t: 6, kind: 'wrong' }, { t: 12, kind: 'correct' }],
+    scoreEvents: [{ t: 15, side: 'left' }, { t: Math.min(o.duration - 2, 30), side: 'right' }],
+    sfx: [{ t: 11, kind: 'wrong' }, { t: 15, kind: 'correct' }],
   };
 }
 
@@ -31,7 +32,7 @@ export const seedVideos: Video[] = [
     caption: 'F2 vs Registrar. Guess who revised longer. 😅\n\nWhich drug is first-line for long-term mood stabilisation in bipolar disorder? Answer before the doctors do 👇\n\nDr Ash (F2) 🆚 Dr Murshid (Registrar)\n\nEnjoy gamified medicine? Download MedRoyale and start competing.\n\n#medstudent #medicalschool #medicaleducation #doctor',
     postAtUk: '2026-11-10T18:00:00.000+00:00',
     src: '/samples/DVbn_SPDFzx.mp4', poster: '/samples/DVbn_SPDFzx.png',
-    edl: quizEdl({ hook: 'F2 vs Registrar. Guess who revised longer.', left: 'Dr Ash', right: 'Dr Murshid', duration: 54.9, correct: 'Lithium', correctLine: "It's Lithium.", wrong: 'Valproate', wrongLine: 'Valproate?' }),
+    edl: quizEdl({ hook: 'F2 vs Registrar. Guess who revised longer.', left: 'Dr Ash', right: 'Dr Murshid', leftRole: 'F2', rightRole: 'Registrar', duration: 54.9, question: 'Which drug is first-line for long-term mood stabilisation in bipolar disorder?', correct: 'Lithium', correctLine: "It's Lithium.", wrong: 'Valproate', wrongLine: 'Valproate?' }),
   },
   {
     ...base, videoId: 'Ddlpm9RoYmX', styleId: 'black', status: 'edit_pending', durationS: 23.4,
@@ -40,7 +41,7 @@ export const seedVideos: Video[] = [
     caption: "Two F2s. Same training. Only one scores. 🏆\n\nWhich blood group is the universal red cell donor? Answer before the doctors do 👇\n\n8-Doctor Tournament, Match 4 📍St. Richard's Mess\nDr Sam (F2) 🆚 Dr Iain (F2)\n\nEnjoy gamified medicine? Download MedRoyale and start competing.\n\n#medstudent #medicalschool #medicaleducation #doctor",
     postAtUk: '2026-11-12T18:00:00.000+00:00',
     src: '/samples/Ddlpm9RoYmX.mp4', poster: '/samples/Ddlpm9RoYmX.png',
-    edl: quizEdl({ hook: 'Two F2s. Same training. Only one scores.', left: 'Dr Sam', right: 'Dr Iain', duration: 23.4, correct: 'O negative', correctLine: 'O negative!', wrong: 'AB positive', wrongLine: 'AB positive?' }),
+    edl: quizEdl({ hook: 'Two F2s. Same training. Only one scores.', left: 'Dr Sam', right: 'Dr Iain', leftRole: 'F2', rightRole: 'F2', duration: 23.4, question: 'Which blood group is the universal red cell donor?', correct: 'O negative', correctLine: 'O negative!', wrong: 'AB positive', wrongLine: 'AB positive?' }),
   },
   {
     ...base, videoId: 'DYKp8VPM0zV', styleId: 'blue', status: 'scheduled', durationS: 66.2,
@@ -50,7 +51,7 @@ export const seedVideos: Video[] = [
     caption: 'The final. F1 vs F3 for £100. 🏆\n\nCarbamazepine is most associated with which electrolyte disturbance? Answer before the doctors do 👇\n\n16-Doctor Medic vs Medic Tournament, the Final\nDr Wood (F1) 🆚 Dr Prethi (F3)\n\nEnjoy gamified medicine? Download MedRoyale and start competing.\n\n#medstudent #medicalschool #medicaleducation #doctor',
     postAtUk: '2026-11-14T18:00:00.000+00:00',
     src: '/samples/DYKp8VPM0zV.mp4', poster: '/samples/DYKp8VPM0zV.png',
-    edl: quizEdl({ hook: 'The final. F1 vs F3 for £100.', left: 'Dr Wood', right: 'Dr Prethi', duration: 66.2, correct: 'Hyponatraemia', correctLine: 'Hyponatraemia.', wrong: 'Hyperkalaemia', wrongLine: 'Hyperkalaemia?' }),
+    edl: quizEdl({ hook: 'The final. F1 vs F3 for £100.', left: 'Dr Wood', right: 'Dr Prethi', leftRole: 'F1', rightRole: 'F3', duration: 66.2, question: 'Carbamazepine is most associated with which electrolyte disturbance?', correct: 'Hyponatraemia', correctLine: 'Hyponatraemia.', wrong: 'Hyperkalaemia', wrongLine: 'Hyperkalaemia?' }),
   },
   {
     ...base, videoId: 'DVgdq_GjBnz', styleId: 'black', status: 'posted', durationS: 82,
@@ -60,7 +61,7 @@ export const seedVideos: Video[] = [
     caption: 'F2 vs Registrar. Nobody saw this coming. 👀\n\nIn COPD management, glycopyrronium is classified as which type of bronchodilator? Comment before you watch 👇\n\n16-Doctor Medic vs Medic Tournament\nRound of 16: Match 4\nDr Deniro (F2) 🆚 Dr Booth (Registrar)\n\nBrought to you by MedRoyale, the first 1v1 game for UK medicine.\n\nDownload now and start competing.\n\n#medstudent #medicalschool #medicaleducation #doctor',
     postAtUk: '2026-11-15T18:00:00.000+00:00',
     src: '/samples/DVgdq_GjBnz.mp4', poster: '/samples/DVgdq_GjBnz.png',
-    edl: quizEdl({ hook: 'F2 vs Registrar. Nobody saw this coming.', left: 'Dr Deniro', right: 'Dr Booth', duration: 82, correct: 'LAMA', correctLine: "It's a LAMA.", wrong: 'SABA', wrongLine: 'SABA?' }),
+    edl: quizEdl({ hook: 'F2 vs Registrar. Nobody saw this coming.', left: 'Dr Deniro', right: 'Dr Booth', leftRole: 'F2', rightRole: 'Registrar', duration: 82, question: 'In COPD management, glycopyrronium is classified as which type of bronchodilator?', correct: 'LAMA', correctLine: "It's a LAMA.", wrong: 'SABA', wrongLine: 'SABA?' }),
   },
 ];
 

@@ -1,4 +1,4 @@
-import type { Caption, Edl } from './edl';
+import type { Caption, Edl, Question } from './edl';
 
 export const HOOK_SECONDS = 3.5;
 
@@ -6,6 +6,7 @@ export type OverlayState = {
   hookVisible: boolean;
   score: { left: number; right: number };
   caption: Caption | null;
+  question: Question | null;
   answerPlacement: 'left' | 'right' | 'center' | null;
 };
 
@@ -19,6 +20,7 @@ export function overlayAt(edl: Edl, t: number): OverlayState {
     hookVisible: t < HOOK_SECONDS,
     score,
     caption,
+    question: edl.questions.find((q) => q.start <= t && t < q.end) ?? null,
     answerPlacement: answer ? (answer.verdict === 'correct' ? caption!.speaker : 'center') : null,
   };
 }

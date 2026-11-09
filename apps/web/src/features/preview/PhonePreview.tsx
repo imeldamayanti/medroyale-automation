@@ -10,24 +10,27 @@ type Props = {
   hookColorIndex?: number;
   /** Freeze the overlay (and video) at this time, e.g. 0.5 for the first-frame still. */
   time?: number;
+  /** Freeze the video at a different moment than the overlay (style reference compare). Defaults to `time`. */
+  videoTime?: number;
   onTime?(t: number): void;
   width?: number | string;
 };
 
 /** 9:16 player with the style overlay drawn live in the browser. Falls back to a dark placeholder. */
-export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, onTime, width = 300 }: Props) {
+export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, videoTime, onTime, width = 300 }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [t, setT] = useState(time ?? 0);
   const [failed, setFailed] = useState(false);
   const frozen = time !== undefined;
   const shown = frozen ? time : t;
+  const seekTo = videoTime ?? time;
 
   useEffect(() => {
-    if (frozen && ref.current) {
-      ref.current.currentTime = time;
+    if (frozen && ref.current && seekTo !== undefined) {
+      ref.current.currentTime = seekTo;
       ref.current.pause();
     }
-  }, [frozen, time]);
+  }, [frozen, seekTo]);
 
   const hasVideo = !!src && !failed;
   return (
@@ -41,7 +44,8 @@ export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, 
           muted
           controls={!frozen}
           onError={() => setFailed(true)}
-          onLoadedMetadata={(e) => frozen && (e.currentTarget.currentTime = time)}
+          onLoadedMetadata={(e) => frozen && seekTo !== undefined && (e.currentTarget.currentTime = seekTo)}
+          data-video-time={frozen ? seekTo : undefined}
           onTimeUpdate={(e) => {
             const now = e.currentTarget.currentTime;
             setT(now);

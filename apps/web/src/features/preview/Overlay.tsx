@@ -1,5 +1,31 @@
 import { overlayAt, type Edl, type StyleId } from '@mr/contracts';
-import { inkOn, STYLE_TOKENS } from './styles';
+import type { CSSProperties, ReactNode } from 'react';
+import { fitSize, inkOn, STYLE_TOKENS, type StyleTokens } from './styles';
+
+/** White text with an outside stroke, like CapCut's outline text. */
+function outlined(s: StyleTokens, size: number, weight: number, strokeW: number, color = s.ink): CSSProperties {
+  return {
+    fontFamily: s.font,
+    fontWeight: weight,
+    fontSize: `${size}cqw`,
+    lineHeight: 1.12,
+    color,
+    WebkitTextStroke: strokeW ? `${strokeW * 2}cqw ${s.stroke}` : undefined,
+    paintOrder: 'stroke fill',
+  };
+}
+
+/**
+ * Absolutely placed text block. `size` sets the block's own font size so the line box (strut) matches
+ * the text inside; otherwise the page's 15px/1.5 line height spreads multi-line captions apart.
+ */
+function Abs({ top, x, size, nowrap, children, testId, align = 'center' }: { top: number; x?: number; size: number; nowrap?: boolean; children: ReactNode; testId?: string; align?: 'center' | 'left' | 'right' }) {
+  const style: CSSProperties = { position: 'absolute', top: `${top}%`, textAlign: 'center', fontSize: `${size}cqw`, lineHeight: 1.12, whiteSpace: nowrap ? 'nowrap' : 'normal' };
+  if (x === undefined) Object.assign(style, { left: '5%', right: '5%' });
+  else Object.assign(style, { left: `${x}%`, transform: 'translateX(-50%)' });
+  if (align !== 'center') Object.assign(style, { textAlign: align });
+  return <div data-testid={testId} style={style}>{children}</div>;
+}
 
 function splitAround(text: string, word: string): [string, string] {
   const i = text.toLowerCase().indexOf(word.toLowerCase());
@@ -11,58 +37,89 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
   const s = STYLE_TOKENS[styleId];
   const o = overlayAt(edl, t);
   const hookBg = s.hookBg[hookColorIndex ?? edl.hook.colorIndex] ?? s.hookBg[0]!;
-  const answer = o.caption?.answer ?? null;
   const ting = edl.sfx.find((x) => x.kind === 'correct' && t >= x.t && t < x.t + 0.6);
+  const answer = o.caption?.answer ?? null;
   const [before, after] = o.caption && answer ? splitAround(o.caption.text, answer.text) : [o.caption?.text ?? '', ''];
-  const answerColor = answer?.verdict === 'correct' ? s.correct : s.wrong;
+
   const answerEl = answer && (
-    <span
-      data-verdict={answer.verdict}
-      data-place={o.answerPlacement}
-      style={{ background: answerColor, color: '#fff', borderRadius: 8, padding: '1px 7px', fontWeight: 800 }}
-    >
+    <span data-verdict={answer.verdict} data-place={o.answerPlacement} style={outlined(s, s.answer.size, 800, s.speech.strokeW, answer.verdict === 'correct' ? s.answer.correct : s.answer.wrong)}>
       {answer.text}
     </span>
   );
+  const nameBlock = (side: 'left' | 'right') => {
+    const name = edl.players[side];
+    const role = side === 'left' ? edl.players.leftRole : edl.players.rightRole;
+    if (!name) return null;
+    const longest = s.names.layout === 'stacked' ? [name, role ?? ''].sort((a, b) => b.length - a.length)[0]! : role ? `${name} ${role}` : name;
+    const st = outlined(s, fitSize(longest, s.names.size), s.names.weight, s.names.strokeW);
+    return (
+      <Abs top={s.names.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.names.size} nowrap testId={`name-${side}`}>
+        {s.names.layout === 'stacked' ? (
+          <>
+            <div data-line style={st}>{name}</div>
+            {role && <div data-line style={st}>{role}</div>}
+          </>
+        ) : (
+          <div data-line style={st}>{role ? `${name} ${role}` : name}</div>
+        )}
+      </Abs>
+    );
+  };
+  const hasPlayers = !!(edl.players.left || edl.players.right);
 
   return (
-    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', fontFamily: 'Inter, sans-serif' }}>
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {nameBlock('left')}
+      {nameBlock('right')}
+      {hasPlayers &&
+        (['left', 'right'] as const).map((side) => (
+          <Abs key={side} top={s.score.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.score.size} nowrap testId={`score-${side}`}>
+            <span style={outlined(s, s.score.size, s.score.weight, s.score.strokeW)}>{o.score[side]}</span>
+          </Abs>
+        ))}
+
       {o.hookVisible && edl.hook.text && (
-        <div style={{ position: 'absolute', top: '8%', left: '5.5%', right: '5.5%', background: hookBg, color: inkOn(hookBg), borderRadius: 14, padding: '10px 12px', textAlign: 'center', fontWeight: 800, fontSize: 'clamp(14px, 4.6cqw, 26px)', lineHeight: 1.15 }}>
+        <div style={{ position: 'absolute', top: '8%', left: '5.5%', right: '5.5%', background: hookBg, color: inkOn(hookBg), borderRadius: '2cqw', padding: '1.6cqw 2cqw', textAlign: 'center', fontFamily: s.font, fontWeight: 800, fontSize: '5.4cqw', lineHeight: 1.15 }}>
           {edl.hook.text}
         </div>
       )}
-      {!o.hookVisible && (
-        <div data-testid="score" style={{ position: 'absolute', top: '6%', left: '50%', transform: 'translateX(-50%)', background: s.nameBg, color: '#fff', borderRadius: 999, padding: '3px 12px', fontWeight: 800, fontSize: 'clamp(12px, 4cqw, 20px)' }}>
-          {o.score.left} – {o.score.right}
-        </div>
-      )}
+
       {ting && (
-        <div style={{ position: 'absolute', top: '14%', left: '50%', transform: 'translateX(-50%)', color: s.correct, fontWeight: 800, fontSize: 13 }}>
-          ♪ ting
-        </div>
+        <div style={{ position: 'absolute', top: '52%', left: 0, right: 0, textAlign: 'center', ...outlined(s, 3.4, 800, 0.4, s.answer.correct) }}>♪ ting</div>
       )}
+
+      {o.question && (
+        <Abs top={s.question.top} size={s.question.size}>
+          <span
+            data-testid="question"
+            data-treatment={s.question.treatment}
+            style={
+              s.question.treatment === 'box'
+                ? { fontFamily: s.font, fontWeight: s.question.weight, fontSize: `${s.question.size}cqw`, lineHeight: 1.45, color: s.ink, background: s.question.boxBg, borderRadius: '1.4cqw', padding: '0.4cqw 1.6cqw', boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }
+                : outlined(s, s.question.size, s.question.weight, s.question.strokeW)
+            }
+          >
+            {o.question.number}. {o.question.text}
+          </span>
+        </Abs>
+      )}
+
       {o.caption && (
-        <div style={{ position: 'absolute', top: '68%', left: '4%', right: '4%', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 6 }}>
+        <div style={{ position: 'absolute', top: `${s.speech.top}%`, left: '4%', right: '4%', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '1.5cqw' }}>
           <div style={{ justifySelf: 'start' }}>{o.answerPlacement === 'left' && answerEl}</div>
-          {/* Caption always sits in the centre column; a correct answer goes to the speaker's side column. */}
-          {(before.trim() || after.trim() || o.answerPlacement === 'center') ? (
-            <div style={{ background: s.captionBg, color: s.captionInk, borderRadius: 10, padding: '5px 10px', fontWeight: 500, fontSize: 'clamp(11px, 3.6cqw, 18px)', textAlign: 'center', maxWidth: '62cqw' }}>
+          {/* Speech sits in the centre column; a correct answer moves to the speaker's side column. */}
+          {before.trim() || after.trim() || o.answerPlacement === 'center' ? (
+            <div style={{ ...outlined(s, s.speech.size, s.speech.weight, s.speech.strokeW), textAlign: 'center', maxWidth: '62cqw' }}>
               {before.trim()}
               {o.answerPlacement === 'center' && <> {answerEl} </>}
               {after.trim()}
             </div>
-          ) : <div />}
+          ) : (
+            <div />
+          )}
           <div style={{ justifySelf: 'end' }}>{o.answerPlacement === 'right' && answerEl}</div>
         </div>
       )}
-      <div style={{ position: 'absolute', bottom: '4%', left: '4%', right: '4%', display: 'flex', justifyContent: 'space-between' }}>
-        {(['left', 'right'] as const).map((side) => (
-          <span key={side} style={{ background: s.nameBg, color: '#fff', borderRadius: 8, padding: '3px 9px', fontWeight: 800, fontSize: 'clamp(10px, 3.2cqw, 16px)' }}>
-            {edl.players[side]}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
