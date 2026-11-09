@@ -39,3 +39,8 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (max-width: 900px) { .board { grid-template-columns: 1fr; overflow: visible; } }
 .wizard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
 @media (max-width: 900px) { .wizard { grid-template-columns: minmax(0, 1fr); justify-items: center; } .wizard > .stack { width: 100%; } }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.big { font-family: var(--font-head); font-size: 32px; margin-top: 4px; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table th { font-weight: 500; color: var(--muted); font-size: 12px; }

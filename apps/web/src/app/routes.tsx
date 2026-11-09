@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from '../components/Layout';
 import { useCurrentUser } from '../data/DataProvider';
 import { BoardPage } from '../pages/BoardPage';
+import { CalendarPage } from '../pages/CalendarPage';
+import { RecapPage } from '../pages/RecapPage';
+import { StylesPage } from '../pages/StylesPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NewVideoPage } from '../pages/NewVideoPage';
 import { VideoWizardPage } from '../pages/VideoWizardPage';
@@ -12,8 +15,6 @@ function RequireUser({ children }: { children: ReactNode }) {
   return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
-const Soon = ({ name }: { name: string }) => <p className="muted">{name}: coming next.</p>;
-
 export function AppRoutes() {
   return (
     <Routes>
@@ -22,9 +23,9 @@ export function AppRoutes() {
         <Route index element={<BoardPage />} />
         <Route path="videos/new" element={<NewVideoPage />} />
         <Route path="videos/:id/:step" element={<VideoWizardPage />} />
-        <Route path="calendar" element={<Soon name="Calendar" />} />
-        <Route path="recap" element={<Soon name="Recap" />} />
-        <Route path="styles" element={<Soon name="Styles" />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="recap" element={<RecapPage />} />
+        <Route path="styles" element={<StylesPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
