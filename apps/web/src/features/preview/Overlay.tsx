@@ -43,14 +43,17 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
         </div>
       )}
       {o.caption && (
-        <div style={{ position: 'absolute', top: '68%', left: '4%', right: '4%', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center' }}>
-          {o.answerPlacement === 'left' && answerEl}
-          <div style={{ background: s.captionBg, color: s.captionInk, borderRadius: 10, padding: '5px 10px', fontWeight: 500, fontSize: 'clamp(11px, 3.6cqw, 18px)', textAlign: 'center', flex: '0 1 auto' }}>
-            {before.trim()}
-            {o.answerPlacement === 'center' && <> {answerEl} </>}
-            {after.trim()}
-          </div>
-          {o.answerPlacement === 'right' && answerEl}
+        <div style={{ position: 'absolute', top: '68%', left: '4%', right: '4%', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 6 }}>
+          <div style={{ justifySelf: 'start' }}>{o.answerPlacement === 'left' && answerEl}</div>
+          {/* Caption always sits in the centre column; a correct answer goes to the speaker's side column. */}
+          {(before.trim() || after.trim() || o.answerPlacement === 'center') ? (
+            <div style={{ background: s.captionBg, color: s.captionInk, borderRadius: 10, padding: '5px 10px', fontWeight: 500, fontSize: 'clamp(11px, 3.6cqw, 18px)', textAlign: 'center', maxWidth: '62cqw' }}>
+              {before.trim()}
+              {o.answerPlacement === 'center' && <> {answerEl} </>}
+              {after.trim()}
+            </div>
+          ) : <div />}
+          <div style={{ justifySelf: 'end' }}>{o.answerPlacement === 'right' && answerEl}</div>
         </div>
       )}
       <div style={{ position: 'absolute', bottom: '4%', left: '4%', right: '4%', display: 'flex', justifyContent: 'space-between' }}>

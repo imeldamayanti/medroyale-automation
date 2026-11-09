@@ -10,19 +10,20 @@ const dayKey = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Eu
 
 export function CalendarPage() {
   const data = useData();
-  const [videos, setVideos] = useState<Video[]>([]);
+  const [videos, setVideos] = useState<Video[] | null>(null);
   useEffect(() => {
     data.listVideos().then((v) => setVideos(v.filter((x) => UPCOMING.has(x.status)).sort((a, b) => a.postAtUk.localeCompare(b.postAtUk))));
   }, [data]);
 
   const days = new Map<string, Video[]>();
-  for (const v of videos) days.set(dayKey(v.postAtUk), [...(days.get(dayKey(v.postAtUk)) ?? []), v]);
+  for (const v of videos ?? []) days.set(dayKey(v.postAtUk), [...(days.get(dayKey(v.postAtUk)) ?? []), v]);
 
   return (
     <div className="stack" style={{ maxWidth: 760 }}>
       <h1>Calendar</h1>
       <p className="muted small">Upcoming posts to @medroyaleuk. Times are UK, with WITA for Imelda.</p>
-      {videos.length === 0 && <p className="muted">Nothing scheduled yet.</p>}
+      {!videos && <p className="muted">Loading…</p>}
+      {videos?.length === 0 && <p className="muted">Nothing scheduled yet.</p>}
       {[...days].map(([day, items]) => (
         <section key={day} className="stack" style={{ gap: 8 }}>
           <h3>{day}</h3>
