@@ -13,6 +13,25 @@ Code: `apps/web/src/features/preview/styles.ts` (`STYLE_TOKENS`). How to read th
 
 To compare in the app, copy the reels to `apps/web/public/samples/ref-blue.mp4` and `ref-black.mp4` (gitignored). The Styles page then draws our overlay on top of them.
 
+## Instagram safe zone (spec from Imelda, 2026-11-10)
+
+| Edge | 1080×1920 | % of frame |
+| --- | --- | --- |
+| Top (Reels header) | 250 px | 13.0% of height |
+| Bottom (username, caption) | 420 px | 21.9% of height |
+| Left | 70 px | 6.5% of width |
+| Right, top part (y 250–1110 px) | 55 px | 5.1% of width |
+| Right, lower part (y ≥ 1110 px, like/comment buttons) | 193 px | 17.9% of width |
+
+Every element sits inside this zone. `safeZone.test.ts` checks each element's largest box in both styles. Because of the safe zone, these elements moved away from the reference positions:
+
+- The hook box moved from 8% to 13.6% from the top.
+- The names are centred at 28/72% (Blue) and 29/71% (Black), max 40% wide.
+- The question sits at 58.2%, inset 7.5% left and 19% right.
+- The speech sits at 71.4% (Blue) or 69.5% (Black), centred at x 28% / 61% with a 38% width. The right-hand caption stays left of the buttons.
+
+The editor's "Instagram safe zone" toggle shades the covered areas.
+
 ## Shared by both styles
 
 | Element | Rule |

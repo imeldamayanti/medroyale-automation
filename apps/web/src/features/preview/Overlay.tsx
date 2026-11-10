@@ -19,10 +19,10 @@ function outlined(s: StyleTokens, size: number, weight: number, strokeW: number,
  * Absolutely placed text block. `size` sets the block's own font size so the line box (strut) matches
  * the text inside; otherwise the page's 15px/1.5 line height spreads multi-line captions apart.
  */
-function Abs({ top, x, size, nowrap, children, testId, align = 'center' }: { top: number; x?: number; size: number; nowrap?: boolean; children: ReactNode; testId?: string; align?: 'center' | 'left' | 'right' }) {
+function Abs({ top, x, inset, width, size, nowrap, children, testId, align = 'center' }: { top: number; x?: number; inset?: { left: number; right: number }; width?: number; size: number; nowrap?: boolean; children: ReactNode; testId?: string; align?: 'center' | 'left' | 'right' }) {
   const style: CSSProperties = { position: 'absolute', top: `${top}%`, textAlign: 'center', fontSize: `${size}cqw`, lineHeight: 1.12, whiteSpace: nowrap ? 'nowrap' : 'normal' };
-  if (x === undefined) Object.assign(style, { left: '5%', right: '5%' });
-  else Object.assign(style, { left: `${x}%`, transform: 'translateX(-50%)' });
+  if (x === undefined) Object.assign(style, { left: `${inset?.left ?? 5}%`, right: `${inset?.right ?? 5}%` });
+  else Object.assign(style, { left: `${x}%`, transform: 'translateX(-50%)', width: width ? `${width}cqw` : undefined });
   if (align !== 'center') Object.assign(style, { textAlign: align });
   return <div data-testid={testId} style={style}>{children}</div>;
 }
@@ -51,7 +51,7 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
     const role = side === 'left' ? edl.players.leftRole : edl.players.rightRole;
     if (!name) return null;
     const longest = s.names.layout === 'stacked' ? [name, role ?? ''].sort((a, b) => b.length - a.length)[0]! : role ? `${name} ${role}` : name;
-    const st = outlined(s, fitSize(longest, s.names.size), s.names.weight, s.names.strokeW);
+    const st = outlined(s, fitSize(longest, s.names.size, s.names.maxWidth), s.names.weight, s.names.strokeW);
     return (
       <Abs top={s.names.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.names.size} nowrap testId={`name-${side}`}>
         {s.names.layout === 'stacked' ? (
@@ -79,7 +79,7 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
         ))}
 
       {o.hookVisible && edl.hook.text && (
-        <div style={{ position: 'absolute', top: '8%', left: '5.5%', right: '5.5%', background: hookBg, color: inkOn(hookBg), borderRadius: '2cqw', padding: '1.6cqw 2cqw', textAlign: 'center', fontFamily: s.font, fontWeight: 800, fontSize: '5.4cqw', lineHeight: 1.15 }}>
+        <div style={{ position: 'absolute', top: `${s.hook.top}%`, left: `${s.hook.left}%`, right: `${s.hook.right}%`, background: hookBg, color: inkOn(hookBg), borderRadius: '2cqw', padding: '1.6cqw 2cqw', textAlign: 'center', fontFamily: s.font, fontWeight: 800, fontSize: `${s.hook.size}cqw`, lineHeight: 1.15 }}>
           {edl.hook.text}
         </div>
       )}
@@ -89,7 +89,7 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
       )}
 
       {o.question && (
-        <Abs top={s.question.top} size={s.question.size}>
+        <Abs top={s.question.top} inset={{ left: s.question.left, right: s.question.right }} size={s.question.size}>
           <span
             data-testid="question"
             data-treatment={s.question.treatment}
@@ -105,8 +105,15 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
       )}
 
       {o.caption && o.placement && (
-        <Abs top={s.speech.top} x={o.placement === 'center' ? undefined : o.placement === 'left' ? s.speech.xLeft : s.speech.xRight} size={s.speech.size} testId="speech">
-          <div style={{ ...outlined(s, s.speech.size, s.speech.weight, s.speech.strokeW), width: o.placement === 'center' ? undefined : '46cqw' }}>
+        <Abs
+          top={s.speech.top}
+          x={o.placement === 'center' ? undefined : o.placement === 'left' ? s.speech.xLeft : s.speech.xRight}
+          inset={{ left: s.question.left, right: s.question.right }}
+          width={s.speech.width}
+          size={s.speech.size}
+          testId="speech"
+        >
+          <div style={outlined(s, s.speech.size, s.speech.weight, s.speech.strokeW)}>
             {before}
             {answerEl}
             {after}
