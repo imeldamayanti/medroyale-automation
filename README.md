@@ -2,7 +2,9 @@
 
 Internal web tool: Imelda or Aamir drops a raw 1v1 "Medic vs medics" video, the AI suggests hooks and edits it on a locked HyperFrames style (Blue or Black), they approve, and it posts to @medroyaleuk as a trial reel. Results come back to Google Sheets for a weekly recap.
 
-Plan: `../website-automation/docs/2026-11-09-website-automation-plan.md`
+**Start here: [docs/HANDOVER.md](docs/HANDOVER.md).**
+
+Plan: [docs/plan/2026-11-09-website-automation-plan.md](docs/plan/2026-11-09-website-automation-plan.md) (copy of `../website-automation/docs/…`)
 Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Run
@@ -31,5 +33,4 @@ Continuing this project needs Imelda's permission. Secrets live in GitHub Secret
 
 ## Status
 
-- T01 repo scaffold: done
-- T02 clickable prototype on mock data: in progress
+- See docs/HANDOVER.md → Current state and Next tasks.
