@@ -1,5 +1,6 @@
 import { advance, revise, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type VideoPatch, type VideoStatus, type Week } from '@mr/contracts';
 import type { DataSource } from './DataSource';
+import { parsePlayers } from '../lib/players';
 import { seedHookSuggestions, seedPostedHooks, seedReels, seedVideos, seedWeeks } from './seed';
 
 const clone = <T,>(x: T): T => structuredClone(x);
@@ -22,7 +23,7 @@ export class MockDataSource implements DataSource {
   listVideos() { return this.wait([...this.videos.values()]); }
   getVideo(id: string) { return this.wait(this.videos.get(id)); }
 
-  createVideo(input: { episode: string; styleId: StyleId; by: UserId }) {
+  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number }) {
     const videoId = `new-${Date.now().toString(36)}-${++this.counter}`;
     const template = seedVideos[0]!;
     const v: Video = {
@@ -37,6 +38,22 @@ export class MockDataSource implements DataSource {
       editApprovedBy: undefined,
       scheduleApprovedBy: undefined,
       permalink: undefined,
+      src: input.src,
+      poster: undefined,
+      durationS: input.durationS,
+      caption: '',
+      // A real upload starts with an empty edit: no AI yet (task B), so captions/questions are added by hand.
+      edl: {
+        trimIn: 0,
+        trimOut: input.durationS ?? 60,
+        cuts: [],
+        hook: { text: '', colorIndex: 0 },
+        players: parsePlayers(input.episode),
+        questions: [],
+        captions: [],
+        scoreEvents: [],
+        sfx: [],
+      },
     };
     this.videos.set(videoId, v);
     const texts = ['F2 vs Registrar. Someone did not revise.', 'Same question. Very different doctors.', 'The Registrar was not ready for this.'];

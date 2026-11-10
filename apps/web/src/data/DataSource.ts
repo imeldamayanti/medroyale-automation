@@ -4,7 +4,8 @@ import type { HookSuggestion, Reel, StyleId, UserId, Video, VideoPatch, VideoSta
 export interface DataSource {
   listVideos(): Promise<Video[]>;
   getVideo(id: string): Promise<Video | undefined>;
-  createVideo(input: { episode: string; styleId: StyleId; by: UserId }): Promise<Video>;
+  /** `src` is a playable URL for the raw file (prototype: a browser blob URL, gone after a refresh). */
+  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number }): Promise<Video>;
   getHookSuggestions(videoId: string): Promise<HookSuggestion[]>;
   /** Every hook already used on the account: reels + posted/scheduled videos. */
   postedHooks(): Promise<string[]>;

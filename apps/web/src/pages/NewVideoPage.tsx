@@ -5,6 +5,7 @@ import { Button, Card } from '../components/ui';
 import { useCurrentUser, useData } from '../data/DataProvider';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
+import { readDuration } from '../lib/media';
 
 export function NewVideoPage() {
   const data = useData();
@@ -18,7 +19,9 @@ export function NewVideoPage() {
   const start = async () => {
     if (!user) return;
     setBusy(true);
-    const v = await data.createVideo({ episode: episode.trim() || file?.name || '', styleId: style, by: user });
+    const src = file && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : undefined;
+    const durationS = src ? await readDuration(src) : undefined;
+    const v = await data.createVideo({ episode: episode.trim() || file?.name || '', styleId: style, by: user, src, durationS });
     nav(`/videos/${v.videoId}/hook`);
   };
 
@@ -28,11 +31,11 @@ export function NewVideoPage() {
       <Card className="stack">
         <label className="label" htmlFor="file">Raw full game</label>
         <label htmlFor="file" style={{ border: '1.5px dashed var(--line)', borderRadius: 14, padding: 28, textAlign: 'center', cursor: 'pointer' }}>
-          {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : 'Click or drop the video here (prototype: nothing is uploaded)'}
+          {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : 'Click to choose the video. It stays on this computer and plays in every step (gone after a refresh)'}
           <input id="file" type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
         <label className="label" htmlFor="episode">Episode / players</label>
-        <input id="episode" className="field" value={episode} onChange={(e) => setEpisode(e.target.value)} placeholder="e.g. Dr Ash vs Dr Murshid" />
+        <input id="episode" className="field" value={episode} onChange={(e) => setEpisode(e.target.value)} placeholder="e.g. Dr Ash vs Dr Murshid (names go on screen)" />
       </Card>
       <h2>Style</h2>
       <div className="row" style={{ alignItems: 'stretch' }}>
