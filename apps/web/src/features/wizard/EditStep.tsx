@@ -1,13 +1,12 @@
 import type { Edl } from '@mr/contracts';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card } from '../../components/ui';
+import { Button, Card, Chip } from '../../components/ui';
 import { PhonePreview } from '../preview/PhonePreview';
-import { blankEdl, fakeEditRun } from './fakeEditRun';
+import { blankEdl, fakeEditRun, stepDelay } from './fakeEditRun';
 import { CaptionEditor } from './CaptionEditor';
 import type { StepProps } from './types';
 import { useApprove } from './useApprove';
 
-export const EDIT_STEP_MS = 700;
 
 export function EditStep(props: StepProps) {
   if (!props.video.edl) {
@@ -29,6 +28,7 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
   const [log, setLog] = useState<string[]>(() => (alreadyDone ? steps.map((s) => s.label) : []));
   const [ask, setAsk] = useState('');
   const [now, setNow] = useState(0);
+  const [safe, setSafe] = useState(false);
 
   useEffect(() => {
     if (done >= steps.length) return;
@@ -36,7 +36,7 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
       setDraft((d) => steps[done]!.apply(d));
       setLog((l) => [...l, steps[done]!.label]);
       setDone((n) => n + 1);
-    }, EDIT_STEP_MS);
+    }, stepDelay(steps.length));
     return () => clearTimeout(id);
   }, [done, steps]);
 
@@ -46,7 +46,10 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
 
   return (
     <div className="wizard">
-      <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} />
+      <div className="stack" style={{ gap: 8, alignItems: 'center' }}>
+        <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} showSafeZone={safe} />
+        <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
+      </div>
       <div className="stack">
         <h2>AI edit</h2>
         <Card className="stack" style={{ gap: 6 }}>

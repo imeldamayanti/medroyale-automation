@@ -11,6 +11,7 @@ const COLOR_NAMES = ['Colour 1', 'Colour 2', 'Colour 3', 'Colour 4'];
 export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps) {
   const data = useData();
   const [color, setColor] = useState(video.edl?.hook.colorIndex ?? 0);
+  const [safe, setSafe] = useState(false);
   const { approve, busy, error } = useApprove(video, onDone);
   const palette = STYLE_TOKENS[video.styleId].hookBg;
   if (!video.edl) return <p className="muted">No edit data yet.</p>;
@@ -20,7 +21,10 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
 
   return (
     <div className="wizard">
-      <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={0.5} />
+      <div className="stack" style={{ gap: 8, alignItems: 'center' }}>
+        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={0.5} showSafeZone={safe} />
+        <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
+      </div>
       <div className="stack">
         <h2>Check the first frame</h2>
         <p className="muted small">This is what people see at 0.5 s, before they decide to scroll. Style: {STYLE_TOKENS[video.styleId].name}.</p>

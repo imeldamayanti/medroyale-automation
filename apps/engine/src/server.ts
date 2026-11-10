@@ -42,7 +42,10 @@ const server = http.createServer(async (req, res) => {
     // POST /api/videos/:id/analyze  { episode, postedHooks }
     if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'analyze' && ID.test(parts[2] ?? '')) {
       const body = await readJson(req);
-      void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [] });
+      const pastHooks = Array.isArray(body.pastHooks)
+        ? body.pastHooks.map((h: { text?: unknown; views?: unknown; retention3s?: unknown }) => ({ text: String(h.text ?? ''), views: Number(h.views ?? 0), retention3s: h.retention3s === undefined ? undefined : Number(h.retention3s) }))
+        : [];
+      void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [], pastHooks });
       return json(res, 202, { queued: true });
     }
 

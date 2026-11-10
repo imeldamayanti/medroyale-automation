@@ -7,7 +7,7 @@ export interface DataSource {
   /** `src` is a playable URL for the raw file (prototype: a browser blob URL, gone after a refresh). */
   createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number; engineId?: string }): Promise<Video>;
   /** The engine finished: fill the edit, hook ideas and corrections; status → hook_pending. */
-  completeAnalysis(id: string, analysis: Analysis): Promise<Video>;
+  completeAnalysis(id: string, analysis: Analysis, transcript?: { start: number; end: number; text: string }[]): Promise<Video>;
   /** The engine failed or is skipped: continue with an empty edit; status → hook_pending. */
   continueByHand(id: string): Promise<Video>;
   getHookSuggestions(videoId: string): Promise<HookSuggestion[]>;

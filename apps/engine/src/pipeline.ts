@@ -16,6 +16,7 @@ export type JobStatus = {
   durationS?: number;
   error?: string;
   analysis?: Analysis;
+  transcript?: { start: number; end: number; text: string }[];
   timings?: Record<string, number>;
 };
 
@@ -47,13 +48,15 @@ async function probeDuration(file: string): Promise<number> {
 let queue: Promise<unknown> = Promise.resolve();
 
 /** One analysis at a time on this Mac; each job writes its progress to status.json. */
-export function enqueueAnalysis(id: string, input: { episode: string; postedHooks: string[] }, brain: Brain = claudeCliBrain) {
+export type AnalyzeInput = { episode: string; postedHooks: string[]; pastHooks?: { text: string; views: number; retention3s?: number }[] };
+
+export function enqueueAnalysis(id: string, input: AnalyzeInput, brain: Brain = claudeCliBrain) {
   const job = queue.then(() => analyze(id, input, brain));
   queue = job.catch(() => undefined);
   return job;
 }
 
-async function analyze(id: string, input: { episode: string; postedHooks: string[] }, brain: Brain) {
+async function analyze(id: string, input: AnalyzeInput, brain: Brain) {
   const dir = videoDir(id);
   const timings: Record<string, number> = {};
   const lap = async <T>(name: string, fn: () => Promise<T>) => {
@@ -82,12 +85,12 @@ async function analyze(id: string, input: { episode: string; postedHooks: string
     const frames = frameFiles.map((f, i) => ({ t: i * every, path: path.join(framesDir, f) }));
 
     await writeStatus(id, { state: 'thinking', step: 'Claude is reading the transcript and frames, fixing medical terms…', durationS });
-    const prompt = buildPrompt({ episode: input.episode, durationS, segments, frames, postedHooks: input.postedHooks });
+    const prompt = buildPrompt({ episode: input.episode, durationS, segments, frames, postedHooks: input.postedHooks, pastHooks: input.pastHooks });
     await writeFile(path.join(dir, 'prompt.txt'), prompt);
     const analysis = await lap('claude', () => brain.analyze(prompt, framesDir));
     await writeFile(path.join(dir, 'analysis.json'), JSON.stringify(analysis, null, 2));
 
-    await writeStatus(id, { state: 'done', step: 'Done', durationS, analysis, timings });
+    await writeStatus(id, { state: 'done', step: 'Done', durationS, analysis, transcript: segments, timings });
   } catch (e) {
     await writeStatus(id, { state: 'failed', step: 'Failed', durationS, error: e instanceof Error ? e.message : String(e), timings });
   }

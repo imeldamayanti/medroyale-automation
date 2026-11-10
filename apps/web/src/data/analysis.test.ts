@@ -22,3 +22,12 @@ describe('MockDataSource analysis', () => {
     expect(hooks[0]!.rank).toBe(1);
   });
 });
+
+describe('MockDataSource transcript', () => {
+  it('keeps the transcript the engine heard so the editor can read it before picking a hook', async () => {
+    const ds = new MockDataSource({ latencyMs: 0 });
+    const v = await ds.createVideo({ episode: 'Dr Sandy vs Dr Ben', styleId: 'black', by: 'imelda', src: '/media/abc', engineId: 'abc' });
+    const done = await ds.completeAnalysis(v.videoId, fixtureAnalysis, [{ start: 6, end: 8, text: 'A hemicolangitis.' }]);
+    expect(done.transcript?.[0]?.text).toBe('A hemicolangitis.');
+  });
+});

@@ -22,3 +22,8 @@ export function fakeEditRun(edl: Edl): EditStepRun[] {
     { label: `Sound effects: ${edl.sfx.map((s) => (s.kind === 'correct' ? 'ting' : 'buzz')).join(', ') || 'none'}`, apply: (d) => ({ ...d, sfx: edl.sfx }) },
   ];
 }
+
+/** Delay per live-edit step: 0.7 s for short edits, squeezed so a long real edit plays in ~8 s (min 120 ms). */
+export function stepDelay(steps: number): number {
+  return Math.max(120, Math.min(700, Math.floor(8000 / Math.max(1, steps))));
+}

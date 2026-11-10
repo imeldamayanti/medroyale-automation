@@ -19,7 +19,7 @@ describe('AnalyzingStep', () => {
   it('shows the engine progress, then moves to the hook step with the AI hooks', async () => {
     const statuses = [
       { state: 'thinking', step: 'Claude is reading the transcript' },
-      { state: 'done', step: 'Done', analysis: fixtureAnalysis },
+      { state: 'done', step: 'Done', analysis: fixtureAnalysis, transcript: [{ start: 6, end: 8, text: 'A hemicolangitis.' }] },
     ];
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(statuses.shift() ?? statuses[0]), { status: 200 })));
     const source = new MockDataSource({ latencyMs: 0 });
@@ -28,6 +28,9 @@ describe('AnalyzingStep', () => {
     expect(await screen.findByText(/Claude is reading the transcript/)).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Pick the hook' }, { timeout: 4000 })).toBeInTheDocument();
     expect(await screen.findByText('Two F3s. One forgot their antibiotics.')).toBeInTheDocument();
+    expect(screen.getByText(/What the AI understood/)).toBeInTheDocument();
+    expect(screen.getByText(fixtureAnalysis.contextSummary)).toBeInTheDocument();
+    expect(screen.getByText(/A hemicolangitis\./)).toBeInTheDocument();
   });
 
   it('shows the error and lets you continue by hand when the engine fails', async () => {

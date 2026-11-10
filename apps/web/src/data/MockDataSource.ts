@@ -65,7 +65,7 @@ export class MockDataSource implements DataSource {
     return this.wait(v);
   }
 
-  async completeAnalysis(id: string, analysis: Analysis) {
+  async completeAnalysis(id: string, analysis: Analysis, transcript?: { start: number; end: number; text: string }[]) {
     const posted = await this.postedHooks();
     const screened = screenHooks(analysis.hooks, posted);
     this.hooks = this.hooks.filter((h) => h.videoId !== id);
@@ -75,6 +75,7 @@ export class MockDataSource implements DataSource {
       edl: analysisToEdl(analysis, ''),
       contextSummary: analysis.contextSummary,
       corrections: analysis.corrections,
+      transcript,
       durationS: v.durationS ?? analysis.trimOut,
     }));
   }

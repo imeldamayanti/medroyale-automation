@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
+import { analyzeBody } from '../../data/analyzeBody';
 import { engine, type EngineStatus } from '../../data/engine';
 import { PhonePreview } from '../preview/PhonePreview';
 import type { StepProps } from './types';
@@ -37,7 +38,7 @@ export function AnalyzingStep({ video, onChange }: StepProps) {
         setNetError(null);
         if (s.state === 'done' && s.analysis && !finishing.current) {
           finishing.current = true;
-          onChangeRef.current(await data.completeAnalysis(video.videoId, s.analysis));
+          onChangeRef.current(await data.completeAnalysis(video.videoId, s.analysis, s.transcript));
           return;
         }
         if (s.state === 'failed') return;
@@ -58,7 +59,7 @@ export function AnalyzingStep({ video, onChange }: StepProps) {
   const retry = async () => {
     if (!video.engineId) return;
     try {
-      await engine.analyze(video.engineId, { episode: video.episode, postedHooks: await data.postedHooks() });
+      await engine.analyze(video.engineId, await analyzeBody(data, video.episode));
       setStatus(null);
       started.current = Date.now();
       setAttempt((n) => n + 1);

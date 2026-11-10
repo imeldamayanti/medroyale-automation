@@ -40,6 +40,8 @@ export const VideoSchema = z.object({
   engineId: z.string().optional(),
   /** Medical terms the AI changed from the speech-to-text; shown to the editor for checking. */
   corrections: z.array(z.object({ heard: z.string(), fixed: z.string(), at: z.number() })).optional(),
+  /** What the speech-to-text heard (raw, before AI corrections), for the editor to read. */
+  transcript: z.array(z.object({ start: z.number(), end: z.number(), text: z.string() })).optional(),
   /** Prototype only: local sample media. */
   src: z.string().optional(),
   poster: z.string().optional(),

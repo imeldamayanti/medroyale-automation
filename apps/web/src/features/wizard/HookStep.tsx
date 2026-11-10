@@ -28,6 +28,22 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
   return (
     <div className="stack">
       <h2>Pick the hook</h2>
+      {(video.contextSummary || video.transcript?.length) && (
+        <Card className="stack" style={{ gap: 6 }}>
+          <div className="label">What the AI understood · read this before picking</div>
+          {video.contextSummary && <p className="small" style={{ margin: 0 }}>{video.contextSummary}</p>}
+          {video.transcript && video.transcript.length > 0 && (
+            <details>
+              <summary className="small muted" style={{ cursor: 'pointer' }}>Transcript as heard ({video.transcript.length} lines, before the AI fixed medical terms)</summary>
+              <div className="small" style={{ maxHeight: 220, overflowY: 'auto', marginTop: 6, fontFamily: 'var(--font-body)' }}>
+                {video.transcript.map((l, i) => (
+                  <div key={i}><span className="muted">{l.start.toFixed(0)}s</span> {l.text}</div>
+                ))}
+              </div>
+            </details>
+          )}
+        </Card>
+      )}
       <p className="muted small">The first 3 seconds. Rank contrast + a teasing statement works best; no medical question, no spoiler, max {MAX_HOOK_WORDS} words.</p>
       <div className="stack" style={{ gap: 10 }}>
         {suggestions.map((s) => (

@@ -57,3 +57,17 @@ describe('PhonePreview speech text', () => {
     expect(screen.getByTestId('speech')).toHaveTextContent(/^Is it Lithium\?$/);
   });
 });
+
+describe('PhonePreview player', () => {
+  it('turns off the browser fullscreen (it shows the raw video without our overlay) and never crops', () => {
+    const { container } = render(<PhonePreview src="/x.mp4" edl={fixtureEdl} styleId="blue" />);
+    const v = container.querySelector('video')!;
+    expect(v.getAttribute('controlslist')).toMatch(/nofullscreen/);
+    expect(v.style.objectFit).toBe('contain');
+  });
+
+  it('can draw the Instagram safe zone', () => {
+    render(<PhonePreview edl={fixtureEdl} styleId="blue" showSafeZone />);
+    expect(screen.getByTestId('safe-zone')).toBeInTheDocument();
+  });
+});

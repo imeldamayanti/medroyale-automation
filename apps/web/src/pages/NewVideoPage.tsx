@@ -5,6 +5,7 @@ import { Button, Card } from '../components/ui';
 import { useCurrentUser, useData } from '../data/DataProvider';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
+import { analyzeBody } from '../data/analyzeBody';
 import { engine } from '../data/engine';
 import { readDuration } from '../lib/media';
 
@@ -34,7 +35,7 @@ export function NewVideoPage() {
         const { id, src } = await engine.upload(file);
         const durationS = await readDuration(src);
         const v = await data.createVideo({ episode: ep, styleId: style, by: user, src, durationS, engineId: id });
-        await engine.analyze(id, { episode: ep, postedHooks: await data.postedHooks() });
+        await engine.analyze(id, await analyzeBody(data, ep));
         nav(`/videos/${v.videoId}/upload`);
         return;
       }

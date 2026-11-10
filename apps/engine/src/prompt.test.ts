@@ -24,3 +24,19 @@ describe('buildPrompt', () => {
     expect(p).toMatch(/at most 8 words/i);
   });
 });
+
+describe('buildPrompt past hooks', () => {
+  it('lists hooks that worked before with their numbers, best first, and asks which pattern each idea reuses', () => {
+    const p = buildPrompt({
+      ...input,
+      pastHooks: [
+        { text: 'Sandy vs Wood', views: 8500, retention3s: 63 },
+        { text: 'When in doubt... ask the consultant.', views: 104800, retention3s: 67.1 },
+      ],
+    });
+    expect(p).toContain('Hooks that worked before');
+    expect(p.indexOf('When in doubt... ask the consultant.')).toBeLessThan(p.indexOf('Sandy vs Wood'));
+    expect(p).toContain('104.8K views, 3 s retention 67.1%');
+    expect(p).toMatch(/which past hook/i);
+  });
+});
