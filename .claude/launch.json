@@ -1,6 +1,23 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {"name": "web-editor", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 5180}
+    {
+      "name": "web-editor",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "engine",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "engine",
+        "dev"
+      ],
+      "port": 5181
+    }
   ]
 }

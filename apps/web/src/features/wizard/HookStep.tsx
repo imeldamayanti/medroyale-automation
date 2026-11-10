@@ -34,6 +34,7 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
           <button key={s.rank} type="button" className="chip" aria-pressed={text === s.text} disabled={readOnly} onClick={() => setText(s.text)} style={{ padding: 14 }}>
             <strong>{s.text}</strong>
             <span className="sub">{s.reason}{s.retention3s !== undefined ? ` · similar hooks: 3 s retention ${s.retention3s.toFixed(0)}%` : ''}</span>
+            {s.problem && <span className="sub" style={{ color: 'var(--warn-ink)' }}>⚠ {s.problem}</span>}
           </button>
         ))}
       </div>

@@ -1,11 +1,15 @@
-import type { HookSuggestion, Reel, StyleId, UserId, Video, VideoPatch, VideoStatus, Week } from '@mr/contracts';
+import type { Analysis, HookSuggestion, Reel, StyleId, UserId, Video, VideoPatch, VideoStatus, Week } from '@mr/contracts';
 
 /** The only way screens touch data. Mock now (T02); ApiDataSource → Cloudflare Worker in T12. */
 export interface DataSource {
   listVideos(): Promise<Video[]>;
   getVideo(id: string): Promise<Video | undefined>;
   /** `src` is a playable URL for the raw file (prototype: a browser blob URL, gone after a refresh). */
-  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number }): Promise<Video>;
+  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number; engineId?: string }): Promise<Video>;
+  /** The engine finished: fill the edit, hook ideas and corrections; status → hook_pending. */
+  completeAnalysis(id: string, analysis: Analysis): Promise<Video>;
+  /** The engine failed or is skipped: continue with an empty edit; status → hook_pending. */
+  continueByHand(id: string): Promise<Video>;
   getHookSuggestions(videoId: string): Promise<HookSuggestion[]>;
   /** Every hook already used on the account: reels + posted/scheduled videos. */
   postedHooks(): Promise<string[]>;

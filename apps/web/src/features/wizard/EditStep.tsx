@@ -55,6 +55,18 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
             {log.map((l, i) => <li key={i}>{l}</li>)}
           </ol>
         </Card>
+        {video.corrections && video.corrections.length > 0 && (
+          <Card className="stack" style={{ gap: 6 }}>
+            <div className="label">Check what the AI fixed · speech-to-text heard → written on screen</div>
+            <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
+              {video.corrections.map((c, i) => (
+                <li key={i}>
+                  {c.at.toFixed(0)}s · <span className="muted">“{c.heard}”</span> → <strong>{c.fixed}</strong>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <CaptionEditor edl={draft} readOnly={readOnly} now={now} onChange={setDraft} />
         <Card className="row">
           <label className="small">Start <input className="field" style={{ width: 90 }} type="number" step="0.1" min={0} value={draft.trimIn} disabled={readOnly} onChange={(e) => setDraft({ ...draft, trimIn: Math.max(0, Number(e.target.value)) })} /></label>

@@ -1,4 +1,4 @@
-import { advance, revise, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type VideoPatch, type VideoStatus, type Week } from '@mr/contracts';
+import { advance, analysisToEdl, finishAnalysis, revise, screenHooks, type Analysis, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type VideoPatch, type VideoStatus, type Week } from '@mr/contracts';
 import type { DataSource } from './DataSource';
 import { parsePlayers } from '../lib/players';
 import { seedHookSuggestions, seedPostedHooks, seedReels, seedVideos, seedWeeks } from './seed';
@@ -23,7 +23,7 @@ export class MockDataSource implements DataSource {
   listVideos() { return this.wait([...this.videos.values()]); }
   getVideo(id: string) { return this.wait(this.videos.get(id)); }
 
-  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number }) {
+  createVideo(input: { episode: string; styleId: StyleId; by: UserId; src?: string; durationS?: number; engineId?: string }) {
     const videoId = `new-${Date.now().toString(36)}-${++this.counter}`;
     const template = seedVideos[0]!;
     const v: Video = {
@@ -33,7 +33,8 @@ export class MockDataSource implements DataSource {
       createdBy: input.by,
       episode: input.episode || 'Untitled match',
       styleId: input.styleId,
-      status: 'hook_pending',
+      status: input.engineId ? 'analyzing' : 'hook_pending',
+      engineId: input.engineId,
       hookText: '',
       editApprovedBy: undefined,
       scheduleApprovedBy: undefined,
@@ -56,11 +57,30 @@ export class MockDataSource implements DataSource {
       },
     };
     this.videos.set(videoId, v);
+    if (input.engineId) return this.wait(v); // real hooks arrive with completeAnalysis
     const texts = ['F2 vs Registrar. Someone did not revise.', 'Same question. Very different doctors.', 'The Registrar was not ready for this.'];
     texts.forEach((text, i) =>
       this.hooks.push({ videoId, rank: (i + 1) as 1 | 2 | 3, text, reason: 'Rank contrast + tease statement (mock suggestion).', evidenceReelIds: ['r-sho-reg'], retention3s: [67.1, 63.0, 60.0][i] }),
     );
     return this.wait(v);
+  }
+
+  async completeAnalysis(id: string, analysis: Analysis) {
+    const posted = await this.postedHooks();
+    const screened = screenHooks(analysis.hooks, posted);
+    this.hooks = this.hooks.filter((h) => h.videoId !== id);
+    screened.forEach((h, i) => this.hooks.push({ videoId: id, rank: i + 1, text: h.text, reason: h.reason, evidenceReelIds: [], problem: h.problem }));
+    return this.transition(id, (v) => ({
+      ...finishAnalysis(v),
+      edl: analysisToEdl(analysis, ''),
+      contextSummary: analysis.contextSummary,
+      corrections: analysis.corrections,
+      durationS: v.durationS ?? analysis.trimOut,
+    }));
+  }
+
+  continueByHand(id: string) {
+    return this.transition(id, (v) => finishAnalysis(v));
   }
 
   getHookSuggestions(videoId: string) { return this.wait(this.hooks.filter((h) => h.videoId === videoId)); }

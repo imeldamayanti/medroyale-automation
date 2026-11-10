@@ -36,6 +36,10 @@ export const VideoSchema = z.object({
   permalink: z.string().optional(),
   error: z.string().optional(),
   edl: EdlSchema.optional(),
+  /** Id of the raw upload in the local AI engine (apps/engine). */
+  engineId: z.string().optional(),
+  /** Medical terms the AI changed from the speech-to-text; shown to the editor for checking. */
+  corrections: z.array(z.object({ heard: z.string(), fixed: z.string(), at: z.number() })).optional(),
   /** Prototype only: local sample media. */
   src: z.string().optional(),
   poster: z.string().optional(),
@@ -44,11 +48,13 @@ export type Video = z.infer<typeof VideoSchema>;
 
 export const HookSuggestionSchema = z.object({
   videoId: z.string(),
-  rank: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  rank: z.number().int().min(1).max(5),
   text: z.string(),
   reason: z.string(),
   evidenceReelIds: z.array(z.string()),
   retention3s: z.number().optional(),
+  /** Why this hook breaks a house rule (repeat, too long), or null. */
+  problem: z.string().nullable().optional(),
 });
 export type HookSuggestion = z.infer<typeof HookSuggestionSchema>;
 

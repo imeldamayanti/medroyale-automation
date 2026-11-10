@@ -12,3 +12,4 @@ apps/web/public/samples/
 .DS_Store
 *.tsbuildinfo
 coverage
+.data/

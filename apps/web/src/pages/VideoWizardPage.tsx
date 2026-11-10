@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../components/ui';
 import { useData } from '../data/DataProvider';
+import { AnalyzingStep } from '../features/wizard/AnalyzingStep';
 import { EditStep } from '../features/wizard/EditStep';
 import { FirstFrameStep } from '../features/wizard/FirstFrameStep';
 import { HookStep } from '../features/wizard/HookStep';
@@ -32,8 +33,10 @@ export function VideoWizardPage() {
   const current = stepForStatus(video.status);
   const reached = current === 'done' ? WIZARD_STEPS.length - 1 : WIZARD_STEPS.indexOf(current);
   const target = current === 'done' ? 'schedule' : current;
-  if (!isStep(step) || step === 'upload' || WIZARD_STEPS.indexOf(step) > reached) {
-    return <Navigate to={`/videos/${id}/${target === 'upload' ? 'hook' : target}`} replace />;
+  // Still uploading/analysing: the only screen is the AI progress (step "upload").
+  if (current === 'upload' && step !== 'upload') return <Navigate to={`/videos/${id}/upload`} replace />;
+  if (!isStep(step) || (step === 'upload' && current !== 'upload') || WIZARD_STEPS.indexOf(step) > reached) {
+    return <Navigate to={`/videos/${id}/${target}`} replace />;
   }
   const readOnly = current === 'done' || WIZARD_STEPS.indexOf(step) < reached;
 
@@ -59,6 +62,7 @@ export function VideoWizardPage() {
         <StatusPill status={video.status} />
       </div>
       <StepNav videoId={id} current={current} active={step} />
+      {step === 'upload' && <AnalyzingStep key={`up-${video.status}`} {...props} />}
       {step === 'hook' && <HookStep key={`hook-${video.status}`} {...props} />}
       {step === 'first-frame' && <FirstFrameStep key={`ff-${video.status}`} {...props} />}
       {step === 'edit' && <EditStep key={`edit-${video.status}`} {...props} />}

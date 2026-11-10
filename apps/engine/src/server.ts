@@ -1,0 +1,88 @@
+import { randomUUID } from 'node:crypto';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { pipeline as pump } from 'node:stream/promises';
+import { DATA_DIR, PORT } from './config';
+import { parseRange } from './http';
+import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
+import { markStale } from './stale';
+
+const json = (res: http.ServerResponse, code: number, body: unknown) => {
+  res.writeHead(code, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+async function readJson(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  return body ? (JSON.parse(body) as Record<string, unknown>) : {};
+}
+
+const ID = /^[a-z0-9-]{6,40}$/;
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const parts = url.pathname.split('/').filter(Boolean);
+
+    if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, dataDir: DATA_DIR });
+
+    // POST /api/videos?name=raw.mp4  (body = the raw file bytes)
+    if (req.method === 'POST' && url.pathname === '/api/videos') {
+      const ext = (path.extname(url.searchParams.get('name') ?? '') || '.mp4').toLowerCase().replace(/[^.a-z0-9]/g, '');
+      const id = `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`;
+      await mkdir(videoDir(id), { recursive: true });
+      await pump(req, createWriteStream(path.join(videoDir(id), `raw${ext}`)));
+      await writeFile(path.join(videoDir(id), 'status.json'), JSON.stringify({ state: 'uploaded', step: 'Uploaded', updatedAt: new Date().toISOString() }));
+      return json(res, 201, { id, src: `/media/${id}` });
+    }
+
+    // POST /api/videos/:id/analyze  { episode, postedHooks }
+    if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'analyze' && ID.test(parts[2] ?? '')) {
+      const body = await readJson(req);
+      void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [] });
+      return json(res, 202, { queued: true });
+    }
+
+    // GET /api/videos/:id/status
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'status' && ID.test(parts[2] ?? '')) {
+      const s = await readStatus(parts[2]!);
+      return s ? json(res, 200, s) : json(res, 404, { error: 'Unknown video' });
+    }
+
+    // GET /media/:id  (Range support so the player can seek)
+    if (req.method === 'GET' && parts[0] === 'media' && ID.test(parts[1] ?? '')) {
+      const file = await rawPath(parts[1]!);
+      if (!file) return json(res, 404, { error: 'Unknown video' });
+      const { size } = await stat(file);
+      const range = parseRange(req.headers.range, size);
+      const type = file.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
+      if (range) {
+        res.writeHead(206, { 'content-type': type, 'accept-ranges': 'bytes', 'content-range': `bytes ${range.start}-${range.end}/${size}`, 'content-length': range.end - range.start + 1 });
+        return void createReadStream(file, range).pipe(res);
+      }
+      res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': size });
+      return void createReadStream(file).pipe(res);
+    }
+
+    json(res, 404, { error: 'Not found' });
+  } catch (e) {
+    json(res, 500, { error: e instanceof Error ? e.message : String(e) });
+  }
+});
+
+async function recoverStaleJobs() {
+  const ids = await readdir(path.join(DATA_DIR, 'videos')).catch(() => [] as string[]);
+  for (const id of ids) {
+    const s = await readStatus(id);
+    const fixed = s && markStale(s);
+    if (fixed) {
+      await writeStatus(id, fixed);
+      console.log(`marked interrupted job ${id} as failed`);
+    }
+  }
+}
+
+void recoverStaleJobs().then(() => server.listen(PORT, '127.0.0.1', () => console.log(`engine on http://127.0.0.1:${PORT} · data in ${DATA_DIR}`)));

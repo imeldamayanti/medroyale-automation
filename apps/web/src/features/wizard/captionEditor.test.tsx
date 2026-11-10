@@ -60,3 +60,14 @@ describe('caption editor', () => {
     expect(qs[1]!.number).toBe(2);
   });
 });
+
+describe('AI corrections list', () => {
+  it('lists every medical term the AI changed so a human can check it', async () => {
+    const source = new MockDataSource({ latencyMs: 0 });
+    await source.updateVideo('Ddlpm9RoYmX', { corrections: [{ heard: 'attention pneumophorex', fixed: 'tension pneumothorax', at: 38 }] });
+    renderWithData(wizard, { route: '/videos/Ddlpm9RoYmX/edit', source });
+    expect(await screen.findByText(/Check what the AI fixed/)).toBeInTheDocument();
+    expect(screen.getByText(/attention pneumophorex/)).toBeInTheDocument();
+    expect(screen.getByText(/tension pneumothorax/)).toBeInTheDocument();
+  });
+});

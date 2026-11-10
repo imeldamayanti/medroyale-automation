@@ -1,10 +1,11 @@
 import { fixtureEdl, type StyleId } from '@mr/contracts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Card } from '../components/ui';
 import { useCurrentUser, useData } from '../data/DataProvider';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
+import { engine } from '../data/engine';
 import { readDuration } from '../lib/media';
 
 export function NewVideoPage() {
@@ -15,14 +16,36 @@ export function NewVideoPage() {
   const [episode, setEpisode] = useState('');
   const [style, setStyle] = useState<StyleId>('blue');
   const [busy, setBusy] = useState(false);
+  const [engineOk, setEngineOk] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    engine.available().then(setEngineOk);
+  }, []);
 
   const start = async () => {
     if (!user) return;
     setBusy(true);
-    const src = file && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : undefined;
-    const durationS = src ? await readDuration(src) : undefined;
-    const v = await data.createVideo({ episode: episode.trim() || file?.name || '', styleId: style, by: user, src, durationS });
-    nav(`/videos/${v.videoId}/hook`);
+    setError(null);
+    const ep = episode.trim() || file?.name || '';
+    try {
+      if (file && engineOk) {
+        // AI path: the file goes to the local engine (saved under web-editor/.data), which transcribes and analyses it.
+        const { id, src } = await engine.upload(file);
+        const durationS = await readDuration(src);
+        const v = await data.createVideo({ episode: ep, styleId: style, by: user, src, durationS, engineId: id });
+        await engine.analyze(id, { episode: ep, postedHooks: await data.postedHooks() });
+        nav(`/videos/${v.videoId}/upload`);
+        return;
+      }
+      const src = file && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : undefined;
+      const durationS = src ? await readDuration(src) : undefined;
+      const v = await data.createVideo({ episode: ep, styleId: style, by: user, src, durationS });
+      nav(`/videos/${v.videoId}/hook`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
   };
 
   return (
@@ -31,7 +54,7 @@ export function NewVideoPage() {
       <Card className="stack">
         <label className="label" htmlFor="file">Raw full game</label>
         <label htmlFor="file" style={{ border: '1.5px dashed var(--line)', borderRadius: 14, padding: 28, textAlign: 'center', cursor: 'pointer' }}>
-          {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : 'Click to choose the video. It stays on this computer and plays in every step (gone after a refresh)'}
+          {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : engineOk ? 'Click to choose the video. It is saved on this Mac and the AI analyses it' : 'Click to choose the video. It plays in every step (AI engine not running, so captions are typed by hand; gone after a refresh)'}
           <input id="file" type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
         <label className="label" htmlFor="episode">Episode / players</label>
@@ -47,7 +70,11 @@ export function NewVideoPage() {
           </button>
         ))}
       </div>
-      <div className="row"><Button onClick={start} disabled={busy || (!file && !episode.trim())}>Start · AI suggests hooks</Button></div>
+      <div className="row">
+        <Button onClick={start} disabled={busy || (!file && !episode.trim())}>{busy ? 'Uploading…' : engineOk ? 'Start · AI analyses the video' : 'Start'}</Button>
+        <span className="small muted">{engineOk === null ? 'Checking the AI engine…' : engineOk ? 'AI engine: running on this Mac' : 'AI engine: off (run pnpm dev in web-editor)'}</span>
+        {error && <span className="warn" role="alert">{error}</span>}
+      </div>
     </div>
   );
 }
