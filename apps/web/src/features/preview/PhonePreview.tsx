@@ -35,6 +35,17 @@ export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, 
     }
   }, [frozen, seekTo]);
 
+  // The video starts at question 1 (edl.trimIn) and ends at edl.trimOut; the raw opening is never shown.
+  const { trimIn, trimOut } = edl;
+  const hasEnd = trimOut > trimIn;
+  const keepInCut = (v: HTMLVideoElement) => {
+    if (v.currentTime < trimIn - 0.05) v.currentTime = trimIn;
+    else if (hasEnd && v.currentTime >= trimOut) v.pause();
+  };
+  useEffect(() => {
+    if (!frozen && ref.current && ref.current.currentTime < trimIn) ref.current.currentTime = trimIn;
+  }, [frozen, trimIn]);
+
   const hasVideo = !!src && !failed;
   return (
     <div style={{ width, maxWidth: '100%', aspectRatio: '9 / 16', position: 'relative', borderRadius: 22, overflow: 'hidden', background: '#1c1a18', containerType: 'inline-size', flexShrink: 0 }}>
@@ -50,9 +61,17 @@ export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, 
           controlsList="nofullscreen noremoteplayback"
           disablePictureInPicture
           onError={() => setFailed(true)}
-          onLoadedMetadata={(e) => frozen && seekTo !== undefined && (e.currentTarget.currentTime = seekTo)}
+          onLoadedMetadata={(e) => {
+            if (frozen && seekTo !== undefined) e.currentTarget.currentTime = seekTo;
+            else if (!frozen && trimIn > 0) e.currentTarget.currentTime = trimIn;
+          }}
+          onPlay={(e) => {
+            const v = e.currentTarget;
+            if (!frozen && (v.currentTime < trimIn || (hasEnd && v.currentTime >= trimOut))) v.currentTime = trimIn;
+          }}
           data-video-time={frozen ? seekTo : undefined}
           onTimeUpdate={(e) => {
+            if (!frozen) keepInCut(e.currentTarget);
             const now = e.currentTarget.currentTime;
             setT(now);
             onTime?.(now);

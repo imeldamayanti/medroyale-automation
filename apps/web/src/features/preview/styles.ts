@@ -11,7 +11,8 @@ export type StyleTokens = {
   hookBg: string[];
   /** Names centred at xLeft/xRight; long names shrink to fit maxWidth (cqw). */
   names: { top: number; xLeft: number; xRight: number; maxWidth: number; size: number; weight: number; layout: 'inline' | 'stacked'; strokeW: number };
-  score: { top: number; size: number; weight: number; strokeW: number };
+  /** The score sits right under the name block, `gap` cqw below it, so the pair stays together whatever the name layout. */
+  score: { gap: number; size: number; weight: number; strokeW: number };
   /** Question block with left/right insets (the right inset clears the like/comment buttons). */
   question: { top: number; left: number; right: number; maxLines: number; size: number; weight: number; treatment: 'box' | 'outline'; boxBg?: string; strokeW: number };
   /** Speech on the speaker's side (centres xLeft/xRight, width cqw); a correct answer centres between the insets. */
@@ -25,14 +26,15 @@ const LH = 1.12;
 /** Rectangles (in % of the frame) each element can fill at its largest, for the safe-zone test. */
 export function overlayBoxes(s: StyleTokens) {
   const nameLines = s.names.layout === 'stacked' ? 2 : 1;
+  /** Name block (its tallest case), gap, then the score. */
+  const playerHeight = (s.names.size * LH * nameLines + s.score.gap + s.score.size * LH) * H;
   const qLH = s.question.treatment === 'box' ? 1.45 : LH;
   const speechSize = Math.max(s.speech.size, s.answer.size);
   const box = (name: string, top: number, height: number, left: number, right: number) => ({ name, top, bottom: top + height, left, right });
   return [
     box('hook', s.hook.top, (s.hook.size * 1.15 * 2 + 3.2) * H, s.hook.left, 100 - s.hook.right),
-    box('left name', s.names.top, s.names.size * LH * nameLines * H, s.names.xLeft - s.names.maxWidth / 2, s.names.xLeft + s.names.maxWidth / 2),
-    box('right name', s.names.top, s.names.size * LH * nameLines * H, s.names.xRight - s.names.maxWidth / 2, s.names.xRight + s.names.maxWidth / 2),
-    box('scores', s.score.top, s.score.size * LH * H, s.names.xLeft - 8, s.names.xRight + 8),
+    box('left player', s.names.top, playerHeight, s.names.xLeft - s.names.maxWidth / 2, s.names.xLeft + s.names.maxWidth / 2),
+    box('right player', s.names.top, playerHeight, s.names.xRight - s.names.maxWidth / 2, s.names.xRight + s.names.maxWidth / 2),
     box('question', s.question.top, s.question.size * qLH * s.question.maxLines * H + 0.6, s.question.left, 100 - s.question.right),
     box('left speech', s.speech.top, speechSize * LH * 2 * H, s.speech.xLeft - s.speech.width / 2, s.speech.xLeft + s.speech.width / 2),
     box('right speech', s.speech.top, speechSize * LH * 2 * H, s.speech.xRight - s.speech.width / 2, s.speech.xRight + s.speech.width / 2),
@@ -57,7 +59,7 @@ export const STYLE_TOKENS: Record<StyleId, StyleTokens> = {
     hook: { top: 13.6, left: 7.5, right: 6.5, size: 5.4 },
     hookBg: ['#4048DC', '#64D2FF', '#FFD60A', '#FF9F0A'],
     names: { top: 37.6, xLeft: 28, xRight: 72, maxWidth: 40, size: 4.7, weight: 800, layout: 'inline', strokeW: 0.8 },
-    score: { top: 42.2, size: 8.3, weight: 800, strokeW: 1.1 },
+    score: { gap: 0.4, size: 8.3, weight: 800, strokeW: 1.1 },
     question: { top: 58.2, left: 7.5, right: 19, maxLines: 4, size: 3.9, weight: 700, treatment: 'box', boxBg: '#4048DC', strokeW: 0 },
     speech: { top: 71.4, xLeft: 28, xRight: 61, width: 38, size: 4.4, weight: 700, strokeW: 0.6 },
     answer: { size: 5.2, correct: '#00F820', wrong: '#FF453A' },
@@ -70,7 +72,7 @@ export const STYLE_TOKENS: Record<StyleId, StyleTokens> = {
     hook: { top: 13.6, left: 7.5, right: 6.5, size: 5.4 },
     hookBg: ['#111111', '#FFD60A', '#64D2FF', '#FF9F0A'],
     names: { top: 30.4, xLeft: 29, xRight: 71, maxWidth: 40, size: 5.6, weight: 700, layout: 'stacked', strokeW: 0.7 },
-    score: { top: 40.6, size: 4.6, weight: 700, strokeW: 0.6 },
+    score: { gap: 0.8, size: 4.6, weight: 700, strokeW: 0.6 },
     question: { top: 58.2, left: 7.5, right: 19, maxLines: 4, size: 3.6, weight: 500, treatment: 'outline', strokeW: 0.35 },
     speech: { top: 69.5, xLeft: 28, xRight: 61, width: 38, size: 4.4, weight: 500, strokeW: 0.45 },
     answer: { size: 5.5, correct: '#00F820', wrong: '#FF453A' },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitSize } from './styles';
+import { fitSize, STYLE_TOKENS } from './styles';
 
 describe('fitSize', () => {
   it('keeps the base size for a short name', () => {
@@ -9,5 +9,11 @@ describe('fitSize', () => {
     const size = fitSize('Dr Murshid Registrar', 4.7);
     expect(size).toBeLessThan(4.7);
     expect(size * 'Dr Murshid Registrar'.length * 0.62).toBeLessThanOrEqual(44.01);
+  });
+});
+
+describe('score spacing', () => {
+  it.each(['blue', 'black'] as const)('%s: the score hugs the name (gap under 1.5 cqw)', (id) => {
+    expect(STYLE_TOKENS[id].score.gap).toBeLessThanOrEqual(1.5);
   });
 });

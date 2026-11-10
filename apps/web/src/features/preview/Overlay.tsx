@@ -53,7 +53,7 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
     const longest = s.names.layout === 'stacked' ? [name, role ?? ''].sort((a, b) => b.length - a.length)[0]! : role ? `${name} ${role}` : name;
     const st = outlined(s, fitSize(longest, s.names.size, s.names.maxWidth), s.names.weight, s.names.strokeW);
     return (
-      <Abs top={s.names.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.names.size} nowrap testId={`name-${side}`}>
+      <div data-testid={`name-${side}`}>
         {s.names.layout === 'stacked' ? (
           <>
             <div data-line style={st}>{name}</div>
@@ -62,19 +62,21 @@ export function Overlay({ edl, styleId, t, hookColorIndex }: { edl: Edl; styleId
         ) : (
           <div data-line style={st}>{role ? `${name} ${role}` : name}</div>
         )}
-      </Abs>
+      </div>
     );
   };
   const hasPlayers = !!(edl.players.left || edl.players.right);
 
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      {nameBlock('left')}
-      {nameBlock('right')}
+      {/* Name and score are one column, so the score always sits right under the name (no gap when the role line is missing). */}
       {hasPlayers &&
         (['left', 'right'] as const).map((side) => (
-          <Abs key={side} top={s.score.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.score.size} nowrap testId={`score-${side}`}>
-            <span style={outlined(s, s.score.size, s.score.weight, s.score.strokeW)}>{o.score[side]}</span>
+          <Abs key={side} top={s.names.top} x={side === 'left' ? s.names.xLeft : s.names.xRight} size={s.names.size} nowrap testId={`player-${side}`}>
+            {nameBlock(side)}
+            <div data-testid={`score-${side}`} style={{ marginTop: `${s.score.gap}cqw`, fontSize: `${s.score.size}cqw`, lineHeight: 1.12 }}>
+              <span style={outlined(s, s.score.size, s.score.weight, s.score.strokeW)}>{o.score[side]}</span>
+            </div>
           </Abs>
         ))}
 

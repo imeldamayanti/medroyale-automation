@@ -27,7 +27,7 @@ The branches are stacked; each one builds on the previous, and none is merged:
 | `feat/real-upload-caption-edit` | real file upload + hand-editable captions/questions |
 | `feat/local-ai-engine` (**HEAD, latest**) | local AI engine, transcript-first hooks, exact Instagram safe zone |
 
-There are 121 tests, all passing: contracts 35, engine 17, web 69. `pnpm build` is clean.
+There are 159 tests, all passing: contracts 51, engine 33, web 75. `pnpm build` is clean.
 
 ## Run it
 
@@ -68,9 +68,11 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
     1. ffprobe the duration;
     2. ffmpeg to a 16 kHz wav;
     3. whisper.cpp `-ojf` transcript;
-    4. ffmpeg frames every ~6 s (max 24, 360 px);
-    5. `claude -p` with `--json-schema` (`src/schema.ts`), model `claude-opus-5-5`, effort `medium`, `--allowedTools Read --add-dir <frames>`, isolated with `--setting-sources project --strict-mcp-config --disable-slash-commands --no-session-persistence`.
+    4. ffmpeg frames every ~6 s (max 12) tiled into ONE contact sheet image (`frames/sheet.jpg`), so Claude reads one image, not one per frame;
+    5. `claude -p` with `--json-schema` (`src/schema.ts`), model `claude-sonnet-5-5` (override with `CLAUDE_MODEL`), effort `medium`, `--allowedTools Read --add-dir <frames>`, isolated with `--setting-sources project --strict-mcp-config --disable-slash-commands --no-session-persistence`.
   - `src/claude.ts` exposes a `Brain` interface, so it can be swapped for the Anthropic API SDK later (`CLAUDE_AUTH=oauth|api_key` is the plan).
+  - Transcript is cleaned first (`cleanTranscript`: filler words, nothing before the cut). The model writes only `BrainOutputSchema`; `finalizeAnalysis` (contracts) then sets `trimIn` (question 1 start minus 0.3 s) and `trimOut`, strips fillers from captions, and derives `scoreEvents` and `sfx` from the verdicts. Turns, tokens and cost of each run are saved as `usage` in `status.json`.
+  - Cache (`src/cache.ts`, `.data/cache/<sha256 of the video bytes>/`): the whisper transcript is saved per video, and Claude's answer per exact prompt, so running the same video again (even renamed) costs no whisper and no tokens. `POST .../analyze` with `"fresh": true` asks Claude again. `status.json` has `cache: { transcript, analysis }`.
   - One job runs at a time. A job that was mid-run when the engine started is marked failed (`src/stale.ts`).
   - Routes:
 
@@ -108,17 +110,20 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 
 1. **D: render MP4.** Build HyperFrames templates (Blue/Black) that read the `Edl` and render 1080×1920 with audio ≤ 128 kbps (the Instagram API limit). The browser overlay in `apps/web/src/features/preview/{Overlay,styles}.ts` is the visual spec. Imelda's rule: show an HTML preview first, she reviews, then render.
 2. **Persist web data** (local JSON via the engine, or start the Sheet adapter) so refresh does not lose videos.
-3. **Log Claude usage per run** (`usage`, `num_turns`, `total_cost_usd` from the CLI JSON) into `status.json` and show it.
+3. **Show Claude usage per run** in the UI (it is already saved as `usage` in `status.json`) and compare a run before/after the token cuts.
 4. **Measure accuracy (T23).** Compare engine output to captions Aamir already made, then decide where manual checks are mandatory.
 5. **Make "Ask for a change" real.** Today it only logs. It should send a revision request to the engine.
 6. Build the intro card, end-card bracket, MedRoyale logo, £100 badge and "Powered by MedRoyale" tagline.
 7. Backend tickets from the plan: T09–T12 (Sheet, Drive, login, Worker), T04/T05/T18 (AI and render on GitHub Actions), T10–T11 (Notion migration, daily insights sync), T17, T19–T20 (posting; Aamir must decide about two posters on one account), T21–T22, then Cloudflare hosting.
 
+## Links from Imelda (2026-11-10)
+
+- GitHub repo (empty when checked, no remote added yet): https://github.com/imeldamayanti/medroyale-automation.git
+- Office Drive folder: https://drive.google.com/drive/folders/1YyH_fsbzNn6yhaKGLkVLc_Cxl1WNvVA9?usp=sharing (the service account must be added as a member before T09 can write to it)
+
 ## Waiting on Imelda or Aamir
 
-- GitHub repo link.
 - New Google Sheet link (office account).
-- Office Drive folder.
 - Question-bank access.
 - Aamir's decision about two posters on one account.
 

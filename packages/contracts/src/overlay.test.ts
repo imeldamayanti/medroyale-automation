@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureEdl } from './fixtures';
-import { overlayAt } from './overlay';
+import { firstFrameTime, overlayAt } from './overlay';
 
 describe('overlayAt', () => {
   it('shows the hook during the first 3.5 s', () => {
@@ -24,6 +24,22 @@ describe('overlayAt', () => {
     const o = overlayAt(fixtureEdl, 16);
     expect(o.caption).toBeNull();
     expect(o.placement).toBeNull();
+  });
+});
+
+describe('overlayAt after a cut', () => {
+  const cut = { ...fixtureEdl, trimIn: 20 };
+  it('counts the 3.5 s hook from where the video now starts, not from 0:00 of the raw file', () => {
+    expect(overlayAt(cut, 21).hookVisible).toBe(true);
+    expect(overlayAt(cut, 23.4).hookVisible).toBe(true);
+    expect(overlayAt(cut, 23.5).hookVisible).toBe(false);
+  });
+});
+
+describe('firstFrameTime', () => {
+  it('is half a second into the cut video, so the first frame shows question 1 and not the opening', () => {
+    expect(firstFrameTime({ ...fixtureEdl, trimIn: 19.7 })).toBeCloseTo(20.2, 5);
+    expect(firstFrameTime(fixtureEdl)).toBe(0.5);
   });
 });
 

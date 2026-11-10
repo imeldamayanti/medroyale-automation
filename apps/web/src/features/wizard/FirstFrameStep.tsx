@@ -1,3 +1,4 @@
+import { firstFrameTime } from '@mr/contracts';
 import { useState } from 'react';
 import { Button, Chip } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
@@ -22,7 +23,7 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
   return (
     <div className="wizard">
       <div className="stack" style={{ gap: 8, alignItems: 'center' }}>
-        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={0.5} showSafeZone={safe} />
+        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} />
         <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
       </div>
       <div className="stack">

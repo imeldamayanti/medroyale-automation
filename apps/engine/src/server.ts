@@ -45,7 +45,7 @@ const server = http.createServer(async (req, res) => {
       const pastHooks = Array.isArray(body.pastHooks)
         ? body.pastHooks.map((h: { text?: unknown; views?: unknown; retention3s?: unknown }) => ({ text: String(h.text ?? ''), views: Number(h.views ?? 0), retention3s: h.retention3s === undefined ? undefined : Number(h.retention3s) }))
         : [];
-      void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [], pastHooks });
+      void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [], pastHooks, fresh: body.fresh === true });
       return json(res, 202, { queued: true });
     }
 

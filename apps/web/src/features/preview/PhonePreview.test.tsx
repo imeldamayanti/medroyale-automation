@@ -1,6 +1,6 @@
 import { fixtureEdl } from '@mr/contracts';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { PhonePreview } from './PhonePreview';
 
 describe('PhonePreview', () => {
@@ -69,5 +69,54 @@ describe('PhonePreview player', () => {
   it('can draw the Instagram safe zone', () => {
     render(<PhonePreview edl={fixtureEdl} styleId="blue" showSafeZone />);
     expect(screen.getByTestId('safe-zone')).toBeInTheDocument();
+  });
+});
+
+describe('PhonePreview cut (the video starts at question 1)', () => {
+  const cut = { ...fixtureEdl, trimIn: 20, trimOut: 50 };
+  const setup = () => {
+    const { container } = render(<PhonePreview src="/x.mp4" edl={cut} styleId="blue" />);
+    return container.querySelector('video')!;
+  };
+
+  it('starts at the cut, not at 0:00', () => {
+    const v = setup();
+    fireEvent.loadedMetadata(v);
+    expect(v.currentTime).toBe(20);
+  });
+
+  it('jumps forward when playback is before the cut', () => {
+    const v = setup();
+    v.currentTime = 3;
+    fireEvent.timeUpdate(v);
+    expect(v.currentTime).toBe(20);
+  });
+
+  it('stops at the end of the cut and plays again from the start of it', () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const v = setup();
+    v.currentTime = 50.2;
+    fireEvent.timeUpdate(v);
+    expect(pause).toHaveBeenCalled();
+    fireEvent.play(v);
+    expect(v.currentTime).toBe(20);
+    pause.mockRestore();
+  });
+});
+
+describe('PhonePreview names and scores', () => {
+  it.each(['blue', 'black'] as const)('%s: each score sits in the same column as its player name, directly under it', (id) => {
+    render(<PhonePreview edl={fixtureEdl} styleId={id} time={13} />);
+    for (const side of ['left', 'right']) {
+      const column = screen.getByTestId(`player-${side}`);
+      expect(column).toContainElement(screen.getByTestId(`name-${side}`));
+      expect(column).toContainElement(screen.getByTestId(`score-${side}`));
+    }
+  });
+
+  it('a name without a role leaves no gap above the score (black style, one line)', () => {
+    render(<PhonePreview edl={{ ...fixtureEdl, players: { left: 'Dr Nikita', right: 'Dr Adesa' } }} styleId="black" time={13} />);
+    expect(screen.getByTestId('name-left').querySelectorAll('[data-line]')).toHaveLength(1);
+    expect(screen.getByTestId('player-left').children).toHaveLength(2);
   });
 });

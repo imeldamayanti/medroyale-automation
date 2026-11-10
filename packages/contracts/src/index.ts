@@ -6,3 +6,4 @@ export * from './fixtures';
 export * from './hookRules';
 export * from './overlay';
 export * from './analysis';
+export * from './transcript';

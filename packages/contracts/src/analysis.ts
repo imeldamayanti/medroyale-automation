@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CaptionSchema, QuestionSchema, SideSchema, type Edl } from './edl';
 import { findHookConflict, hookWordCount, MAX_HOOK_WORDS } from './hookRules';
+import { stripFillers } from './transcript';
 import type { Video } from './video';
 
 /**
@@ -22,6 +23,49 @@ export const AnalysisSchema = z
   })
   .strict();
 export type Analysis = z.infer<typeof AnalysisSchema>;
+
+/**
+ * What the model has to write. Everything that code can work out is left out so it costs no output tokens
+ * and cannot differ between runs: the cut points, the score and the sound effects (see finalizeAnalysis).
+ */
+export const BrainOutputSchema = AnalysisSchema.omit({ trimIn: true, trimOut: true, scoreEvents: true, sfx: true });
+export type BrainOutput = z.infer<typeof BrainOutputSchema>;
+
+/** The video starts this long before question 1's first word. */
+export const CUT_LEAD_S = 0.3;
+/** The video ends this long after the last caption or question. */
+export const CUT_TAIL_S = 1.5;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Turn the model's answer into the full analysis, deterministically:
+ * cut straight to question 1 (the opening is noise), drop filler words from captions,
+ * and derive score events and sound effects from the verdicts.
+ */
+export function finalizeAnalysis(out: BrainOutput, { durationS }: { durationS: number }): Analysis {
+  const trimIn = out.questions.length ? Math.max(0, round2(Math.min(...out.questions.map((q) => q.start)) - CUT_LEAD_S)) : 0;
+
+  const captions = out.captions
+    .filter((c) => c.start >= trimIn)
+    .map((c) => ({ ...c, text: stripFillers(c.text) || c.answer?.text || '' }))
+    .filter((c) => c.text.length > 0);
+  const questions = out.questions.filter((q) => q.start >= trimIn);
+
+  const ends = [...captions.map((c) => c.end), ...questions.map((q) => q.end)];
+  const trimOut = ends.length ? Math.min(durationS, round2(Math.max(...ends) + CUT_TAIL_S)) : durationS;
+
+  const answered = captions.filter((c) => c.answer);
+  return {
+    ...out,
+    trimIn,
+    trimOut,
+    questions,
+    captions,
+    scoreEvents: answered.filter((c) => c.answer!.verdict === 'correct').map((c) => ({ t: c.end, side: c.speaker })),
+    sfx: answered.map((c) => ({ t: c.end, kind: c.answer!.verdict })),
+    corrections: out.corrections.filter((x) => x.at >= trimIn),
+  };
+}
 
 export function analysisToEdl(a: Analysis, hookText: string): Edl {
   return {

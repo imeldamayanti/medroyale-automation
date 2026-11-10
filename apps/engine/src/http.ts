@@ -11,3 +11,10 @@ export function parseRange(header: string | undefined, size: number): { start: n
 export function frameInterval(durationS: number, every: number, max: number): number {
   return Math.max(every, Math.ceil(durationS / max));
 }
+
+/** One contact sheet: a tile every `step` seconds (at most `maxFrames`), `cols` per row, read left to right then top to bottom. */
+export function sheetPlan(durationS: number, every: number, maxFrames: number, cols: number) {
+  const step = frameInterval(durationS, every, maxFrames);
+  const count = Math.max(1, Math.ceil(durationS / step));
+  return { every: step, times: Array.from({ length: count }, (_, i) => i * step), cols, rows: Math.ceil(count / cols) };
+}
