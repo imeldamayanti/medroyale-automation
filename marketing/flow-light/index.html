@@ -13,7 +13,7 @@
 
       :root { --bg: #343cc6; --primary-hi: #bcd2ff; --green: #16a34a; --ink: #f5f6fb; --muted: #a3a9c9; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #3e45c5; }
       #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: "Hanken", sans-serif; color: var(--ink); }
 
       /* background */
@@ -318,8 +318,8 @@
         <div data-hf-id="hf-q5xx" class="fcard" id="card1" style="left:740px;top:1445px;--a:#8d99b3;--b:#eef2f8;--g:rgba(223,230,242,.5)"><div data-hf-id="hf-3mdf" class="art" style="background-image:url(assets/endcards/c1.jpg)"></div><div data-hf-id="hf-tawi" class="lab">YOU WIN</div><i data-hf-id="hf-p6za" class="fl"></i></div>
         <div data-hf-id="hf-hsca" class="fcard" id="card2" style="left:740px;top:185px;--a:#b58300;--b:#ffd35a;--g:rgba(255,211,90,.6)"><div data-hf-id="hf-vgoq" class="art" style="background-image:url(assets/endcards/c2.jpg)"></div><div data-hf-id="hf-boyf" class="lab">HISTORY</div><i data-hf-id="hf-plab" class="fl"></i></div>
         <div data-hf-id="hf-qm84" class="fcard" id="card3" style="left:60px;top:1445px;--a:#0a6f94;--b:#7ce7ff;--g:rgba(124,231,255,.65)"><div data-hf-id="hf-7g91" class="art" style="background-image:url(assets/endcards/c3.jpg)"></div><div data-hf-id="hf-8p9s" class="lab">FLASHCARDS</div><i data-hf-id="hf-pzlc" class="fl"></i></div>
-        <div data-hf-id="hf-iktm" class="fcard" id="card4" style="left:10px;top:815px;--a:#c9773f;--b:#f0b07a;--g:rgba(230,163,107,.6)"><div data-hf-id="hf-c3ek" class="art" style="background-image:url(assets/endcards/c4.jpg)"></div><div data-hf-id="hf-zfac" class="lab">REVIEW MODE</div><i data-hf-id="hf-n7g5" class="fl"></i></div>
-        <div data-hf-id="hf-e51a" class="fcard" id="card5" style="left:790px;top:815px;--a:#8d99b3;--b:#eef2f8;--g:rgba(223,230,242,.5)"><div data-hf-id="hf-1id3" class="art" style="background-image:url(assets/endcards/c5.jpg)"></div><div data-hf-id="hf-cbw8" class="lab">TEXTBOOKS</div><i data-hf-id="hf-nlr6" class="fl"></i></div>
+        <div data-hf-id="hf-iktm" class="fcard" id="card4" style="left:56px;top:815px;--a:#c9773f;--b:#f0b07a;--g:rgba(230,163,107,.6)"><div data-hf-id="hf-c3ek" class="art" style="background-image:url(assets/endcards/c4.jpg)"></div><div data-hf-id="hf-zfac" class="lab">REVIEW MODE</div><i data-hf-id="hf-n7g5" class="fl"></i></div>
+        <div data-hf-id="hf-e51a" class="fcard" id="card5" style="left:744px;top:815px;--a:#8d99b3;--b:#eef2f8;--g:rgba(223,230,242,.5)"><div data-hf-id="hf-1id3" class="art" style="background-image:url(assets/endcards/c5.jpg)"></div><div data-hf-id="hf-cbw8" class="lab">TEXTBOOKS</div><i data-hf-id="hf-nlr6" class="fl"></i></div>
         <div data-hf-id="hf-jthq" class="fcard" id="card6" style="left:400px;top:115px;--a:#b58300;--b:#ffd35a;--g:rgba(255,211,90,.6)"><div data-hf-id="hf-oxke" class="art" style="background-image:url(assets/endcards/c6.jpg)"></div><div data-hf-id="hf-2jo5" class="lab">LEADERBOARDS</div><i data-hf-id="hf-o027" class="fl"></i></div>
         <div data-hf-id="hf-42hs" class="fcard" id="card7" style="left:400px;top:1515px;--a:#0a6f94;--b:#7ce7ff;--g:rgba(124,231,255,.65)"><div data-hf-id="hf-s3yh" class="art" style="background-image:url(assets/endcards/c7.jpg)"></div><div data-hf-id="hf-n7ix" class="lab">BADGES</div><i data-hf-id="hf-oed8" class="fl"></i></div>
         <div data-hf-id="hf-8h2s" id="lg-glow"></div>
@@ -494,8 +494,22 @@ gsap.set("#glare", { x: -172, y: -376 });
       const tl = gsap.timeline({ paused: true });
       const W = 402, SC = 1.4502, CX = 201, CY = 437, PX = 539.5, PY = 1145.5;
 
-      // camera — frame screen point (sx, sy) at stage (540, ty) with zoom s
-      const camState = (sx, sy, s, ty = 1145.5) => ({ scale: s, x: 540 - PX - (sx - CX) * SC * s, y: ty - PY - (sy - CY) * SC * s });
+      // v6 web-desktop: the whole phone must stay inside the 1080x1920 frame (the website
+      // shows this video with object-contain), so every camera state is clamped here.
+      // FRAME_TOP ≈ bottom of the caption text, FRAME_BOTTOM leaves 40px under the phone.
+      const PHW = 303.5, PHH = 645.5;                       // half of #phone (607 x 1291)
+      const FRAME_TOP = 330, FRAME_BOTTOM = 1920 - 40, FRAME_SIDE = 16;
+      const S_MAX = Math.min((FRAME_BOTTOM - FRAME_TOP) / (2 * PHH), (1080 - 2 * FRAME_SIDE) / (2 * PHW)); // ≈ 1.2
+      const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+      const fitCam = ({ scale, x, y }) => {
+        const s = Math.min(scale, S_MAX);
+        const cx = clamp(PX + x, FRAME_SIDE + PHW * s, 1080 - FRAME_SIDE - PHW * s);
+        const cy = clamp(PY + y, FRAME_TOP + PHH * s, FRAME_BOTTOM - PHH * s);
+        return { scale: s, x: cx - PX, y: cy - PY };
+      };
+
+      // camera — frame screen point (sx, sy) at stage (540, ty) with zoom s, then fit to the frame
+      const camState = (sx, sy, s, ty = 1145.5) => fitCam({ scale: s, x: 540 - PX - (sx - CX) * SC * s, y: ty - PY - (sy - CY) * SC * s });
       const cam = (sx, sy, s, t, d, ease = "power3.inOut", ty) => { tl.to("#phone", Object.assign(camState(sx, sy, s, ty), { duration: d, ease }), t); };
       const camWide = (t, d, ease = "expo.out") => tl.to("#phone", { scale: 1, x: 0, y: 0, duration: d, ease }, t);
       // screen px → stage px for a given camera state
@@ -666,7 +680,7 @@ gsap.set("#glare", { x: -172, y: -376 });
 
       // ===== Steps 05–11 (release 6): helpers + initial states here; the steps themselves are written after Steps 12–End (they need the +4.0s shift)
       const HC = (sx, sy) => camState(sx, sy, 1.3, 1250);
-      const WIDE = { scale: 1.1, x: 0, y: 60 };
+      const WIDE = fitCam({ scale: 1.1, x: 0, y: 60 });
       const camTo = (c, t, d = 0.55, ease = "power2.inOut") => tl.to("#phone", Object.assign({}, c, { duration: d, ease }), t);
       const pop = (from, to, t, d = 0.36) => {
         tl.set(to, { opacity: 1, x: -W * 0.3, filter: "brightness(0.45)" }, t);
@@ -773,7 +787,7 @@ gsap.set("#glare", { x: -172, y: -376 });
       camTo(WIDE, 46.35, 0.55);
       const C17 = camState(201, 311, 1.5, 1150);
       tl.to("#phone", Object.assign({}, C17, { duration: 0.5, ease: "power2.inOut" }), 47.25);
-      const [bgx, bgy] = toStage(6, 278, C17), bgs = SC * 1.5, BL = 3.2;
+      const [bgx, bgy] = toStage(6, 278, C17), bgs = SC * C17.scale, BL = 3.2;
       tl.set("#bo-badges", { x: bgx, y: bgy, scale: bgs, opacity: 1 }, 47.85);
       tl.to("#stage", { filter: "brightness(0.5)", duration: 0.3 }, 47.85);
       tl.to("#bo-badges", { x: 540 - 107 * BL, y: 985 - 33 * BL, scale: BL, duration: 0.5, ease: "back.out(1.3)" }, 47.85);
@@ -855,7 +869,7 @@ gsap.set("#glare", { x: -172, y: -376 });
       const shake = (t, amp, n) => tl.fromTo(["#tiers", "#fin"], { x: 0, y: 0 }, { x: amp, y: -amp * 0.7, duration: 0.035, repeat: n, yoyo: true, ease: "none", immediateRender: false }, t);
 
       // 8 feature cards slam in, one every 0.1s, alternating around the core
-      const CARDS = [[200, 370, -9], [880, 1630, -9], [880, 370, 9], [200, 1630, 9], [150, 1000, -13], [930, 1000, 13], [540, 300, 0], [540, 1700, 0]];
+      const CARDS = [[200, 370, -9], [880, 1630, -9], [880, 370, 9], [200, 1630, 9], [196, 1000, -13], [884, 1000, 13], [540, 300, 0], [540, 1700, 0]];
       CARDS.forEach(([cx, cy, rot], k) => {
         const t = 51.6 + k * 0.1, dx = cx - 540, dy = cy - 1000, len = Math.hypot(dx, dy) || 1, id = "#card" + k;
         tl.fromTo(id, { x: dx / len * 700, y: dy / len * 700, scale: 1.9, rotation: rot * 4, opacity: 0 },

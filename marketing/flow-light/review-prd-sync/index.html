@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review PRD sync: A1 sampai A3</title>
+<style>
+@font-face{font-family:"InterL";src:url("../assets/fonts/inter-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"InterL";src:url("../assets/fonts/inter-500.woff2") format("woff2");font-weight:500}
+:root{--bg:#101322;--ink:#e8ecff;--mute:#9aa3c7;--line:#262b45;--warn:#2a2410;--warnline:#8a6d12}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px 16px 64px}
+main{max-width:1180px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 8px;max-width:820px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#1b2140;border:1px solid var(--line);color:var(--mute);margin-right:6px}
+.row{padding:22px 0;border-top:1px solid var(--line)}
+.row h2{font-size:17px;margin:0 0 4px}
+.src{color:var(--mute);font-size:13px;margin:0 0 14px;max-width:820px}
+.figs{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--mute);margin-top:6px;max-width:360px}
+.phone{width:360px;height:783px;overflow:hidden;border-radius:10px;background:#fff;position:relative}
+.stage{position:absolute;left:0;top:0;width:804px;height:1748px;transform:scale(.4478);transform-origin:0 0}
+.stage img.base{position:absolute;left:0;top:0;width:804px;height:1748px;display:block}
+.p{position:absolute;background:#fff;font-family:"InterL",system-ui,sans-serif;color:#121218;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+.p.l{justify-content:flex-start}
+.blue{background:#2b3bcd}
+.bd{position:absolute;width:143px;height:143px;object-fit:contain}
+.note{max-width:340px}
+.note p{margin:0 0 8px}
+.warn{background:var(--warn);outline:1px solid var(--warnline);padding:10px 12px;border-radius:8px;font-size:13px}
+ul{padding-left:18px;margin:6px 0}
+code{background:#1b2140;padding:1px 5px;border-radius:4px}
+@media(max-width:820px){.phone{width:100%;height:auto;aspect-ratio:804/1748}.stage{transform:none;width:100%;height:100%}}
+</style>
+<main>
+<h1>PRD sync: tiga koreksi pasti (A1 sampai A3)</h1>
+<p class="sub">Preview statis dari <code>PRD-SYNC.md</code>. Kiri = video v6 sekarang, kanan = usulan revisi. Teks di kanan ditempel pakai HTML di atas PNG yang sama, jadi bentuknya mendekati tapi belum jadi PNG baru. <b>Belum ada MP4 yang dirender dan belum ada file komposisi yang diubah.</b></p>
+<p class="sub"><span class="tag">Step 05</span><span class="tag">Step 17</span><span class="tag">sumber: PRD Stats and badges, Sharing and mentions</span></p>
+
+<section class="row"><p class="warn" style="max-width:820px"><b>Koreksi:</b> A1 dan A2 di halaman ini memakai <code>profile-ik.png</code>, versi lama yang <b>tidak dipakai komposisi</b>. Komposisi memakai <code>profile-m.png</code>, yang sudah punya badge Cardiology dan kartu Stats selebar layar. Jadi A1 tidak berlaku, dan A2 sudah dikerjakan langsung di <code>profile-m.png</code> (satu baris, ukuran font asli). A3 (comment) memakai gambar yang benar.</p></section>
+
+<section class="row" id="a1">
+<h2>A1. Step 17: badge Neurology → Cardiology</h2>
+<p class="src">PRD: badge streak cuma live untuk Cardiology, Respiratory, Gastroenterology. Badge Cardiology sudah dipakai di Step 18 (Stone sampai Diamond), jadi Step 17 dan 18 nyambung.</p>
+<div class="figs">
+<figure><div class="phone"><div class="stage"><img class="base" src="../assets/figma-light/profile-ik.png" alt="Profile sekarang"></div></div>
+<figcaption>Sekarang: tiga badge Neurology di banner "The Conqueror"</figcaption></figure>
+<figure><div class="phone"><div class="stage">
+<img class="base" src="../assets/figma-light/profile-ik.png" alt="">
+<div class="p blue" style="left:30px;top:614px;width:420px;height:76px"></div>
+<div class="p" style="left:30px;top:690px;width:420px;height:62px"></div>
+<img class="bd" src="../assets/tiers/gold.png" style="left:24px;top:606px" alt="Cardiology gold">
+<img class="bd" src="../assets/tiers/silver.png" style="left:160px;top:606px" alt="Cardiology silver">
+<img class="bd" src="../assets/tiers/diamond.png" style="left:298px;top:606px" alt="Cardiology diamond">
+</div></div>
+<figcaption>Usulan: Cardiology Gold, Silver, Diamond dari <code>assets/tiers/</code>. Posisi dan urutan sama dengan yang lama.</figcaption></figure>
+<div class="note">
+<p class="warn"><b>Perlu dicek:</b> badge asli di app per specialty punya tampilan sendiri (frame Figma tab Badges belum ada, lihat <code>SCENES.md</code> §13 poin 3). Gambar Cardiology di sini aset promo yang sama dengan Step 18, bukan frame Figma.</p>
+<p>Tanya Aamir (F3): Cardiology boleh jadi pengganti? Kalau lebih suka Respiratory atau Gastro, aset badge-nya belum ada di folder ini.</p>
+</div>
+</div>
+</section>
+
+<section class="row" id="a2">
+<h2>A2. Step 17: label Stats jadi "win streak"</h2>
+<p class="src">PRD Stats and badges (UI Notes): tab Stats pakai "Current win streak" dan "Best win streak", di profil sendiri, profil teman, dan profil leaderboard. Bukan "Current streak".</p>
+<div class="figs">
+<figure><div class="phone"><div class="stage"><img class="base" src="../assets/figma-light/profile-ik.png" alt="Stats sekarang"></div></div>
+<figcaption>Sekarang: "Current streak" dan "Best streak"</figcaption></figure>
+<figure><div class="phone"><div class="stage">
+<img class="base" src="../assets/figma-light/profile-ik.png" alt="">
+<div class="p" style="left:44px;top:812px;width:212px;height:44px;font:500 22px/1 'InterL',system-ui">Current win streak</div>
+<div class="p" style="left:548px;top:812px;width:212px;height:44px;font:500 22px/1 'InterL',system-ui">Best win streak</div>
+</div></div>
+<figcaption>Opsi 1: font label dikecilkan jadi 22px supaya muat satu baris di kartu. "W/L Ratio" tetap 27px, jadi ukurannya sedikit beda.</figcaption></figure>
+<figure><div class="phone"><div class="stage">
+<img class="base" src="../assets/figma-light/profile-ik.png" alt="">
+<div class="p" style="left:44px;top:806px;width:212px;height:57px;font:500 27px/1 'InterL',system-ui;flex-direction:column">Current<br>win streak</div>
+<div class="p" style="left:548px;top:806px;width:212px;height:57px;font:500 27px/1 'InterL',system-ui;flex-direction:column">Best<br>win streak</div>
+</div></div>
+<figcaption>Opsi 2: font tetap 27px, label jadi dua baris. Angka (18 dan 39) hampir menempel ke label.</figcaption></figure>
+</div>
+<div class="note" style="margin-top:12px"><p>Rekomendasi: Opsi 1 (satu baris). Kalau mau semua label sama kecil, tinggal kecilin ketiganya ke 22px.</p></div>
+</section>
+
+<section class="row" id="a3">
+<h2>A3. Step 05: hapus mention @imeldaa di comment</h2>
+<p class="src">PRD Sharing and mentions (Backend Notes): "The app does not show mentions yet". PRD Notification and tracking asks: "Comment mentions are not in the app yet". Mention di video datang dari frame Figma Release 6, bukan dari PRD. Dua balasan ikhsansdq pakai mention.</p>
+<div class="figs">
+<figure><div class="phone"><div class="stage"><img class="base" src="../assets/figma-light/comm-open.png" alt="Comments sekarang"></div></div>
+<figcaption>Sekarang: dua balasan diawali @imeldaa (biru)</figcaption></figure>
+<figure><div class="phone"><div class="stage">
+<img class="base" src="../assets/figma-light/comm-open.png" alt="">
+<div class="p l" style="left:190px;top:912px;width:552px;height:46px;font:400 27px/1 'InterL',system-ui;color:#2e2e2e;padding-left:6px;box-sizing:border-box">this is so helpful, thank you</div>
+<div class="p l" style="left:198px;top:1264px;width:548px;height:44px;font:400 27px/1 'InterL',system-ui;color:#2e2e2e;padding-left:6px;box-sizing:border-box">yeah, iron overload can cause a</div>
+</div></div>
+<figcaption>Usulan: tanpa @. Baris kedua balasan kedua ("cardiomyopathy") tidak berubah.</figcaption></figure>
+<div class="note">
+<p class="warn"><b>Perlu dicek:</b> font tempelan ini Inter lokal. Hasil di PNG final harus dicocokkan lagi (ukuran dan warna teks balasan).</p>
+<p>Kasih tahu bos (F4): frame Figma Release 6-nya masih menampilkan mention, sedangkan app belum. Kalau bos mau mention tetap tampil karena fitur itu segera rilis, A3 dibatalkan.</p>
+</div>
+</div>
+</section>
+
+<section class="row">
+<h2>Belum dikerjakan</h2>
+<ul>
+<li><b>B1–B4</b> (banner PAX di Home, tab Monthly, tagline end card, banner "games left"): nunggu keputusan Aamir.</li>
+<li><b>C</b> (kartu share Result, pop-up notifikasi, Share button, Review dialogue, Settings Time/Difficulty): belum ada desain Figma.</li>
+<li>Kalau A1–A3 disetujui: ganti PNG di <code>assets/figma-light/</code> (<code>profile-ik.png</code>, <code>comm-open.png</code>), lalu <code>npm run check</code>, lalu satu preview HTML lagi sebelum render.</li>
+</ul>
+</section>
+</main>
