@@ -1,62 +1,63 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=2560, height=1440">
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
-      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
-      #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+      /* layout stays 1920x1080; zoom renders it at 2560x1440 so the phone screen keeps its detail */
+      html, body { width: 2560px; height: 1440px; overflow: hidden; background: #000; }
+      #root { position: relative; zoom: 1.3333333; width: 1920px; height: 1080px; overflow: hidden; }
+      #scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
       /* screen recording sits UNDER the 3D canvas and shows through the screen opening */
       #screen { position: absolute; left: 0; top: 0; width: 886px; height: 1920px;
         transform-origin: 0 0; background: #000; clip-path: inset(0 round 119px); }
-      #c3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #c3d { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
     </style>
     <script type="importmap">
       { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
     </script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="9" data-width="1920" data-height="1080">
-      <svg id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-allow-overflow>
-        <defs>
-          <radialGradient id="top" gradientUnits="userSpaceOnUse" cx="1780" cy="-120" r="1750">
-            <stop offset="0" stop-color="#7a7b80"/><stop offset=".22" stop-color="#55565a"/>
-            <stop offset=".5" stop-color="#34353a"/><stop offset=".8" stop-color="#1f2022"/><stop offset="1" stop-color="#151617"/>
-          </radialGradient>
-          <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="900" y2="700">
-            <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" gradientTransform="translate(0,178) scale(1,100)">
-            <stop offset="0" stop-color="#2a2b2e"/><stop offset=".08" stop-color="#18191b"/><stop offset="1" stop-color="#060607"/>
-          </linearGradient>
-          <linearGradient id="floor" gradientUnits="userSpaceOnUse" x1="200" y1="280" x2="700" y2="1080">
-            <stop offset="0" stop-color="#17181a"/><stop offset=".5" stop-color="#0a0a0b"/><stop offset="1" stop-color="#030304"/>
-          </linearGradient>
-          <radialGradient id="vig" cx=".55" cy=".45" r=".8">
-            <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
-          </radialGradient>
-          <filter id="grain" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/>
-            <feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .12 0"/>
+    <div data-hf-id="hf-z09u" id="root" data-composition-id="main" data-no-timeline="" data-start="0" data-duration="9" data-width="2560" data-height="1440">
+      <svg data-hf-id="hf-26f1" id="scene" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-allow-overflow="">
+        <defs data-hf-id="hf-mh0t">
+          <radialgradient data-hf-id="hf-dfbq" id="top" gradientUnits="userSpaceOnUse" cx="1780" cy="-120" r="1750">
+            <stop data-hf-id="hf-rsm3" offset="0" stop-color="#7a7b80" /><stop data-hf-id="hf-4jmn" offset=".22" stop-color="#55565a" />
+            <stop data-hf-id="hf-f0dk" offset=".5" stop-color="#34353a" /><stop data-hf-id="hf-7fkx" offset=".8" stop-color="#1f2022" /><stop data-hf-id="hf-q3jk" offset="1" stop-color="#151617" />
+          </radialgradient>
+          <lineargradient data-hf-id="hf-k4c2" id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="900" y2="700">
+            <stop data-hf-id="hf-bt9y" offset="0" stop-color="#000" stop-opacity=".45" /><stop data-hf-id="hf-slqe" offset="1" stop-color="#000" stop-opacity="0" />
+          </lineargradient>
+          <lineargradient data-hf-id="hf-bu6j" id="side" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1" gradientTransform="translate(0,178) scale(1,100)">
+            <stop data-hf-id="hf-mcpk" offset="0" stop-color="#2a2b2e" /><stop data-hf-id="hf-nwm6" offset=".08" stop-color="#18191b" /><stop data-hf-id="hf-y6sk" offset="1" stop-color="#060607" />
+          </lineargradient>
+          <lineargradient data-hf-id="hf-5lis" id="floor" gradientUnits="userSpaceOnUse" x1="200" y1="280" x2="700" y2="1080">
+            <stop data-hf-id="hf-6a2l" offset="0" stop-color="#17181a" /><stop data-hf-id="hf-w7ib" offset=".5" stop-color="#0a0a0b" /><stop data-hf-id="hf-y4s7" offset="1" stop-color="#030304" />
+          </lineargradient>
+          <radialgradient data-hf-id="hf-kb86" id="vig" cx=".55" cy=".45" r=".8">
+            <stop data-hf-id="hf-na1d" offset=".55" stop-color="#000" stop-opacity="0" /><stop data-hf-id="hf-rxn6" offset="1" stop-color="#000" stop-opacity=".55" />
+          </radialgradient>
+          <filter data-hf-id="hf-etd3" id="grain" x="0" y="0" width="100%" height="100%">
+            <feturbulence data-hf-id="hf-4ktq" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" />
+            <fecolormatrix data-hf-id="hf-vgba" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .12 0" />
           </filter>
         </defs>
-        <rect width="1920" height="1080" fill="url(#floor)"/>
-        <polygon points="0,178 1920,1165 1920,1265 0,278" fill="url(#side)"/>
-        <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#top)"/>
-        <polygon points="0,178 1920,1165 1920,0 0,0" fill="url(#shade)"/>
-        <line x1="0" y1="179" x2="1920" y2="1166" stroke="#9a9ba1" stroke-opacity=".7" stroke-width="2"/>
-        <polygon points="0,181 1920,1168 1920,1180 0,193" fill="#8a8b90" opacity=".08"/>
-        <ellipse cx="1330" cy="430" rx="620" ry="420" fill="#a9aab0" opacity=".10" style="mix-blend-mode:screen;filter:blur(60px)"/>
-        <rect width="1920" height="1080" filter="url(#grain)" style="mix-blend-mode:soft-light"/>
-        <rect width="1920" height="1080" fill="url(#vig)"/>
+        <rect data-hf-id="hf-kcgl" width="1920" height="1080" fill="url(#floor)" />
+        <polygon data-hf-id="hf-lx1c" points="0,178 1920,1165 1920,1265 0,278" fill="url(#side)" />
+        <polygon data-hf-id="hf-isr7" points="0,178 1920,1165 1920,0 0,0" fill="url(#top)" />
+        <polygon data-hf-id="hf-a6d9" points="0,178 1920,1165 1920,0 0,0" fill="url(#shade)" />
+        <line data-hf-id="hf-zfu2" x1="0" y1="179" x2="1920" y2="1166" stroke="#9a9ba1" stroke-opacity=".7" stroke-width="2" />
+        <polygon data-hf-id="hf-cc3a" points="0,181 1920,1168 1920,1180 0,193" fill="#8a8b90" opacity=".08" />
+        <ellipse data-hf-id="hf-cvft" cx="1330" cy="430" rx="620" ry="420" fill="#a9aab0" opacity=".10" style="mix-blend-mode:screen;filter:blur(60px)" />
+        <rect data-hf-id="hf-wxem" width="1920" height="1080" filter="url(#grain)" style="mix-blend-mode:soft-light" />
+        <rect data-hf-id="hf-gush" width="1920" height="1080" fill="url(#vig)" />
       </svg>
 
-      <video id="screen" class="clip" src="screen.mp4" muted playsinline
+      <video id="screen" class="clip" src="screen-lb.mp4" muted playsinline
              data-start="0" data-duration="9" data-track-index="1"></video>
 
-      <canvas id="c3d" width="1920" height="1080" data-layout-allow-occlusion></canvas>
+      <canvas data-hf-id="hf-xjaq" id="c3d" width="1920" height="1080" data-layout-allow-occlusion=""></canvas>
     </div>
 
     <script type="module">
@@ -65,7 +66,7 @@
       // iPhone 17: 149.6 x 71.5 x 8.25 mm, screen 66.9 x 145.4 mm. Units = mm.
       const W = 71.5, H = 149.6, D = 8.25, R = 11.2, SW = 66.9, SH = 145.4, SR = 9.0;
       // placement fitted to the reference frame (see videos/iphone-hero/phone3d.js)
-      const V = { px: 0, pz: 6.1, yaw: 4.9, dist: 325.6, pitch: 67.2, fov: 29.5 };
+      const V = { px: 50.5, pz: 6.1, yaw: 4.9, dist: 325.6, pitch: 67.2, fov: 29.5 };
 
       const rr = (w, h, r) => {
         const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
@@ -78,7 +79,7 @@
       };
 
       const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("c3d"), antialias: true, alpha: true });
-      renderer.setPixelRatio(1);
+      renderer.setPixelRatio(4 / 3);
       renderer.setSize(1920, 1080, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NoToneMapping;
