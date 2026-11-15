@@ -3,7 +3,7 @@ import { Banner, Button, Card, CardHeader, Icon, Segmented, StatusChip } from '.
 import { formatPostTime, isoToUkWall, ukWallToIso } from '../../lib/time';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
-import type { StepProps } from './types';
+import { PLAYER_W, type StepProps } from './types';
 import { useApprove } from './useApprove';
 
 export function ScheduleStep({ video, readOnly, onDone }: StepProps) {
@@ -17,7 +17,7 @@ export function ScheduleStep({ video, readOnly, onDone }: StepProps) {
     <div className="wiz">
       {video.edl && (
         <Card className="pcard">
-          <PhonePreview src={video.src} poster={video.poster} edl={video.edl} styleId={video.styleId} width={360} />
+          <PhonePreview src={video.src} poster={video.poster} edl={video.edl} styleId={video.styleId} width={PLAYER_W} />
           <div className="row sb" style={{ width: '100%' }}>
             <span className="label">Approved edit</span>
             <span className="locked-chip">{STYLE_TOKENS[video.styleId].name} style</span>

@@ -4,7 +4,7 @@ import { Banner, Button, Card, CardHeader, Chip, Icon, StatusChip, Switch } from
 import { useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
-import type { StepProps } from './types';
+import { PLAYER_W, type StepProps } from './types';
 import { useApprove } from './useApprove';
 
 const COLOR_NAMES = ['Colour 1', 'Colour 2', 'Colour 3', 'Colour 4'];
@@ -24,7 +24,7 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
   return (
     <div className="wiz">
       <Card className="pcard">
-        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} width={360} />
+        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} width={PLAYER_W} />
         <div className="row sb" style={{ width: '100%' }}>
           <span className="label">Still at 0.5 s · 1080 × 1920</span>
           <StatusChip tone="info" icon="eye">First frame</StatusChip>

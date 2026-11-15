@@ -5,7 +5,7 @@ import { analyzeBody } from '../../data/analyzeBody';
 import { engine, type EngineStatus } from '../../data/engine';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
-import type { StepProps } from './types';
+import { PLAYER_W, type StepProps } from './types';
 
 export const POLL_MS = 1500;
 
@@ -75,7 +75,7 @@ export function AnalyzingStep({ video, onChange }: StepProps) {
   return (
     <div className="wiz">
       <Card className="pcard">
-        <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} width={360} />
+        <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} width={PLAYER_W} />
         <div className="stack" style={{ gap: 4, width: '100%' }}>
           <span className="b6">{video.episode}</span>
           <span className="cap muted">{STYLE_TOKENS[video.styleId].name} style</span>

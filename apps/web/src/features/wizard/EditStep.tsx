@@ -5,7 +5,7 @@ import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
 import { blankEdl, fakeEditRun, stepDelay } from './fakeEditRun';
 import { CaptionEditor } from './CaptionEditor';
-import type { StepProps } from './types';
+import { PLAYER_W, type StepProps } from './types';
 import { useApprove } from './useApprove';
 
 
@@ -48,7 +48,7 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
   return (
     <div className="wiz">
       <Card className="pcard">
-        <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} showSafeZone={safe} width={360} />
+        <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} showSafeZone={safe} width={PLAYER_W} />
         <div className="row sb" style={{ width: '100%' }}>
           <span className="label">Live preview</span>
           <span className="locked-chip">{STYLE_TOKENS[video.styleId].name} style</span>
