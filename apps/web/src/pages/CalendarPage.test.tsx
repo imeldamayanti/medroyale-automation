@@ -9,6 +9,7 @@ describe('CalendarPage', () => {
     renderWithData(<CalendarPage />, { source: new MockDataSource({ latencyMs: 30 }) });
     expect(screen.getByText('Loading…')).toBeInTheDocument();
     expect(screen.queryByText('Nothing scheduled yet.')).not.toBeInTheDocument();
-    expect(await screen.findByText('The final. F1 vs F3 for £100.')).toBeInTheDocument();
+    // The hook shows on the timeline bar and in the "This week" table.
+    expect((await screen.findAllByText('The final. F1 vs F3 for £100.')).length).toBeGreaterThan(0);
   });
 });

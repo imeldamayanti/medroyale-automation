@@ -1,43 +1,79 @@
 import { fixtureEdl, type StyleId } from '@mr/contracts';
-import { Card, SectionLabel, StatusChip } from '../components/ui';
+import { Card, CardHeader, Icon, SectionLabel, StatusChip } from '../components/ui';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
 
 /** A frame in each reference reel where a question is on screen (local file samples/ref-<style>.mp4, not in git). */
 const REF_TIME: Record<StyleId, number> = { blue: 9, black: 15 };
+const REEL: Record<StyleId, string> = { blue: 'DVV3D81DHUB', black: 'DV1bJFyjDOt' };
 
 export function StylesPage() {
+  const ids = Object.keys(STYLE_TOKENS) as StyleId[];
   return (
     <div className="stack" style={{ gap: 24 }}>
+      <h1 className="sr-only">Styles</h1>
       <div className="page-head">
-        <h1>Styles</h1>
-        <p className="muted small" style={{ margin: 0, maxWidth: 760 }}>Locked templates. The AI only fills the slots (hook text, captions, who spoke, right/wrong); fonts, sizes, positions and colours never change. Measured from the reference reels: Blue = DVV3D81DHUB, Black = DV1bJFyjDOt.</p>
+        <h2>Styles</h2>
+        <StatusChip tone="info" icon="lock">Locked templates</StatusChip>
+        <span className="sp" />
+        <span className="small muted">Locked templates. The AI only fills the slots (hook text, captions, who spoke, right/wrong); fonts, sizes, positions and colours never change.</span>
       </div>
-      <div className="row" style={{ alignItems: 'flex-start', gap: 24 }}>
-        {(Object.keys(STYLE_TOKENS) as StyleId[]).map((id) => {
+      <div className="grid-2">
+        {ids.map((id) => {
           const s = STYLE_TOKENS[id];
           return (
-            <Card key={id} className="stack" style={{ width: 460, maxWidth: '100%' }}>
-              <h2>{s.name}</h2>
-              <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
-                <PhonePreview src={`/samples/ref-${id}.mp4`} edl={fixtureEdl} styleId={id} time={6} videoTime={REF_TIME[id]} width="50%" />
-                <PhonePreview edl={fixtureEdl} styleId={id} time={13} width="50%" />
-              </div>
-              <div className="small muted">Left: our overlay over the reference reel (its own text shows underneath) · right: correct answer</div>
-              <SectionLabel>Text</SectionLabel>
-              <div className="small">White Montserrat with a {s.stroke === '#000000' ? 'black' : 'navy'} outline · names {s.names.layout === 'stacked' ? 'on two lines (name, role)' : 'on one line (name + role)'} · question {s.question.treatment === 'box' ? `in ${s.question.boxBg} boxes` : 'as outlined text'}</div>
-              <SectionLabel>Hook palette</SectionLabel>
-              <div className="row">{s.hookBg.map((c) => <span key={c} className="swatch" title={c} style={{ background: c }} />)}</div>
-              <SectionLabel>Answer colours</SectionLabel>
-              <div className="row">
-                <StatusChip tone="success" icon="check-circle">correct</StatusChip>
-                <StatusChip tone="danger" icon="x-circle">wrong</StatusChip>
-                <span className="small muted">on screen: {s.answer.correct} / {s.answer.wrong}</span>
+            <Card key={id}>
+              <CardHeader title={s.name} right={<span className="locked-chip">Reel {REEL[id]}</span>} />
+              <div className="row nowrap" style={{ alignItems: 'flex-start', gap: 20 }}>
+                <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={252} />
+                <div className="stack grow" style={{ gap: 16 }}>
+                  <div className="stack" style={{ gap: 8 }}>
+                    <span className="lab">Hook palette</span>
+                    <div className="row" style={{ gap: 8 }}>{s.hookBg.map((c) => <span key={c} className="swatch sw-lg" title={c} style={{ background: c }} />)}</div>
+                  </div>
+                  <div className="stack" style={{ gap: 8 }}>
+                    <span className="lab">Answer colours</span>
+                    <div className="row" style={{ gap: 8 }}>
+                      <StatusChip tone="success" icon="check-circle">correct</StatusChip>
+                      <StatusChip tone="danger" icon="x-circle">wrong</StatusChip>
+                    </div>
+                    <span className="cap muted">On screen: {s.answer.correct} / {s.answer.wrong}</span>
+                  </div>
+                  <hr className="hr" />
+                  <div className="stack" style={{ gap: 8 }}>
+                    <SectionLabel>Locked</SectionLabel>
+                    <div className="row" style={{ gap: 8 }}>
+                      <span className="locked-chip">Montserrat</span>
+                      <span className="locked-chip">Outline {s.stroke}</span>
+                      <span className="locked-chip">{s.question.treatment === 'box' ? `Boxes ${s.question.boxBg}` : 'No question box'}</span>
+                      <span className="locked-chip">Names {s.names.xLeft} / {s.names.xRight}%</span>
+                      <span className="locked-chip">{s.names.layout === 'stacked' ? 'Name and role on two lines' : 'Name and role on one line'}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </Card>
           );
         })}
       </div>
+      <Card>
+        <CardHeader title="Our frame vs the reference reel" right={<StatusChip tone="info" icon="info">Our overlay over the reference reel</StatusChip>} />
+        <div className="row" style={{ alignItems: 'flex-start', gap: 24 }}>
+          {ids.map((id) => (
+            <div key={id} className="row nowrap" style={{ alignItems: 'flex-start', gap: 16 }}>
+              <div className="stack" style={{ gap: 8 }}>
+                <span className="label">{STYLE_TOKENS[id].name} · ours</span>
+                <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={216} />
+              </div>
+              <div className="stack" style={{ gap: 8 }}>
+                <span className="label">{STYLE_TOKENS[id].name} · over the reference</span>
+                <PhonePreview src={`/samples/ref-${id}.mp4`} edl={fixtureEdl} styleId={id} time={6} videoTime={REF_TIME[id]} width={216} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="row g8 muted cap"><Icon name="info" size={16} /><span>The reference reel's own text shows underneath our overlay. Copy the reference reels to <code>public/samples</code> to compare real frames.</span></div>
+      </Card>
     </div>
   );
 }

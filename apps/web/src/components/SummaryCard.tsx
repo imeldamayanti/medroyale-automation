@@ -7,7 +7,7 @@ type Props = {
   value: ReactNode;
   unit?: string;
   icon?: IconName;
-  /** Optional extra line under the figure, e.g. a "vs last week" delta chip. Only pass real numbers. */
+  /** Optional line under the figure, e.g. a "vs last week" delta. Only pass real numbers. */
   footer?: ReactNode;
   selected?: boolean;
   onClick?: () => void;
@@ -18,19 +18,19 @@ type Props = {
 export function SummaryCard({ label, value, unit, icon, footer, selected, onClick, 'data-testid': testId }: Props) {
   const body = (
     <>
-      <span className="sc-head">
-        {icon && <span className="sc-icon"><Icon name={icon} size={18} /></span>}
-        <span className="sc-label">{label}</span>
+      <span className="sum-top">
+        {icon && <span className="sum-tile"><Icon name={icon} size={18} /></span>}
+        <span className="sum-ttl">{label}</span>
       </span>
-      <span className="sc-value">
+      <span className="sum-num">
         {value}
-        {unit && <span className="sc-unit"> {unit}</span>}
+        {unit && <span className="sum-unit">{unit}</span>}
       </span>
-      {footer && <span className="sc-foot">{footer}</span>}
+      {footer && <span className="sum-foot">{footer}</span>}
     </>
   );
   if (onClick) {
-    return <button type="button" className="summary-card" aria-pressed={!!selected} onClick={onClick} data-testid={testId}>{body}</button>;
+    return <button type="button" className="sum" aria-pressed={!!selected} onClick={onClick} data-testid={testId}>{body}</button>;
   }
-  return <div className="summary-card" data-testid={testId}>{body}</div>;
+  return <div className="sum" data-testid={testId}>{body}</div>;
 }

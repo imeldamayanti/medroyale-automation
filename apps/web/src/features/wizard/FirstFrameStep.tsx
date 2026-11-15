@@ -1,6 +1,6 @@
 import { firstFrameTime } from '@mr/contracts';
 import { useState } from 'react';
-import { Banner, Button, Card, Chip, SectionLabel } from '../../components/ui';
+import { Banner, Button, Card, CardHeader, Chip, Icon, StatusChip, Switch } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
@@ -17,33 +17,55 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
   const palette = STYLE_TOKENS[video.styleId].hookBg;
   if (!video.edl) return <p className="muted">No edit data yet.</p>;
   const edl = { ...video.edl, hook: { ...video.edl.hook, colorIndex: color } };
+  const { left, right } = edl.players;
 
   const revise = async () => onChange(await data.revise(video.videoId, 'hook'));
 
   return (
-    <div className="wizard">
-      <Card className="player-card">
-        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} />
-        <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
-      </Card>
-      <div className="wizard-panels">
-        <div className="page-head">
-          <h2>Check the first frame</h2>
-          <p className="muted small" style={{ margin: 0 }}>This is what people see at 0.5 s, before they decide to scroll. Style: {STYLE_TOKENS[video.styleId].name}.</p>
+    <div className="wiz">
+      <Card className="pcard">
+        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} width={360} />
+        <div className="row sb" style={{ width: '100%' }}>
+          <span className="label">Still at 0.5 s · 1080 × 1920</span>
+          <StatusChip tone="info" icon="eye">First frame</StatusChip>
         </div>
-        <Card className="stack" style={{ gap: 12 }}>
-          <SectionLabel>Hook colour</SectionLabel>
-          <div className="row">
+      </Card>
+      <div className="wiz-main">
+        <h2 className="sr-only">Check the first frame</h2>
+        <Card>
+          <CardHeader title="What you are approving" />
+          <p className="small muted">This is what people see at 0.5 s, before they decide to scroll.</p>
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="row sb"><span className="small muted">Hook</span><span className="small b6">{edl.hook.text}</span></div>
+            <hr className="hr" />
+            <div className="row sb"><span className="small muted">Style</span><StatusChip tone="info">{STYLE_TOKENS[video.styleId].name}</StatusChip></div>
+            {(left || right) && (
+              <>
+                <hr className="hr" />
+                <div className="row sb"><span className="small muted">Players</span><span className="small b6">{left} (left) · {right} (right)</span></div>
+              </>
+            )}
+            <hr className="hr" />
+            <div className="row sb"><span className="small muted">Hook visible</span><span className="small b6 tn">0 – 3.5 s</span></div>
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="Hook colour" right={<span className="cap muted">Change it here if the frame looks off</span>} />
+          <div className="row" style={{ gap: 8 }}>
             {palette.map((c, i) => (
-              <Chip key={c} selected={color === i} onClick={() => !readOnly && setColor(i)} label={<><span className="swatch" style={{ background: c, width: 18, height: 18, borderRadius: 999 }} />{COLOR_NAMES[i]}</>} sub={color === i ? 'current choice' : undefined} />
+              <Chip key={c} selected={color === i} onClick={() => !readOnly && setColor(i)} label={<><span className="swatch" style={{ background: c }} />{COLOR_NAMES[i]}</>} />
             ))}
+          </div>
+          <div className="row sb">
+            <div className="row" style={{ gap: 12 }}><Icon name="shield" className="muted" /><span className="small b6">Show safe zone</span></div>
+            <Switch checked={safe} onChange={setSafe} label="Show safe zone" />
           </div>
         </Card>
         {!readOnly && (
-          <div className="row">
-            <Button onClick={() => approve({ edl })} loading={busy}>Approve first frame</Button>
-            <Button variant="secondary" onClick={revise} disabled={busy}>Revise hook</Button>
+          <div className="wiz-actions">
             {error && <Banner tone="error" role="alert">{error}</Banner>}
+            <Button variant="secondary" onClick={revise} disabled={busy} icon={<Icon name="redo" />}>Revise hook</Button>
+            <Button onClick={() => approve({ edl })} loading={busy} icon={<Icon name="check" />}>Approve first frame</Button>
           </div>
         )}
       </div>

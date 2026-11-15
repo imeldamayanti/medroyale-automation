@@ -55,11 +55,8 @@ export function VideoWizardPage() {
   const props = { video, readOnly, onDone, onChange };
 
   return (
-    <div className="stack" style={{ gap: 20 }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>{video.episode}</h1>
-        <StatusPill status={video.status} />
-      </div>
+    <div className="stack" style={{ gap: 24 }}>
+      <h1 className="sr-only">{video.episode} <StatusPill status={video.status} /></h1>
       <StepNav videoId={id} current={current} active={step} />
       {step === 'upload' && <AnalyzingStep key={`up-${video.status}`} {...props} />}
       {step === 'hook' && <HookStep key={`hook-${video.status}`} {...props} />}

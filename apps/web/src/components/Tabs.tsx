@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
-export type TabItem = { id: string; label: ReactNode; badge?: ReactNode };
+export type TabItem = { id: string; label: ReactNode; badge?: ReactNode; /** Day variant: small number chip after the label. */ day?: ReactNode; dot?: boolean };
 
-/** Underlined day / week tabs (reference "Timeline"). Controlled; arrow keys move between tabs. */
-export function Tabs({ items, value, onChange, label }: { items: TabItem[]; value: string | null; onChange(id: string): void; label: string }) {
+/** Underlined tabs (`day` = the reference's Timeline day strip). Controlled; arrow keys move between tabs. */
+export function Tabs({ items, value, onChange, label, variant = 'line' }: { items: TabItem[]; value: string | null; onChange(id: string): void; label: string; variant?: 'line' | 'day' }) {
   const move = (i: number, d: number) => {
     const next = items[(i + d + items.length) % items.length];
     if (next) {
@@ -11,8 +11,9 @@ export function Tabs({ items, value, onChange, label }: { items: TabItem[]; valu
       requestAnimationFrame(() => document.getElementById(`tab-${next.id}`)?.focus());
     }
   };
+  const day = variant === 'day';
   return (
-    <div role="tablist" aria-label={label} className="tabs">
+    <div role="tablist" aria-label={label} className={day ? 'dtabs' : 'tabs'}>
       {items.map((t, i) => (
         <button
           key={t.id}
@@ -21,15 +22,17 @@ export function Tabs({ items, value, onChange, label }: { items: TabItem[]; valu
           role="tab"
           aria-selected={t.id === value}
           tabIndex={t.id === value ? 0 : -1}
-          className="tab"
+          className={day ? 'dtab' : 'tab'}
           onClick={() => onChange(t.id)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') { e.preventDefault(); move(i, 1); }
             if (e.key === 'ArrowLeft') { e.preventDefault(); move(i, -1); }
           }}
         >
-          {t.label}
-          {t.badge !== undefined && <span className="tab-badge">{t.badge}</span>}
+          {day ? <span className="lb">{t.label}</span> : t.label}
+          {day && t.day !== undefined && <span className="dn">{t.day}</span>}
+          {day && t.dot && <span className="cnt" aria-label="has posts" role="img" />}
+          {!day && t.badge !== undefined && <span className="tab-badge">{t.badge}</span>}
         </button>
       ))}
     </div>

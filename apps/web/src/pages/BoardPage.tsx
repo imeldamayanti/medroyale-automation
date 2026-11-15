@@ -1,10 +1,9 @@
 import { stepForStatus, type Video, type VideoStatus } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { AvatarStack, Button, EmptyState, StatusPill, SummaryCard, type IconName } from '../components/ui';
+import { Button, EmptyState, Icon, StatusPill, SummaryCard, type IconName } from '../components/ui';
 import { VideoCover } from '../components/VideoCover';
 import { useData } from '../data/DataProvider';
-import { parsePlayers } from '../lib/players';
 import { postTimeLines } from '../lib/time';
 
 export const BOARD_COLUMNS: { name: string; statuses: VideoStatus[] }[] = [
@@ -15,7 +14,7 @@ export const BOARD_COLUMNS: { name: string; statuses: VideoStatus[] }[] = [
   { name: 'Posted', statuses: ['posted', 'measured'] },
 ];
 
-const COLUMN_ICON: Record<string, IconName> = { 'Needs hook': 'hook', 'Needs approval': 'check-circle', Editing: 'scissors', Scheduled: 'clock', Posted: 'send' };
+const COLUMN_ICON: Record<string, IconName> = { 'Needs hook': 'clock', 'Needs approval': 'edit', Editing: 'scissors', Scheduled: 'calendar', Posted: 'send' };
 
 function hrefFor(v: Video): string {
   const step = stepForStatus(v.status);
@@ -23,22 +22,19 @@ function hrefFor(v: Video): string {
 }
 
 function ReelCard({ v }: { v: Video }) {
-  const { left, right } = parsePlayers(v.episode);
-  const players = [left, right].filter(Boolean);
-  const time = postTimeLines(v.postAtUk);
+  const t = postTimeLines(v.postAtUk);
+  const [uk, wita] = t.times.split(' · ');
   return (
-    <Link to={hrefFor(v)} className="vcard">
+    <Link to={hrefFor(v)} className="vc">
+      <span className="pl">{v.episode}</span>
       <VideoCover video={v} />
-      <div className="vcard-body">
-        <div className="vcard-ep">{v.episode}</div>
-        <div className="vcard-hook">{v.hookText || 'No hook yet'}</div>
-        <div className="vcard-foot">
-          {players.length > 0 ? <AvatarStack names={players} size={28} /> : <span />}
-          <StatusPill status={v.status} />
-        </div>
-        <div className="vcard-time">
-          <div>{time.date}</div>
-          <div>{time.times}</div>
+      <span className="hk">{v.hookText || 'No hook yet'}</span>
+      <div className="row"><StatusPill status={v.status} /></div>
+      <div className="tm">
+        <Icon name="clock" size={16} />
+        <div className="stack" style={{ gap: 0 }}>
+          <span>{t.times ? `${t.date}, ${uk}` : '—'}</span>
+          {wita && <span>{wita}</span>}
         </div>
       </div>
     </Link>
@@ -61,14 +57,11 @@ export function BoardPage() {
 
   return (
     <div className="stack" style={{ gap: 24 }}>
-      <div className="page-head">
-        <h1>This week's reels</h1>
-        <p className="muted small" style={{ margin: 0 }}>Drop a raw 1v1 game. The AI suggests a hook and edits it; you approve each step.</p>
-      </div>
+      <h1 className="sr-only">Board</h1>
       {!videos && <p className="muted">Loading…</p>}
       {videos && (
         <>
-          <div className="tiles-5">
+          <div className="grid-5">
             {BOARD_COLUMNS.map((col) => {
               const n = videos.filter((v) => col.statuses.includes(v.status)).length;
               return (
@@ -84,23 +77,26 @@ export function BoardPage() {
               );
             })}
           </div>
-          {filter && (
+          <div className="row sb">
             <div className="row">
-              <span className="small muted">Showing only “{filter}”.</span>
-              <Button variant="ghost" onClick={() => setFilter(null)}>Show all</Button>
+              <h2>Reels</h2>
+              <span className="small muted">{filter ? `Showing ${filter.toLowerCase()} only` : 'All five columns'}</span>
             </div>
-          )}
+            {filter && <Button variant="secondary" size="sm" onClick={() => setFilter(null)} icon={<Icon name="x" size={16} />}>Clear filter</Button>}
+          </div>
           <div className={`board${filter ? ' single' : ''}`}>
             {columns.map((col) => {
               const items = videos.filter((v) => col.statuses.includes(v.status));
               return (
                 <section key={col.name} role="region" aria-label={col.name}>
-                  <div className="col-head">
+                  <div className="col-h">
                     <h3 id={`col-${col.name}`}>{col.name}</h3>
-                    <span className="small muted">{items.length} reel{items.length === 1 ? '' : 's'}</span>
+                    <span className="cnt-chip">{items.length}</span>
                   </div>
-                  {items.length === 0 && <EmptyState>No reels here.</EmptyState>}
-                  {items.map((v) => <ReelCard key={v.videoId} v={v} />)}
+                  <div className="col-b">
+                    {items.length === 0 && <EmptyState>No reels here.</EmptyState>}
+                    {items.map((v) => <ReelCard key={v.videoId} v={v} />)}
+                  </div>
                 </section>
               );
             })}

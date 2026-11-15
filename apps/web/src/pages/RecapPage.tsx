@@ -1,8 +1,18 @@
 import type { Reel, Week } from '@mr/contracts';
 import { useEffect, useState } from 'react';
-import { Card, EmptyState, SummaryCard, Tabs } from '../components/ui';
+import { Card, EmptyState, Icon, SummaryCard, Tabs } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { compact } from '../lib/format';
+import { formatPostTime } from '../lib/time';
+
+/** "2026-11-09" → "9 – 15 Nov 2026". */
+function weekRange(weekStart: string): string {
+  const a = new Date(`${weekStart}T12:00:00Z`);
+  if (Number.isNaN(a.getTime())) return weekStart;
+  const b = new Date(a.getTime() + 6 * 86_400_000);
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(d);
+  return `${fmt(a, { day: 'numeric' })} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
 
 export function RecapPage() {
   const data = useData();
@@ -22,38 +32,54 @@ export function RecapPage() {
   const week = weeks.find((w) => w.weekStart === sel);
   return (
     <div className="stack" style={{ gap: 24 }}>
+      <h1 className="sr-only">Weekly recap</h1>
       <div className="page-head">
-        <h1>Weekly recap</h1>
+        <h2>Week recap</h2>
+        {week && <span className="mpill"><Icon name="calendar" size={18} />{weekRange(week.weekStart)}</span>}
+        <span className="sp" />
+        <span className="small muted">Views and retention come from Instagram.</span>
       </div>
       {weeks.length > 0 && <Tabs label="Weeks" value={sel} onChange={setSel} items={weeks.map((w) => ({ id: w.weekStart, label: `Week of ${w.weekStart}` }))} />}
       {week && (
-        <div className="tiles">
-          <SummaryCard data-testid="tile-posts" icon="video" label="Posts" value={week.posts} />
+        <div className="grid-4">
+          <SummaryCard data-testid="tile-posts" icon="video" label="Posts" value={week.posts} unit={week.posts === 1 ? 'reel' : 'reels'} />
           <SummaryCard icon="eye" label="Total views" value={compact(week.totalViews)} />
-          <SummaryCard icon="clock" label="Median 3 s retention" value={week.medianRetention3s ? `${week.medianRetention3s.toFixed(1)}%` : '—'} />
-          <SummaryCard icon="hook" label="Best hook" value={<span className="sc-text">{week.bestHook}</span>} />
+          <SummaryCard icon="clock" label="Median 3 s retention" value={week.medianRetention3s ? week.medianRetention3s.toFixed(1) : '—'} unit={week.medianRetention3s ? '%' : undefined} />
+          <SummaryCard icon="spark" label="Best hook" value={<span className="sum-text">{week.bestHook}</span>} />
         </div>
       )}
-      <Card style={{ overflowX: 'auto' }}>
-        <h3 style={{ marginBottom: 8 }}>Reels by views</h3>
+      <div className="stack" style={{ gap: 12 }}>
+        <h2>Reels</h2>
         {reels?.length === 0 && <EmptyState>No reels yet.</EmptyState>}
-        <table className="table">
-          <thead>
-            <tr><th>Hook</th><th>Views</th><th>3 s retention</th><th>Shares</th><th>Saves</th></tr>
-          </thead>
-          <tbody>
-            {(reels ?? []).map((r) => (
-              <tr key={r.igMediaId}>
-                <td>{r.hookText}</td>
-                <td>{compact(r.views)}</td>
-                <td>{r.retention3s !== undefined ? `${r.retention3s.toFixed(1)}%` : '—'}</td>
-                <td>{r.shares ?? '—'}</td>
-                <td>{r.saved ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
+        <Card flush>
+          <div className="tbl-wrap">
+            <table className="table">
+              <thead>
+                <tr><th>Hook</th><th>Posted, UK then WITA</th><th>Views</th><th>3 s retention</th><th>Shares</th><th>Saves</th></tr>
+              </thead>
+              <tbody>
+                {(reels ?? []).map((r) => (
+                  <tr key={r.igMediaId}>
+                    <td><span className="b6">{r.hookText}</span><div className="cap muted">{r.caption}</div></td>
+                    <td className="tn small">{formatPostTime(r.publishedAt)}</td>
+                    <td className="tn b6">{compact(r.views)}</td>
+                    <td>
+                      {r.retention3s !== undefined ? (
+                        <div className="row nowrap">
+                          <div className="bar-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, r.retention3s)}%` }} /></div>
+                          <span className="tn b6">{r.retention3s.toFixed(1)}%</span>
+                        </div>
+                      ) : '—'}
+                    </td>
+                    <td className="tn">{r.shares ?? '—'}</td>
+                    <td className="tn">{r.saved ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

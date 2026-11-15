@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Banner, Button, Card, Icon } from '../../components/ui';
+import { Banner, Button, Card, CardHeader, Icon, StatusChip } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
 import { analyzeBody } from '../../data/analyzeBody';
 import { engine, type EngineStatus } from '../../data/engine';
 import { PhonePreview } from '../preview/PhonePreview';
+import { STYLE_TOKENS } from '../preview/styles';
 import type { StepProps } from './types';
 
 export const POLL_MS = 1500;
@@ -72,26 +73,31 @@ export function AnalyzingStep({ video, onChange }: StepProps) {
   const current = STAGES.findIndex((s) => s.state === status?.state);
 
   return (
-    <div className="wizard">
-      <Card className="player-card">
-        <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} />
-      </Card>
-      <div className="wizard-panels">
-        <div className="page-head">
-          <h2>AI is watching</h2>
-          <p className="muted small" style={{ margin: 0 }}>Runs on this Mac: whisper for speech, then Claude reads the transcript and frames, fixes medical terms and lists every fix. A 2–3 minute game usually takes 1–3 minutes.</p>
+    <div className="wiz">
+      <Card className="pcard">
+        <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} width={360} />
+        <div className="stack" style={{ gap: 4, width: '100%' }}>
+          <span className="b6">{video.episode}</span>
+          <span className="cap muted">{STYLE_TOKENS[video.styleId].name} style</span>
         </div>
-        <Card className="stack" style={{ gap: 12 }} aria-live="polite">
-          {STAGES.map((s, i) => {
-            const done = i < current || status?.state === 'done';
-            const now = !done && i === current;
-            return (
-              <div key={s.state} className={`stage ${done ? 'stage-done' : now ? 'stage-now' : 'stage-todo'}`}>
-                <span className="stage-dot">{done ? <Icon name="check" size={14} /> : now ? <span className="spinner" aria-hidden="true" style={{ width: 12, height: 12 }} /> : null}</span>
-                {s.label}
-              </div>
-            );
-          })}
+      </Card>
+      <div className="wiz-main">
+        <h2 className="sr-only">AI is watching</h2>
+        <Card aria-live="polite">
+          <CardHeader title="The AI is watching" right={<StatusChip tone={failed ? 'danger' : 'info'} icon={failed ? 'x-circle' : undefined} spinner={!failed}>{failed ? 'Failed' : 'Analyzing'}</StatusChip>} />
+          <p className="small muted">Runs on this Mac: whisper for speech, then Claude reads the transcript and frames, fixes medical terms and lists every fix. A 2–3 minute game usually takes 1–3 minutes.</p>
+          <div className="stack" style={{ gap: 16 }}>
+            {STAGES.map((s, i) => {
+              const done = i < current || status?.state === 'done';
+              const now = !done && i === current;
+              return (
+                <div key={s.state} className={`logi ${now ? 'now' : done ? '' : 'wait'}`}>
+                  <span className="ck">{done ? <Icon name="check" size={14} /> : now ? <span className="spinner" aria-hidden="true" style={{ width: 12, height: 12 }} /> : <Icon name="clock" size={14} />}</span>
+                  <span className={`small b6${done || now ? '' : ' muted'}`}>{s.label}</span>
+                </div>
+              );
+            })}
+          </div>
           <div className="small muted">{status ? status.step : 'Starting…'} · {secs}s</div>
         </Card>
         {failed && <Banner tone="error" role="alert">The AI could not finish: {status?.error}</Banner>}

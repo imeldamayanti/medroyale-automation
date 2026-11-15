@@ -1,7 +1,8 @@
 import type { Edl } from '@mr/contracts';
 import { useEffect, useMemo, useState } from 'react';
-import { Banner, Button, Card, Chip, SectionLabel } from '../../components/ui';
+import { Banner, Button, Card, CardHeader, Icon, StatusChip, Switch } from '../../components/ui';
 import { PhonePreview } from '../preview/PhonePreview';
+import { STYLE_TOKENS } from '../preview/styles';
 import { blankEdl, fakeEditRun, stepDelay } from './fakeEditRun';
 import { CaptionEditor } from './CaptionEditor';
 import type { StepProps } from './types';
@@ -11,11 +12,9 @@ import { useApprove } from './useApprove';
 export function EditStep(props: StepProps) {
   if (!props.video.edl) {
     return (
-      <div className="wizard-panels">
-        <div className="page-head">
-          <h2>AI edit</h2>
-          <p className="muted" style={{ margin: 0 }}>The AI is starting the edit. Steps will appear here as it works.</p>
-        </div>
+      <div className="wiz-main">
+        <h2>AI edit</h2>
+        <p className="muted">The AI is starting the edit. Steps will appear here as it works.</p>
       </div>
     );
   }
@@ -47,50 +46,74 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
   const { approve, busy, error } = useApprove(video, onDone);
 
   return (
-    <div className="wizard">
-      <Card className="player-card">
-        <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} showSafeZone={safe} />
-        <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
-      </Card>
-      <div className="wizard-panels">
-        <div className="page-head">
-          <h2>AI edit</h2>
+    <div className="wiz">
+      <Card className="pcard">
+        <PhonePreview src={video.src} poster={video.poster} edl={draft} styleId={video.styleId} onTime={setNow} showSafeZone={safe} width={360} />
+        <div className="row sb" style={{ width: '100%' }}>
+          <span className="label">Live preview</span>
+          <span className="locked-chip">{STYLE_TOKENS[video.styleId].name} style</span>
         </div>
-        <Card className="stack" style={{ gap: 8 }}>
-          <SectionLabel>What the AI is doing {running && '· working…'}</SectionLabel>
-          <ol className="log-list" aria-live="polite">
-            {log.map((l, i) => <li key={i}>{l}</li>)}
-          </ol>
+      </Card>
+      <div className="wiz-main">
+        <h2 className="sr-only">AI edit</h2>
+        <Card>
+          <CardHeader title="What the AI did" right={running ? <StatusChip tone="info" spinner>Working…</StatusChip> : <StatusChip tone="info" icon="spark">{log.length} steps</StatusChip>} />
+          <div className="stack" style={{ gap: 12 }} aria-live="polite">
+            {log.map((l, i) => (
+              <div key={i} className="logi"><span className="ck"><Icon name="check" size={14} /></span><span className="small b6">{l}</span></div>
+            ))}
+          </div>
         </Card>
         {video.corrections && video.corrections.length > 0 && (
-          <Card className="stack" style={{ gap: 8 }}>
-            <SectionLabel>Check what the AI fixed · speech-to-text heard → written on screen</SectionLabel>
-            <ul className="log-list">
+          <Card>
+            <CardHeader title="Check what the AI fixed" right={<StatusChip tone="success" icon="check">{video.corrections.length} fixed</StatusChip>} />
+            <span className="cap muted">Speech-to-text heard → written on screen</span>
+            <div className="stack" style={{ gap: 12 }}>
               {video.corrections.map((c, i) => (
-                <li key={i}>
+                <div key={i} className="corr">
                   {c.at.toFixed(0)}s · <span className="muted">“{c.heard}”</span> → <strong>{c.fixed}</strong>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </Card>
         )}
         <CaptionEditor edl={draft} readOnly={readOnly} now={now} onChange={setDraft} />
-        <Card className="row">
-          <label className="small">Start <input className="field field-md" type="number" step="0.1" min={0} value={draft.trimIn} disabled={readOnly} onChange={(e) => setDraft({ ...draft, trimIn: Math.max(0, Number(e.target.value)) })} /></label>
-          <label className="small">End <input className="field field-md" type="number" step="0.1" min={0} value={draft.trimOut} disabled={readOnly} onChange={(e) => setDraft({ ...draft, trimOut: Math.max(0, Number(e.target.value)) })} /></label>
-          <Button variant="secondary" disabled title="Coming in T16">Advanced (HyperFrames Studio)</Button>
+        <Card>
+          <CardHeader title="Trim" right={<span className="cap muted tn">Source {video.durationS ? `${video.durationS.toFixed(1)} s` : '—'}</span>} />
+          <div className="row">
+            <label className="row small" style={{ gap: 8 }}>Start <input className="field field-md" type="number" step="0.1" min={0} value={draft.trimIn} disabled={readOnly} onChange={(e) => setDraft({ ...draft, trimIn: Math.max(0, Number(e.target.value)) })} /></label>
+            <label className="row small" style={{ gap: 8 }}>End <input className="field field-md" type="number" step="0.1" min={0} value={draft.trimOut} disabled={readOnly} onChange={(e) => setDraft({ ...draft, trimOut: Math.max(0, Number(e.target.value)) })} /></label>
+            <span className="cap muted tn">Kept {Math.max(0, draft.trimOut - draft.trimIn).toFixed(1)} s</span>
+          </div>
         </Card>
         {!readOnly && (
-          <>
-            <Card className="row">
+          <Card>
+            <CardHeader title="Ask for a change" />
+            <div className="row nowrap">
               <input className="field" style={{ flex: 1, minWidth: 180 }} aria-label="Ask for a change" placeholder="Ask for a change, e.g. start at 10 s" value={ask} onChange={(e) => setAsk(e.target.value)} />
-              <Button variant="secondary" disabled={!ask.trim()} onClick={() => { setLog((l) => [...l, `You asked: “${ask.trim()}”`, 'AI: noted (mock; real edits arrive in T16)']); setAsk(''); }}>Send</Button>
-            </Card>
-            <div className="row">
-              <Button onClick={() => approve({ edl: draft })} disabled={running} loading={busy}>Approve edit</Button>
-              {error && <Banner tone="error" role="alert">{error}</Banner>}
+              <Button variant="secondary" icon={<Icon name="send" />} disabled={!ask.trim()} onClick={() => { setLog((l) => [...l, `You asked: “${ask.trim()}”`, 'AI: noted (mock; real edits arrive in T16)']); setAsk(''); }}>Send</Button>
             </div>
-          </>
+          </Card>
+        )}
+        <Card>
+          <div className="row sb">
+            <div className="row" style={{ gap: 12 }}>
+              <Icon name="shield" className="muted" />
+              <div className="stack" style={{ gap: 0 }}><span className="small b6">Show safe zone</span><span className="cap muted">Shades the areas Instagram covers.</span></div>
+            </div>
+            <Switch checked={safe} onChange={setSafe} label="Show safe zone" />
+          </div>
+          <hr className="hr" />
+          <div className="row sb">
+            <Button variant="secondary" disabled title="Coming in T16" icon={<Icon name="term" />}>Advanced (HyperFrames Studio)</Button>
+            <span className="cap muted">Opens HyperFrames Studio</span>
+          </div>
+        </Card>
+        {!readOnly && (
+          <div className="wiz-actions">
+            {error && <Banner tone="error" role="alert">{error}</Banner>}
+            <Button onClick={() => approve({ edl: draft })} disabled={running} loading={busy} icon={<Icon name="check" />}>Approve edit</Button>
+          </div>
         )}
       </div>
     </div>

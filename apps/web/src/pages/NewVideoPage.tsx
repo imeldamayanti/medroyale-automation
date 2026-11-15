@@ -1,13 +1,18 @@
 import { fixtureEdl, type StyleId } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Banner, Button, Card, Chip, Icon, SectionLabel } from '../components/ui';
+import { Banner, Button, Card, CardHeader, Icon, Stepper, StatusChip } from '../components/ui';
 import { useCurrentUser, useData } from '../data/DataProvider';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
 import { analyzeBody } from '../data/analyzeBody';
 import { engine } from '../data/engine';
 import { readDuration } from '../lib/media';
+
+const STYLE_NOTE: Record<StyleId, string> = {
+  blue: 'One-line names, big scores, bold question on indigo boxes.',
+  black: 'Two-line names with role, small scores, outlined question.',
+};
 
 export function NewVideoPage() {
   const data = useData();
@@ -50,45 +55,67 @@ export function NewVideoPage() {
   };
 
   return (
-    <div className="stack" style={{ maxWidth: 900, gap: 24 }}>
-      <div className="page-head">
-        <h1>Drop a raw 1v1 video</h1>
-      </div>
-      <Card className="stack">
-        <SectionLabel htmlFor="file">Raw full game</SectionLabel>
-        <label htmlFor="file" className="drop-zone">
-          <Icon name="upload" size={28} />
-          {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : engineOk ? 'Click to choose the video. It is saved on this Mac and the AI analyses it' : 'Click to choose the video. It plays in every step (AI engine not running, so captions are typed by hand; gone after a refresh)'}
-          <input id="file" type="file" accept="video/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-        </label>
-        <SectionLabel htmlFor="episode">Episode / players</SectionLabel>
-        <input id="episode" className="field" value={episode} onChange={(e) => setEpisode(e.target.value)} placeholder="e.g. Dr Ash vs Dr Murshid (names go on screen)" />
-      </Card>
-      <Card className="stack">
-        <h2>Style</h2>
-        <div className="row" style={{ alignItems: 'stretch' }}>
-          {(Object.keys(STYLE_TOKENS) as StyleId[]).map((id) => (
-            <Chip
-              key={id}
-              className="style-choice"
-              selected={style === id}
-              onClick={() => setStyle(id)}
-              label={
-                <span className="stack" style={{ gap: 8, alignItems: 'center' }}>
-                  <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={170} />
-                  {STYLE_TOKENS[id].name}
-                </span>
-              }
-              sub={style === id ? 'current choice' : 'locked template'}
-            />
-          ))}
+    <div className="stack" style={{ gap: 24 }}>
+      <h1 className="sr-only">Drop a raw 1v1 video</h1>
+      <Stepper
+        items={[
+          { id: 'upload', label: 'Upload', state: 'active' },
+          { id: 'hook', label: 'Hook', state: 'todo' },
+          { id: 'first-frame', label: 'First frame', state: 'todo' },
+          { id: 'edit', label: 'Edit', state: 'todo' },
+          { id: 'schedule', label: 'Schedule', state: 'todo' },
+        ]}
+      />
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 520px)', gap: 24, alignItems: 'start' }}>
+        <div className="stack" style={{ gap: 16, minWidth: 0 }}>
+          <Card>
+            <CardHeader title="Video" right={file ? <StatusChip tone="success" icon="check">Selected</StatusChip> : undefined} />
+            <label htmlFor="file" className="lab">Raw full game</label>
+            <label htmlFor="file" className="drop">
+              <span className="tile"><Icon name="upload" size={24} /></span>
+              <span className="b6">{file ? file.name : 'Click to choose the video'}</span>
+              <span className="small muted">
+                {file
+                  ? `${(file.size / 1e6).toFixed(1)} MB`
+                  : engineOk
+                    ? 'Click to choose the video. It is saved on this Mac and the AI analyses it'
+                    : 'Click to choose the video. It plays in every step (AI engine not running, so captions are typed by hand; gone after a refresh)'}
+              </span>
+              <input id="file" type="file" accept="video/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+          </Card>
+          <Card>
+            <CardHeader title="Players" right={<StatusChip>Optional</StatusChip>} />
+            <div className="field-wrap">
+              <label htmlFor="episode">Episode / players</label>
+              <input id="episode" className="field" value={episode} onChange={(e) => setEpisode(e.target.value)} placeholder="e.g. Dr Ash vs Dr Murshid (names go on screen)" />
+            </div>
+          </Card>
         </div>
-      </Card>
-      <div className="row">
-        <Button onClick={start} disabled={!file && !episode.trim()} loading={busy}>{busy ? 'Uploading…' : engineOk ? 'Start · AI analyses the video' : 'Start'}</Button>
-        <span className="small muted">{engineOk === null ? 'Checking the AI engine…' : engineOk ? 'AI engine: running on this Mac' : 'AI engine: off (run pnpm dev in web-editor)'}</span>
+        <Card>
+          <CardHeader title="Style" right={<span className="cap muted">Choose one</span>} />
+          {(Object.keys(STYLE_TOKENS) as StyleId[]).map((id) => (
+            <button key={id} type="button" className="stc" aria-pressed={style === id} onClick={() => setStyle(id)}>
+              <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={108} />
+              <span className="stack" style={{ gap: 8, flex: 1 }}>
+                <span className="row sb nowrap">
+                  <span style={{ fontSize: 16, fontWeight: 500 }}>{STYLE_TOKENS[id].name}</span>
+                  {style === id && <StatusChip tone="info" icon="check">Current choice</StatusChip>}
+                </span>
+                <span className="small muted">{STYLE_NOTE[id]}</span>
+              </span>
+            </button>
+          ))}
+          <hr className="hr" />
+          <div className="row nowrap">
+            <Button variant="ghost" onClick={() => nav('/')}>Cancel</Button>
+            <span className="sp" />
+            <Button onClick={start} disabled={!file && !episode.trim()} loading={busy} icon={<Icon name="spark" />}>{busy ? 'Uploading…' : engineOk ? 'Start analysis' : 'Start'}</Button>
+          </div>
+          <span className="hint">{engineOk === null ? 'Checking the AI engine…' : engineOk ? 'AI engine: running on this Mac' : 'AI engine: off (run pnpm dev in web-editor)'}</span>
+          {error && <Banner tone="error" role="alert">{error}</Banner>}
+        </Card>
       </div>
-      {error && <Banner tone="error" role="alert">{error}</Banner>}
     </div>
   );
 }
