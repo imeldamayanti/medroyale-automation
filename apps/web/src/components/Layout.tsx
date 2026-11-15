@@ -75,7 +75,7 @@ export function Layout() {
           <Link to="/" className="logo-tile" aria-label="MedRoyale home">
             <img src="/medroyale-logo.webp" alt="MedRoyale" />
           </Link>
-          <Button variant="ghost" className="btn-icon" onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
+          <Button variant="ghost" className="btn-icon collapse" onClick={toggle} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
             <Icon name="sidebar" />
           </Button>
         </div>

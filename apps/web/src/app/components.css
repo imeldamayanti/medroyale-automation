@@ -248,3 +248,13 @@ button.sum:hover { border-color: var(--n300); }
   .nav a, .logout { height: 36px; }
   .pcard { max-height: calc(100vh - 40px); overflow-y: auto; }
 }
+
+/* Logo as a full-width brand header: the white logo sits on its own blue, with the collapse button on top of it. */
+.side-top { position: relative; display: block; }
+.logo-tile { width: 100%; height: 56px; justify-content: flex-start; padding-left: 14px; border-radius: 14px; }
+.logo-tile img { width: 150px; }
+.side-top .collapse { position: absolute; right: 8px; top: 8px; color: #fff; }
+.side-top .collapse:hover:not(:disabled) { background: rgb(255 255 255 / 16%); }
+.rail .side-top { display: flex; justify-content: center; }
+.rail .side-top .collapse { position: static; color: var(--n800); }
+.rail .side-top .collapse:hover:not(:disabled) { background: var(--n100); }
