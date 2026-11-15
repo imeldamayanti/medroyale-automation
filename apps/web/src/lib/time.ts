@@ -13,6 +13,15 @@ export function formatPostTime(iso: string): string {
   return `${uk.weekday} ${uk.day} ${uk.month} · ${uk.time} UK · ${wita.time} WITA`;
 }
 
+/** Same text as formatPostTime, split for narrow cards: { date: "Tue 10 Nov", times: "18:00 UK · 02:00 WITA" }. */
+export function postTimeLines(iso: string): { date: string; times: string } {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return { date: '—', times: '' };
+  const uk = parts(d, 'Europe/London');
+  const wita = parts(d, 'Asia/Makassar');
+  return { date: `${uk.weekday} ${uk.day} ${uk.month}`, times: `${uk.time} UK · ${wita.time} WITA` };
+}
+
 function londonParts(d: Date) {
   const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));

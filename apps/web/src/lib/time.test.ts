@@ -24,3 +24,14 @@ describe('UK wall time <-> ISO', () => {
     expect(ukWallToIso('2026-07-01T18:00')).toBe('2026-07-01T17:00:00.000Z');
   });
 });
+
+import { postTimeLines } from './time';
+
+describe('postTimeLines', () => {
+  it('splits into a date line and a UK-first time line', () => {
+    expect(postTimeLines('2026-11-10T18:00:00.000+00:00')).toEqual({ date: 'Tue 10 Nov', times: '18:00 UK · 02:00 WITA' });
+  });
+  it('returns a dash for an invalid date', () => {
+    expect(postTimeLines('nope')).toEqual({ date: '—', times: '' });
+  });
+});

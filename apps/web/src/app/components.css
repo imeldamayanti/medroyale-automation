@@ -134,7 +134,7 @@ a.step-link:hover { background: rgb(26 28 30 / 5%); }
 @media (max-width: 760px) { .main { padding: 20px 16px 40px; } .greeting { font-size: 26px; } }
 
 /* ---------- Board ---------- */
-.board { display: grid; grid-template-columns: repeat(5, minmax(230px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
 .board.single { grid-template-columns: minmax(0, 520px); }
 .board section { background: var(--sidebar); border-radius: var(--r-card); padding: 14px; min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
 .col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px; }

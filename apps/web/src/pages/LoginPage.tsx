@@ -1,6 +1,6 @@
 import type { UserId } from '@mr/contracts';
 import { useNavigate } from 'react-router';
-import { Button, Card } from '../components/ui';
+import { Avatar, Button, Card } from '../components/ui';
 import { useCurrentUser } from '../data/DataProvider';
 
 export function LoginPage() {
@@ -11,15 +11,19 @@ export function LoginPage() {
     nav('/');
   };
   return (
-    <div className="shell" style={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
-      <Card className="stack" style={{ maxWidth: 380, width: '100%', textAlign: 'center' }}>
-        <h1>MedRoyale Editor</h1>
-        <p className="muted small">Raw 1v1 video in, scheduled trial reel out.</p>
-        <Button variant="ghost" disabled title="Coming in T12">Sign in with Google (coming in T12)</Button>
-        <Button onClick={() => go('aamir')}>Continue as Aamir</Button>
-        <Button onClick={() => go('imelda')}>Continue as Imelda</Button>
-        <p className="footer">Prototype · mock data</p>
+    <main className="login">
+      <Card className="login-card">
+        <span className="logo-tile"><img src="/medroyale-logo.webp" alt="MedRoyale" width={200} height={56} /></span>
+        <div className="page-head">
+          <h1>MedRoyale Editor</h1>
+          <p className="muted small" style={{ margin: 0 }}>Raw 1v1 video in, scheduled trial reel out.</p>
+        </div>
+        <Button onClick={() => go('aamir')} icon={<Avatar name="Aamir" size={24} />}>Continue as Aamir</Button>
+        <Button variant="secondary" onClick={() => go('imelda')} icon={<Avatar name="Imelda" size={24} />}>Continue as Imelda</Button>
+        <div className="divider" aria-hidden="true">or</div>
+        <Button variant="secondary" disabled title="Coming soon">Continue with Google · coming soon</Button>
+        <p className="footer" style={{ margin: 0 }}>Prototype · mock data</p>
       </Card>
-    </div>
+    </main>
   );
 }
