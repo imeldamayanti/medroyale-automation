@@ -1,18 +1,64 @@
+/*
+ * UI design tokens: the single source for the editor's look.
+ * Neutrals are measured from the Planna reference screenshot; the brand is MedRoyale blue (#1B49DB = 500).
+ * The reel overlay colours live in packages/overlay (styles.ts) and are NOT part of this file.
+ */
 :root {
-  --bg: #f3eee4;
-  --card: #fbf8f2;
-  --ink: #2b2622;
-  --muted: #7a7068;
-  --line: #e2d9cb;
-  --accent: #2b2622;
+  /* Brand: one hue, 50-900. White on 500 = 6.95:1, on 600 = 8.8:1. */
+  --brand-50: #eff2fc;
+  --brand-100: #dde4fa;
+  --brand-200: #bbc8f4;
+  --brand-300: #8da4ed;
+  --brand-400: #5476e4;
+  --brand-500: #1b49db;
+  --brand-600: #163db6;
+  --brand-700: #123091;
+  --brand-800: #0e246e;
+  --brand-900: #091a4d;
+
+  /* Neutrals (measured from the reference). */
+  --page: #f6f8fa;
+  --sidebar: #f1f3f4;
+  --card: #ffffff;
+  --tile: #f7f7f7;
+  --bar: #ebedee;
+  --border: #e6e8ea;
+  --border-soft: #eceef0;
+  --ink: #1a1c1e;
+  --ink-2: #353739;
+  --muted: #5f6773; /* 5.7:1 on white, 5.1:1 on the sidebar: the reference's lighter greys fail AA */
+  --disabled: #9aa1ab;
+
+  /* Semantic. Fixed hues keep their value for fills and icons; the -ink / -bg pairs carry text (AA). */
   --correct: #30d158;
+  --correct-ink: #116b2e;
+  --correct-bg: #e3f8e9;
   --wrong: #ff453a;
-  --blue: #0a84ff;
-  --warn-bg: #fdeee0;
-  --warn-ink: #8a3d0b;
-  --font-head: 'Fraunces', Georgia, serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --r-card: 16px;
-  --r-chip: 10px;
+  --wrong-ink: #b42318;
+  --wrong-bg: #ffebe9;
+  --warn: #f59e0b;
+  --warn-ink: #7a4b00;
+  --warn-bg: #fff3d6;
+  --info: var(--brand-500);
+  --info-ink: var(--brand-700);
+  --info-bg: var(--brand-50);
+
+  --focus-ring: 0 0 0 2px var(--card), 0 0 0 4px var(--brand-500);
+
+  /* Shape and depth. */
+  --r-card: 20px;
+  --r-inner: 14px;
+  --r-control: 12px;
+  --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 4%), 0 4px 16px rgb(16 24 40 / 4%);
+  --shadow-pill: 0 1px 2px rgb(16 24 40 / 8%), 0 2px 8px rgb(16 24 40 / 6%);
+
+  /* Type: one grotesque for everything. */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Space and layout. */
   --gap: 16px;
+  --control-h: 40px;
+  --sidebar-w: 272px;
+  --sidebar-w-collapsed: 84px;
 }
