@@ -73,7 +73,7 @@ export function NewVideoPage() {
             <label htmlFor="file" className="lab">Raw full game</label>
             <label htmlFor="file" className="drop">
               <span className="tile"><Icon name="upload" size={24} /></span>
-              <span className="b6">{file ? file.name : 'Click to choose the video'}</span>
+              <span className="b6">{file ? file.name : 'Choose a video'}</span>
               <span className="small muted">
                 {file
                   ? `${(file.size / 1e6).toFixed(1)} MB`
