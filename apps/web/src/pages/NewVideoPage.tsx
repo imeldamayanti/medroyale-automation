@@ -1,7 +1,7 @@
 import { fixtureEdl, type StyleId } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card } from '../components/ui';
+import { Banner, Button, Card, Chip, Icon, SectionLabel } from '../components/ui';
 import { useCurrentUser, useData } from '../data/DataProvider';
 import { PhonePreview } from '../features/preview/PhonePreview';
 import { STYLE_TOKENS } from '../features/preview/styles';
@@ -50,32 +50,45 @@ export function NewVideoPage() {
   };
 
   return (
-    <div className="stack" style={{ maxWidth: 900 }}>
-      <h1>Drop a raw 1v1 video</h1>
+    <div className="stack" style={{ maxWidth: 900, gap: 24 }}>
+      <div className="page-head">
+        <h1>Drop a raw 1v1 video</h1>
+      </div>
       <Card className="stack">
-        <label className="label" htmlFor="file">Raw full game</label>
-        <label htmlFor="file" style={{ border: '1.5px dashed var(--line)', borderRadius: 14, padding: 28, textAlign: 'center', cursor: 'pointer' }}>
+        <SectionLabel htmlFor="file">Raw full game</SectionLabel>
+        <label htmlFor="file" className="drop-zone">
+          <Icon name="upload" size={28} />
           {file ? `${file.name} · ${(file.size / 1e6).toFixed(1)} MB` : engineOk ? 'Click to choose the video. It is saved on this Mac and the AI analyses it' : 'Click to choose the video. It plays in every step (AI engine not running, so captions are typed by hand; gone after a refresh)'}
-          <input id="file" type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <input id="file" type="file" accept="video/*" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
-        <label className="label" htmlFor="episode">Episode / players</label>
+        <SectionLabel htmlFor="episode">Episode / players</SectionLabel>
         <input id="episode" className="field" value={episode} onChange={(e) => setEpisode(e.target.value)} placeholder="e.g. Dr Ash vs Dr Murshid (names go on screen)" />
       </Card>
-      <h2>Style</h2>
-      <div className="row" style={{ alignItems: 'stretch' }}>
-        {(Object.keys(STYLE_TOKENS) as StyleId[]).map((id) => (
-          <button key={id} type="button" className="chip" aria-pressed={style === id} onClick={() => setStyle(id)} style={{ padding: 12 }}>
-            <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={170} />
-            <div style={{ marginTop: 8, fontWeight: 500 }}>{STYLE_TOKENS[id].name}</div>
-            <span className="sub">{style === id ? 'current choice' : 'locked template'}</span>
-          </button>
-        ))}
-      </div>
+      <Card className="stack">
+        <h2>Style</h2>
+        <div className="row" style={{ alignItems: 'stretch' }}>
+          {(Object.keys(STYLE_TOKENS) as StyleId[]).map((id) => (
+            <Chip
+              key={id}
+              className="style-choice"
+              selected={style === id}
+              onClick={() => setStyle(id)}
+              label={
+                <span className="stack" style={{ gap: 8, alignItems: 'center' }}>
+                  <PhonePreview edl={fixtureEdl} styleId={id} time={13} width={170} />
+                  {STYLE_TOKENS[id].name}
+                </span>
+              }
+              sub={style === id ? 'current choice' : 'locked template'}
+            />
+          ))}
+        </div>
+      </Card>
       <div className="row">
-        <Button onClick={start} disabled={busy || (!file && !episode.trim())}>{busy ? 'Uploading…' : engineOk ? 'Start · AI analyses the video' : 'Start'}</Button>
+        <Button onClick={start} disabled={!file && !episode.trim()} loading={busy}>{busy ? 'Uploading…' : engineOk ? 'Start · AI analyses the video' : 'Start'}</Button>
         <span className="small muted">{engineOk === null ? 'Checking the AI engine…' : engineOk ? 'AI engine: running on this Mac' : 'AI engine: off (run pnpm dev in web-editor)'}</span>
-        {error && <span className="warn" role="alert">{error}</span>}
       </div>
+      {error && <Banner tone="error" role="alert">{error}</Banner>}
     </div>
   );
 }

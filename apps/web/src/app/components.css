@@ -199,3 +199,4 @@ a.step-link:hover { background: rgb(26 28 30 / 5%); }
 .drop-btn { width: 100%; min-height: 44px; }
 .collapsed .drop-btn { width: 44px; padding: 0; margin: 0 auto; }
 .collapsed .drop-btn .nav-text { display: none; }
+.sc-text { display: block; font-size: 18px; letter-spacing: -0.01em; line-height: 1.35; }

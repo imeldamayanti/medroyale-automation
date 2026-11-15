@@ -1,13 +1,13 @@
 import type { Reel, Week } from '@mr/contracts';
 import { useEffect, useState } from 'react';
-import { Card, Chip } from '../components/ui';
+import { Card, EmptyState, SummaryCard, Tabs } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { compact } from '../lib/format';
 
 export function RecapPage() {
   const data = useData();
   const [weeks, setWeeks] = useState<Week[]>([]);
-  const [reels, setReels] = useState<Reel[]>([]);
+  const [reels, setReels] = useState<Reel[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,29 +21,28 @@ export function RecapPage() {
 
   const week = weeks.find((w) => w.weekStart === sel);
   return (
-    <div className="stack">
-      <h1>Weekly recap</h1>
-      <div className="row">
-        {weeks.map((w) => (
-          <Chip key={w.weekStart} label={`Week of ${w.weekStart}`} selected={w.weekStart === sel} onClick={() => setSel(w.weekStart)} />
-        ))}
+    <div className="stack" style={{ gap: 24 }}>
+      <div className="page-head">
+        <h1>Weekly recap</h1>
       </div>
+      {weeks.length > 0 && <Tabs label="Weeks" value={sel} onChange={setSel} items={weeks.map((w) => ({ id: w.weekStart, label: `Week of ${w.weekStart}` }))} />}
       {week && (
         <div className="tiles">
-          <Card data-testid="tile-posts"><div className="label">Posts</div><div className="big">{week.posts}</div></Card>
-          <Card><div className="label">Total views</div><div className="big">{compact(week.totalViews)}</div></Card>
-          <Card><div className="label">Median 3 s retention</div><div className="big">{week.medianRetention3s ? `${week.medianRetention3s.toFixed(1)}%` : '—'}</div></Card>
-          <Card><div className="label">Best hook</div><div style={{ fontWeight: 500, marginTop: 6 }}>{week.bestHook}</div></Card>
+          <SummaryCard data-testid="tile-posts" icon="video" label="Posts" value={week.posts} />
+          <SummaryCard icon="eye" label="Total views" value={compact(week.totalViews)} />
+          <SummaryCard icon="clock" label="Median 3 s retention" value={week.medianRetention3s ? `${week.medianRetention3s.toFixed(1)}%` : '—'} />
+          <SummaryCard icon="hook" label="Best hook" value={<span className="sc-text">{week.bestHook}</span>} />
         </div>
       )}
       <Card style={{ overflowX: 'auto' }}>
-        <h3 style={{ marginBottom: 10 }}>Reels by views</h3>
+        <h3 style={{ marginBottom: 8 }}>Reels by views</h3>
+        {reels?.length === 0 && <EmptyState>No reels yet.</EmptyState>}
         <table className="table">
           <thead>
             <tr><th>Hook</th><th>Views</th><th>3 s retention</th><th>Shares</th><th>Saves</th></tr>
           </thead>
           <tbody>
-            {reels.map((r) => (
+            {(reels ?? []).map((r) => (
               <tr key={r.igMediaId}>
                 <td>{r.hookText}</td>
                 <td>{compact(r.views)}</td>
