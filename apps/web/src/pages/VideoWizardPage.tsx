@@ -2,6 +2,7 @@ import { stepForStatus, WIZARD_STEPS, type Video, type WizardStep } from '@mr/co
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../components/ui';
+import { useCrumbTitle } from '../components/Layout';
 import { useData } from '../data/DataProvider';
 import { AnalyzingStep } from '../features/wizard/AnalyzingStep';
 import { EditStep } from '../features/wizard/EditStep';
@@ -17,6 +18,7 @@ export function VideoWizardPage() {
   const data = useData();
   const nav = useNavigate();
   const [video, setVideo] = useState<Video | null | undefined>(undefined);
+  useCrumbTitle(video?.episode);
 
   useEffect(() => {
     let live = true;
@@ -53,12 +55,9 @@ export function VideoWizardPage() {
   const props = { video, readOnly, onDone, onChange };
 
   return (
-    <div className="stack">
+    <div className="stack" style={{ gap: 20 }}>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div>
-          <Link to="/" className="small muted">← Board</Link>
-          <h1 style={{ marginTop: 4 }}>{video.episode}</h1>
-        </div>
+        <h1>{video.episode}</h1>
         <StatusPill status={video.status} />
       </div>
       <StepNav videoId={id} current={current} active={step} />

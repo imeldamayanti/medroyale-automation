@@ -200,3 +200,13 @@ a.step-link:hover { background: rgb(26 28 30 / 5%); }
 .collapsed .drop-btn { width: 44px; padding: 0; margin: 0 auto; }
 .collapsed .drop-btn .nav-text { display: none; }
 .sc-text { display: block; font-size: 18px; letter-spacing: -0.01em; line-height: 1.35; }
+.hook-problem { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--warn-ink); }
+.transcript { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.stage { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); }
+.stage-todo { color: var(--muted); }
+.stage-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--bar); color: var(--ink-2); flex-shrink: 0; }
+.stage-done .stage-dot { background: var(--brand-100); color: var(--brand-700); }
+.stage-now .stage-dot { background: var(--brand-50); color: var(--brand-600); }
+.field.field-sm { width: 72px; min-height: 36px; padding: 4px 8px; }
+.field.field-md { width: 96px; }
+.speaker { display: inline-flex; align-items: center; gap: 4px; }

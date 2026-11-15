@@ -1,6 +1,6 @@
 import { firstFrameTime } from '@mr/contracts';
 import { useState } from 'react';
-import { Button, Chip } from '../../components/ui';
+import { Banner, Button, Card, Chip, SectionLabel } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
@@ -22,24 +22,28 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
 
   return (
     <div className="wizard">
-      <div className="stack" style={{ gap: 8, alignItems: 'center' }}>
+      <Card className="player-card">
         <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} />
         <Chip label="Instagram safe zone" sub={safe ? 'shown (approx.)' : 'hidden'} selected={safe} onClick={() => setSafe((x) => !x)} />
-      </div>
-      <div className="stack">
-        <h2>Check the first frame</h2>
-        <p className="muted small">This is what people see at 0.5 s, before they decide to scroll. Style: {STYLE_TOKENS[video.styleId].name}.</p>
-        <div className="label">Hook colour</div>
-        <div className="row">
-          {palette.map((c, i) => (
-            <Chip key={c} selected={color === i} onClick={() => !readOnly && setColor(i)} label={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 16, height: 16, borderRadius: 999, background: c, border: '1px solid var(--line)' }} />{COLOR_NAMES[i]}</span>} sub={color === i ? 'current choice' : undefined} />
-          ))}
+      </Card>
+      <div className="wizard-panels">
+        <div className="page-head">
+          <h2>Check the first frame</h2>
+          <p className="muted small" style={{ margin: 0 }}>This is what people see at 0.5 s, before they decide to scroll. Style: {STYLE_TOKENS[video.styleId].name}.</p>
         </div>
+        <Card className="stack" style={{ gap: 12 }}>
+          <SectionLabel>Hook colour</SectionLabel>
+          <div className="row">
+            {palette.map((c, i) => (
+              <Chip key={c} selected={color === i} onClick={() => !readOnly && setColor(i)} label={<><span className="swatch" style={{ background: c, width: 18, height: 18, borderRadius: 999 }} />{COLOR_NAMES[i]}</>} sub={color === i ? 'current choice' : undefined} />
+            ))}
+          </div>
+        </Card>
         {!readOnly && (
           <div className="row">
-            <Button onClick={() => approve({ edl })} disabled={busy}>Approve first frame</Button>
-            <Button variant="ghost" onClick={revise} disabled={busy}>Revise hook</Button>
-            {error && <span className="warn" role="alert">{error}</span>}
+            <Button onClick={() => approve({ edl })} loading={busy}>Approve first frame</Button>
+            <Button variant="secondary" onClick={revise} disabled={busy}>Revise hook</Button>
+            {error && <Banner tone="error" role="alert">{error}</Banner>}
           </div>
         )}
       </div>

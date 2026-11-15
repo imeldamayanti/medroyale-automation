@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card } from '../../components/ui';
+import { Banner, Button, Card, Icon } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
 import { analyzeBody } from '../../data/analyzeBody';
 import { engine, type EngineStatus } from '../../data/engine';
@@ -73,28 +73,33 @@ export function AnalyzingStep({ video, onChange }: StepProps) {
 
   return (
     <div className="wizard">
-      <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} />
-      <div className="stack">
-        <h2>AI is watching</h2>
-        <p className="muted small">Runs on this Mac: whisper for speech, then Claude reads the transcript and frames, fixes medical terms and lists every fix. A 2–3 minute game usually takes 1–3 minutes.</p>
-        <Card className="stack" style={{ gap: 8 }} aria-live="polite">
-          {STAGES.map((s, i) => (
-            <div key={s.state} className="small" style={{ opacity: i <= current || status?.state === 'done' ? 1 : 0.45 }}>
-              {i < current || status?.state === 'done' ? '✓' : i === current ? '…' : '○'} {s.label}
-            </div>
-          ))}
+      <Card className="player-card">
+        <PhonePreview src={video.src} edl={video.edl!} styleId={video.styleId} />
+      </Card>
+      <div className="wizard-panels">
+        <div className="page-head">
+          <h2>AI is watching</h2>
+          <p className="muted small" style={{ margin: 0 }}>Runs on this Mac: whisper for speech, then Claude reads the transcript and frames, fixes medical terms and lists every fix. A 2–3 minute game usually takes 1–3 minutes.</p>
+        </div>
+        <Card className="stack" style={{ gap: 12 }} aria-live="polite">
+          {STAGES.map((s, i) => {
+            const done = i < current || status?.state === 'done';
+            const now = !done && i === current;
+            return (
+              <div key={s.state} className={`stage ${done ? 'stage-done' : now ? 'stage-now' : 'stage-todo'}`}>
+                <span className="stage-dot">{done ? <Icon name="check" size={14} /> : now ? <span className="spinner" aria-hidden="true" style={{ width: 12, height: 12 }} /> : null}</span>
+                {s.label}
+              </div>
+            );
+          })}
           <div className="small muted">{status ? status.step : 'Starting…'} · {secs}s</div>
         </Card>
-        {failed && (
-          <div className="warn" role="alert">
-            The AI could not finish: {status?.error}
-          </div>
-        )}
-        {netError && <div className="warn" role="alert">Can't reach the AI engine ({netError}). Is it running? (pnpm dev)</div>}
+        {failed && <Banner tone="error" role="alert">The AI could not finish: {status?.error}</Banner>}
+        {netError && <Banner tone="error" role="alert">Can't reach the AI engine ({netError}). Is it running? (pnpm dev)</Banner>}
         {(failed || netError) && (
           <div className="row">
             <Button onClick={retry}>Try the AI again</Button>
-            <Button variant="ghost" onClick={byHand}>Continue by hand</Button>
+            <Button variant="secondary" onClick={byHand}>Continue by hand</Button>
           </div>
         )}
       </div>

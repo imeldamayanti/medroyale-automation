@@ -1,17 +1,16 @@
 import { WIZARD_STEPS, type WizardStep } from '@mr/contracts';
-import { Link } from 'react-router';
+import { Stepper, type StepperItem } from '../../components/ui';
 
-const LABEL: Record<WizardStep, string> = { upload: '1 Upload', hook: '2 Hook', 'first-frame': '3 First frame', edit: '4 Edit', schedule: '5 Schedule' };
+const LABEL: Record<WizardStep, string> = { upload: 'Upload', hook: 'Hook', 'first-frame': 'First frame', edit: 'Edit', schedule: 'Schedule' };
 
+/** The five wizard steps as a stepper. Steps ahead of the video's status are locked; "upload" is never a link. */
 export function StepNav({ videoId, current, active }: { videoId: string; current: WizardStep | 'done'; active: WizardStep }) {
   const reached = current === 'done' ? WIZARD_STEPS.length - 1 : WIZARD_STEPS.indexOf(current);
-  return (
-    <nav aria-label="Steps" className="row">
-      {WIZARD_STEPS.map((s, i) => {
-        const style = { opacity: i > reached ? 0.4 : 1, borderColor: s === active ? 'var(--ink)' : undefined };
-        if (i > reached || s === 'upload') return <span key={s} className="pill" style={style}>{LABEL[s]}{i > reached ? ' 🔒' : ''}</span>;
-        return <Link key={s} to={`/videos/${videoId}/${s}`} className="pill" style={{ ...style, textDecoration: 'none' }} aria-current={s === active ? 'step' : undefined}>{LABEL[s]}</Link>;
-      })}
-    </nav>
-  );
+  const items: StepperItem[] = WIZARD_STEPS.map((s, i) => ({
+    id: s,
+    label: LABEL[s],
+    state: i > reached ? 'locked' : s === active ? 'active' : i < reached || current === 'done' ? 'done' : 'todo',
+    to: i > reached || s === 'upload' ? undefined : `/videos/${videoId}/${s}`,
+  }));
+  return <Stepper items={items} />;
 }
