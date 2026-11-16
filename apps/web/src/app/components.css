@@ -279,3 +279,4 @@ button.sum:hover { border-color: var(--n300); }
 .tip.open .tip-pop, .tip:hover .tip-pop, .tip:focus-within .tip-pop { display: block; }
 .tip-term { display: block; font-weight: 600; margin-bottom: 2px; }
 .sum-top .tip { margin-left: 0; }
+.field.plan-date { width: 168px; }

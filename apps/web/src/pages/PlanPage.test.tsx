@@ -86,6 +86,24 @@ describe('PlanPage', () => {
     expect((await hookBox(1)).value).not.toBe('');
   });
 
+  it('jumps to the week of any date you pick', async () => {
+    renderPlan();
+    const date = (await screen.findByLabelText('Go to date')) as HTMLInputElement;
+    expect(date.value).toBe('2026-11-16');
+    fireEvent.change(date, { target: { value: '2026-08-05' } }); // a Wednesday
+    expect(await screen.findByText('3 – 9 Aug 2026')).toBeInTheDocument();
+    expect((screen.getByLabelText('Go to date') as HTMLInputElement).value).toBe('2026-08-03');
+  });
+
+  it('judges each week against the reels posted before it, so the medians change with the date', async () => {
+    renderPlan();
+    const card = async () => (await screen.findByTestId('tile-median-views')).textContent;
+    const now = await card();
+    expect(now).toMatch(/reels posted before this week/);
+    fireEvent.change(screen.getByLabelText('Go to date'), { target: { value: '2026-05-01' } });
+    await waitFor(async () => expect(await card()).not.toBe(now));
+  });
+
   it('moves between weeks', async () => {
     renderPlan();
     fireEvent.click(await screen.findByRole('button', { name: 'Next week' }));

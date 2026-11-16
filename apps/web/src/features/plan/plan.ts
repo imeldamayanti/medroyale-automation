@@ -152,6 +152,8 @@ export type Pick = {
 
 export type WeekPlan = {
   weekStart: string;
+  /** Reels posted before this week: the ones the medians are taken over. */
+  knownCount: number;
   medianViews: number;
   medianRetention: number;
   poolSize: number;
@@ -215,8 +217,14 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
   const others = data.assignments.filter((a) => a.weekStart !== weekStart);
   const { byReel, unmatched, videoOf } = matchAssignments(others, reels);
 
-  const medianViews = median(reels.filter((r) => r.views > 0).map((r) => r.views));
-  const measured = reels.filter((r) => r.skipRate !== null && r.views > 0);
+  // A week is judged against the reels that existed before it. Only today's numbers are known (one snapshot),
+  // so this is "the reels posted before the week, with their numbers as of the last sync".
+  const known = reels.filter((r) => {
+    const day = ukDay(r.publishedAt);
+    return day !== '' && day < weekStart;
+  });
+  const medianViews = median(known.filter((r) => r.views > 0).map((r) => r.views));
+  const measured = known.filter((r) => r.skipRate !== null && r.views > 0);
   const medianRetention = median(measured.map((r) => retention3s(r)!));
   const rets = measured.map((r) => retention3s(r)!);
   const wts = measured.filter((r) => r.avgWatchTimeS !== null).map((r) => r.avgWatchTimeS!);
@@ -242,7 +250,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
   }
   candidates.sort((a, b) => b.reel.views - a.reel.views);
   // Mid: well above the account median, but never stricter than the middle of the pool, so a short list still fills the slot.
-  const sedengMin = Math.min(medianViews * rules.sedengMinViewsX, median(candidates.map((c) => c.reel.views)));
+  const midMin = Math.min(medianViews * rules.sedengMinViewsX, median(candidates.map((c) => c.reel.views)));
 
   const picked = new Set<string>();
   const picks: Pick[] = [];
@@ -251,12 +259,12 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     const open = candidates.filter((c) => !picked.has(c.videoId) && c.eligibleFrom <= day);
     let best: Candidate | undefined;
     if (slot.tier === 'Top') best = open[0];
-    else if (slot.tier === 'Mid') best = open.filter((c) => c.reel.views >= sedengMin).sort((a, b) => b.score - a.score)[0];
+    else if (slot.tier === 'Mid') best = open.filter((c) => c.reel.views >= midMin).sort((a, b) => b.score - a.score)[0];
     else best = open.filter((c) => c.reel.views <= medianViews * rules.kurangMaxViewsX).sort((a, b) => b.retention3s - a.retention3s)[0];
     if (!best) continue;
     picked.add(best.videoId);
     picks.push(makePick(weekStart, slot, best, medianViews, syncedAt));
   }
 
-  return { weekStart, medianViews, medianRetention, poolSize: candidates.length, unmatched: unmatched.length, candidates, picks };
+  return { weekStart, knownCount: known.length, medianViews, medianRetention, poolSize: candidates.length, unmatched: unmatched.length, candidates, picks };
 }

@@ -16,8 +16,8 @@ const TIER: Record<Tier, { tone: Tone; icon: IconName; says: string }> = {
 
 /** Plain-English definitions shown behind the (i) buttons, for readers who have not seen these terms before. */
 const GLOSS = {
-  medianViews: 'The middle number of views across every reel on the account: half got more, half got fewer. Top, Mid and Weak are judged against it.',
-  medianRetention: 'The share of viewers still watching after 3 seconds, as a middle value across the account. It is 100% minus the skip rate Instagram reports.',
+  medianViews: "The middle number of views across the reels posted before this week: half got more, half got fewer. Top, Mid and Weak are judged against it. It changes with the week you pick. Views are today's, from the last sync.",
+  medianRetention: 'The share of viewers still watching after 3 seconds, as a middle value across the reels posted before this week. It is 100% minus the skip rate Instagram reports.',
   pool: "Reels that pass this week's rules: a full video of at least 25 seconds, not used in the last 4 weeks, not already in the plan and not on the avoid list.",
   synced: 'When the Instagram numbers were last copied into Notion. Reels posted since then are not counted yet.',
   full: 'A Full reel is the whole video with no cuts. Only the hook on screen changes.',
@@ -93,6 +93,12 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
     setWeekStart((w) => addDays(w, delta));
     resetWrite();
   };
+  /** Any day picked on the calendar lands on the Monday of its week. */
+  const goTo = (ymd: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return;
+    setWeekStart(weekStartOf(new Date(`${ymd}T12:00:00Z`)));
+    resetWrite();
+  };
 
   if (!loaded || !plan || !view) {
     return (
@@ -141,6 +147,10 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
         <span className="mpill"><Icon name="calendar" size={18} />{weekRange(weekStart)}</span>
         <Button variant="secondary" size="sm" onClick={() => goWeek(-7)}>Previous week</Button>
         <Button variant="secondary" size="sm" onClick={() => goWeek(7)}>Next week</Button>
+        <label className="row g8 nowrap small muted" htmlFor="plan-date">
+          Go to date
+          <input id="plan-date" type="date" className="field plan-date" value={weekStart} onChange={(e) => goTo(e.target.value)} />
+        </label>
         <span className="sp" />
         <span className="small muted">4 Full reels<InfoTip term="Full reels" align="right">{GLOSS.full}</InfoTip>, posted 18:00 UK. Hooks are drafts: edit them.</span>
       </div>
@@ -154,8 +164,22 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
       )}
 
       <div className="grid-4">
-        <SummaryCard icon="eye" label="Median views" value={compact(Math.round(plan.medianViews))} info={<InfoTip term="Median views" align="right">{GLOSS.medianViews}</InfoTip>} />
-        <SummaryCard icon="clock" label="Median 3 s retention" value={plan.medianRetention.toFixed(1)} unit="%" info={<InfoTip term="Median 3 s retention" align="right">{GLOSS.medianRetention}</InfoTip>} />
+        <SummaryCard
+          data-testid="tile-median-views"
+          icon="eye"
+          label="Median views"
+          value={compact(Math.round(plan.medianViews))}
+          info={<InfoTip term="Median views" align="right">{GLOSS.medianViews}</InfoTip>}
+          footer={`${plan.knownCount} reels posted before this week`}
+        />
+        <SummaryCard
+          icon="clock"
+          label="Median 3 s retention"
+          value={plan.medianRetention.toFixed(1)}
+          unit="%"
+          info={<InfoTip term="Median 3 s retention" align="right">{GLOSS.medianRetention}</InfoTip>}
+          footer={`${plan.knownCount} reels posted before this week`}
+        />
         <SummaryCard icon="video" label="Reels that can be picked" value={plan.poolSize} info={<InfoTip term="Reels that can be picked" align="right">{GLOSS.pool}</InfoTip>} />
         <SummaryCard
           icon="calendar"

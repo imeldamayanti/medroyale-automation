@@ -183,6 +183,26 @@ describe('pickWeek', () => {
     expect(weak.why).not.toMatch(/Bagus|Sedeng|Kurang|akun|durasi|Sumber|Terakhir/);
   });
 
+  it('judges a week only against the reels posted before it, so the medians change with the date', () => {
+    const early = [1000, 2000, 3000, 4000, 5000].map((v, i) => reel(`EARLY${i}`, v, 30 + i));
+    const late = [100000, 110000, 120000, 130000, 140000].map((v, i) => reel(`LATE${i}`, v, 20, { publishedAt: '2026-11-10T10:00:00.000+00:00' }));
+    const d = data([...early, ...late]);
+    const before = pickWeek(d, '2026-11-02'); // only the 5 early reels existed
+    const after = pickWeek(d, '2026-11-16'); // all 10
+    expect(before.knownCount).toBe(5);
+    expect(before.medianViews).toBe(3000);
+    expect(before.medianRetention).toBe(68); // 100 - median skip rate 32
+    expect(after.knownCount).toBe(10);
+    expect(after.medianViews).toBe(52500);
+    expect(after.medianRetention).not.toBe(before.medianRetention);
+  });
+
+  it('never offers a reel that was posted after the week being planned', () => {
+    const late = reel('LATE', 90000, 20, { publishedAt: '2026-11-10T10:00:00.000+00:00' });
+    const plan = pickWeek(data([late, ...base()]), '2026-11-02');
+    expect(plan.candidates.map((c) => c.reel.code)).not.toContain('LATE');
+  });
+
   it('reports the median views, the pool size and unmatched rows', () => {
     const plan = pickWeek(data(base(), [...rows, asg('', 'Done', '2026-11-02', '2026-11-04T18:00:00Z', { sourceCodes: [], title: 'Mystery — 1.2K (4w)' })]), WEEK);
     expect(plan.medianViews).toBe(5500);
