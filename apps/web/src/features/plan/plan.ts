@@ -57,7 +57,9 @@ function titleViews(title: string): { views: number; tol: number } | null {
   if (!m) return null;
   const unit = m[2]!.toLowerCase() === 'm' ? 1_000_000 : 1_000;
   const decimals = (m[1]!.split('.')[1] ?? '').length;
-  return { views: Number(m[1]) * unit, tol: (0.5 * unit) / 10 ** decimals };
+  const views = Number(m[1]) * unit;
+  // The title was written weeks ago and views keep growing, so allow 2% drift on top of the rounding.
+  return { views, tol: (0.5 * unit) / 10 ** decimals + views * 0.02 };
 }
 
 /**
