@@ -118,3 +118,65 @@ describe('createRawUploader', () => {
     expect(items.get('v-1')!.video).toMatchObject({ hookText: 'Typed during the upload.', rawDriveId: 'DRIVE-Y' });
   });
 });
+
+describe('createRawUploader for edited videos', () => {
+  const exported = (version: string) => async (engineId: string) => ({ path: `/data/${engineId}/export/reel.mp4`, size: 500, version });
+  const edited = (over: Partial<RawDeps> = {}, videos?: Video[]) => setup({ kind: 'edited', draftFolderId: async () => 'EDITED', findRaw: exported('v1'), ...over }, videos);
+
+  it('uploads the exported MP4 into the edited folder and records finalDriveId, not rawDriveId', async () => {
+    const { uploader, items, calls } = edited();
+    uploader.enqueue('v-1');
+    await uploader.flush();
+    expect(calls.upload).toEqual([{ name: 'v-1 Round of 16 · Dr A vs Dr B (edited v1).mp4', parentId: 'EDITED', mimeType: 'video/mp4', size: 500 }]);
+    expect(items.get('v-1')!.video).toMatchObject({ finalDriveId: 'DRIVE-1' });
+    expect(items.get('v-1')!.video.rawDriveId).toBeUndefined();
+    expect(uploader.status()).toEqual([{ videoId: 'v-1', kind: 'edited', state: 'done', sentBytes: 500, totalBytes: 500 }]);
+  });
+
+  it('skips a video that has not been exported yet', async () => {
+    const { uploader, api } = edited({ findRaw: async () => null });
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(api.resumableUpload).not.toHaveBeenCalled();
+  });
+
+  it('uploads again after a new export, but never the same export twice', async () => {
+    let version = 'v1';
+    const { uploader, items, calls } = edited({ findRaw: async (id) => exported(version)(id) });
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(calls.upload).toHaveLength(1);
+    version = 'v2';
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(calls.upload.map((u) => u.name)).toEqual(['v-1 Round of 16 · Dr A vs Dr B (edited v1).mp4', 'v-1 Round of 16 · Dr A vs Dr B (edited v2).mp4']);
+    expect(items.get('v-1')!.video.finalDriveId).toBe('DRIVE-2');
+  });
+
+  it('after a restart reuses the file already on Drive for this export instead of uploading it again', async () => {
+    const { uploader, items, api } = edited({}, [video('v-1', { finalDriveId: 'OLD' })]);
+    api.find.mockResolvedValueOnce({ id: 'OLD', name: 'v-1 Round of 16 · Dr A vs Dr B (edited v1).mp4' });
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(api.resumableUpload).not.toHaveBeenCalled();
+    expect(items.get('v-1')!.video.finalDriveId).toBe('OLD');
+  });
+});
+
+describe('createRawUploader when a save wipes the id of an export that is already on Drive', () => {
+  it('puts the id back from the file on Drive, without uploading it again', async () => {
+    const { uploader, items, api } = setup({ kind: 'edited', draftFolderId: async () => 'EDITED', findRaw: async (id) => ({ path: `/data/${id}/export/reel.mp4`, size: 500, version: 'v1' }) });
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(items.get('v-1')!.video.finalDriveId).toBe('DRIVE-1');
+    const cur = items.get('v-1')!;
+    items.set('v-1', { ...cur, video: { ...cur.video, finalDriveId: undefined } });
+    api.find.mockResolvedValueOnce({ id: 'DRIVE-1', name: 'v-1 Round of 16 · Dr A vs Dr B (edited v1).mp4' });
+    await uploader.enqueueMissing();
+    await uploader.flush();
+    expect(api.resumableUpload).toHaveBeenCalledTimes(1);
+    expect(items.get('v-1')!.video.finalDriveId).toBe('DRIVE-1');
+  });
+});

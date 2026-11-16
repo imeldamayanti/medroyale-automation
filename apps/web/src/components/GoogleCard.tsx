@@ -10,7 +10,7 @@ export type GoogleStatus = {
   sheetLinked?: boolean;
   folderLinked?: boolean;
   sync?: { enabled: boolean; pending: number; lastError: string | null; lastSyncedAt: string | null };
-  uploads?: { videoId: string; state: 'waiting' | 'uploading' | 'done' | 'failed'; sentBytes: number; totalBytes: number; error?: string }[];
+  uploads?: { videoId: string; kind?: 'edited'; state: 'waiting' | 'uploading' | 'done' | 'failed'; sentBytes: number; totalBytes: number; error?: string }[];
 };
 
 const fetchStatus = async (): Promise<GoogleStatus> => {
@@ -82,8 +82,8 @@ export function GoogleCard({ load = fetchStatus, pollMs = 4000 }: { load?: () =>
       {active.map((u) => (
         <p key={u.videoId} className="small muted" style={u.state === 'failed' ? { color: 'var(--bad-ink)' } : undefined}>
           {u.state === 'failed'
-            ? `Raw video ${u.videoId} did not reach Drive: ${u.error ?? 'unknown error'}. It will be retried.`
-            : `Uploading raw video ${u.videoId} to Drive: ${u.totalBytes ? Math.round((u.sentBytes / u.totalBytes) * 100) : 0}%`}
+            ? `${u.kind === 'edited' ? 'Edited' : 'Raw'} video ${u.videoId} did not reach Drive: ${u.error ?? 'unknown error'}. It will be retried.`
+            : `Uploading ${u.kind === 'edited' ? 'edited' : 'raw'} video ${u.videoId} to Drive: ${u.totalBytes ? Math.round((u.sentBytes / u.totalBytes) * 100) : 0}%`}
         </p>
       ))}
     </Card>

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, open, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
@@ -12,7 +12,7 @@ import { createGoogleApi } from './googleApi';
 import { createGoogleStore, createMirroredStore, folderIdFromUrl, sheetIdFromUrl } from './googleStore';
 import { createRawUploader } from './rawUpload';
 import { reviseEdl, ReviseSchema } from './revise';
-import { createFileStore, StoredVideoSchema } from './store';
+import { createFileStore, keepDriveIds, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
 import { markStale } from './stale';
@@ -49,6 +49,16 @@ const googleApi = google ? createGoogleApi({ token: () => google.accessToken() }
 const googleStore = googleApi && sheetId && rootFolderId ? createGoogleStore({ api: googleApi, sheetId, rootFolderId }) : null;
 /** Saves land in the local folder at once; the Google copy follows in the background and is retried when it fails. */
 const store = createMirroredStore(createFileStore(path.join(DATA_DIR, 'store', 'videos')), googleStore);
+const readBytes = async (file: string, start: number, end: number) => {
+  const fh = await open(file, 'r');
+  try {
+    const buf = Buffer.alloc(end - start);
+    await fh.read(buf, 0, end - start, start);
+    return buf;
+  } finally {
+    await fh.close();
+  }
+};
 /** Raw games go to the Drive folder _draft in the background, one at a time; the local file is only read. */
 const rawUploader = googleApi && googleStore
   ? createRawUploader({
@@ -59,16 +69,28 @@ const rawUploader = googleApi && googleStore
         const file = await rawPath(engineId);
         return file ? { path: file, size: (await stat(file)).size } : null;
       },
-      readBytes: async (file, start, end) => {
-        const fh = await open(file, 'r');
-        try {
-          const buf = Buffer.alloc(end - start);
-          await fh.read(buf, 0, end - start, start);
-          return buf;
-        } finally {
-          await fh.close();
-        }
+      readBytes,
+    })
+  : null;
+/**
+ * The exported reel (export/reel.mp4, written by the export) goes to the Drive folder edited-video, and its id
+ * lands on the video as finalDriveId. Found by looking at the files, so a new export is picked up within a minute.
+ * A new export of the same video goes up as a new file named with the export's time.
+ */
+const editedUploader = googleApi && googleStore
+  ? createRawUploader({
+      kind: 'edited',
+      api: googleApi.drive,
+      store,
+      draftFolderId: () => googleStore.editedFolderId(),
+      findRaw: async (engineId) => {
+        const dir = path.join(videoDir(engineId), 'export');
+        const status = JSON.parse(await readFile(path.join(dir, 'status.json'), 'utf8').catch(() => 'null')) as { state?: string; updatedAt?: string } | null;
+        const info = status?.state === 'done' ? await stat(path.join(dir, 'reel.mp4')).catch(() => null) : null;
+        if (!info || !status?.updatedAt) return null;
+        return { path: path.join(dir, 'reel.mp4'), size: info.size, version: status.updatedAt.slice(0, 16).replace('T', ' ').replace(':', '.') };
       },
+      readBytes,
     })
   : null;
 
@@ -86,7 +108,7 @@ const server = http.createServer(async (req, res) => {
     // Google login: GET status, GET login (→ Google), GET callback (Google → here), POST disconnect
     if (parts[0] === 'api' && parts[1] === 'google') {
       if (req.method === 'GET' && parts[2] === 'status') {
-        return json(res, 200, { configured: google !== null, sheetLinked: sheetId !== null, folderLinked: rootFolderId !== null, sync: store.syncStatus(), uploads: rawUploader?.status() ?? [], ...(google ? await google.status() : { connected: false }) });
+        return json(res, 200, { configured: google !== null, sheetLinked: sheetId !== null, folderLinked: rootFolderId !== null, sync: store.syncStatus(), uploads: [...(rawUploader?.status() ?? []), ...(editedUploader?.status() ?? [])], ...(google ? await google.status() : { connected: false }) });
       }
       if (!google) return json(res, 503, { error: NOT_GOOGLE });
       if (req.method === 'GET' && parts[2] === 'login') {
@@ -108,7 +130,9 @@ const server = http.createServer(async (req, res) => {
         await store.syncAll();
         await rawUploader?.enqueueMissing();
         void rawUploader?.flush();
-        return json(res, 200, { sync: store.syncStatus(), uploads: rawUploader?.status() ?? [] });
+        await editedUploader?.enqueueMissing();
+        void editedUploader?.flush();
+        return json(res, 200, { sync: store.syncStatus(), uploads: [...(rawUploader?.status() ?? []), ...(editedUploader?.status() ?? [])] });
       }
       if (req.method === 'POST' && parts[2] === 'disconnect') {
         await google.disconnect();
@@ -127,7 +151,8 @@ const server = http.createServer(async (req, res) => {
         const parsed = StoredVideoSchema.safeParse(await readJson(req));
         if (!parsed.success) return json(res, 400, { error: 'Not a valid video record' });
         if (parsed.data.video.videoId !== parts[3]) return json(res, 400, { error: 'The id in the URL and in the record differ' });
-        const saved = await store.put(parsed.data);
+        // The web app's copy may be older than what the uploaders wrote (Drive ids): keep those.
+        const saved = await store.put(keepDriveIds(parsed.data, await store.get(parts[3]!)));
         if (rawUploader && saved.video.engineId && !saved.video.rawDriveId) rawUploader.enqueue(saved.video.videoId);
         return json(res, 200, saved);
       }
@@ -227,9 +252,12 @@ void recoverStaleJobs().then(() =>
       // Copy what is already saved, then retry anything that failed every minute.
       void store.syncAll();
       void rawUploader?.enqueueMissing().then(() => rawUploader.flush());
+      void editedUploader?.enqueueMissing().then(() => editedUploader.flush());
       setInterval(() => {
         void store.flush();
         void rawUploader?.flush();
+        // A reel exported since the last look goes to Drive too.
+        void editedUploader?.enqueueMissing().then(() => editedUploader.flush());
       }, 60_000).unref();
     }
   }),

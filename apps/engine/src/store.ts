@@ -11,6 +11,18 @@ import { z } from 'zod';
 export const StoredVideoSchema = z.object({ video: VideoSchema, hooks: z.array(HookSuggestionSchema) });
 export type StoredVideo = z.infer<typeof StoredVideoSchema>;
 
+/**
+ * The Drive ids (raw game, exported reel) are written by the engine in the background. The web app saves its own copy of the
+ * video, which may be older and not have them: keep the ones already stored unless the save brings its own.
+ */
+export function keepDriveIds(incoming: StoredVideo, previous: StoredVideo | null): StoredVideo {
+  if (!previous) return incoming;
+  const video = { ...incoming.video };
+  video.rawDriveId ??= previous.video.rawDriveId;
+  video.finalDriveId ??= previous.video.finalDriveId;
+  return { ...incoming, video };
+}
+
 export interface VideoStore {
   list(): Promise<StoredVideo[]>;
   get(id: string): Promise<StoredVideo | null>;

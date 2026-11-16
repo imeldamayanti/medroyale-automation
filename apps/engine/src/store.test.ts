@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Video } from '@mr/contracts';
 import { describe, expect, it } from 'vitest';
-import { createFileStore, type StoredVideo } from './store';
+import { createFileStore, keepDriveIds, type StoredVideo } from './store';
 
 const video = (id: string, createdAt: string, over: Partial<Video> = {}): Video => ({
   videoId: id, createdAt, createdBy: 'imelda', episode: 'SHO vs Registrar', styleId: 'blue', status: 'hook_pending',
@@ -67,5 +67,25 @@ describe('createFileStore', () => {
     await store.put(stored('good-1', '2026-11-16T03:00:00.000Z'));
     writeFileSync(path.join(dir, 'broken-1.json'), '{ not json');
     expect((await store.list()).map((s) => s.video.videoId)).toEqual(['good-1']);
+  });
+});
+
+describe('keepDriveIds', () => {
+  const at = '2026-11-16T03:00:00.000Z';
+
+  it('keeps the Drive ids the engine wrote when the web app saves its older copy of the video', () => {
+    const previous = stored('v-1', at, { rawDriveId: 'RAW', finalDriveId: 'FINAL' });
+    const fromWeb = stored('v-1', at, { hookText: 'New hook.' });
+    expect(keepDriveIds(fromWeb, previous).video).toMatchObject({ hookText: 'New hook.', rawDriveId: 'RAW', finalDriveId: 'FINAL' });
+  });
+
+  it('lets an id the save carries win', () => {
+    const previous = stored('v-1', at, { finalDriveId: 'OLD' });
+    expect(keepDriveIds(stored('v-1', at, { finalDriveId: 'NEW' }), previous).video.finalDriveId).toBe('NEW');
+  });
+
+  it('changes nothing for a video that is saved for the first time', () => {
+    const first = stored('v-1', at);
+    expect(keepDriveIds(first, null)).toEqual(first);
   });
 });

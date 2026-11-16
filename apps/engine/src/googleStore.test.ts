@@ -64,14 +64,15 @@ describe('ids from the links the user pastes', () => {
 });
 
 describe('createGoogleStore setup', () => {
-  it('adds the Videos tab with its header row and the _data and _draft folders, once', async () => {
+  it('adds the Videos tab with its header row and the _data, _draft and edited-video folders, once', async () => {
     const { store, state } = make();
     const a = await store.ensureSetup();
     await store.ensureSetup();
     expect(state.tabs.get('Videos')![0]).toEqual([...VIDEO_COLUMNS]);
     expect(state.tabCreates).toBe(1);
-    expect(state.folderCreates).toBe(2);
-    expect(a.dataFolderId).not.toBe(a.draftFolderId);
+    expect(state.folderCreates).toBe(3);
+    expect(new Set([a.dataFolderId, a.draftFolderId, a.editedFolderId]).size).toBe(3);
+    expect(await store.editedFolderId()).toBe(a.editedFolderId);
   });
 
   it('leaves an existing header alone', async () => {

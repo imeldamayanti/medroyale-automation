@@ -35,7 +35,7 @@ export type GoogleStoreOptions = { api: GoogleApi; sheetId: string; rootFolderId
 
 export function createGoogleStore(o: GoogleStoreOptions) {
   const now = o.now ?? (() => new Date());
-  let setup: Promise<{ dataFolderId: string; draftFolderId: string }> | undefined;
+  let setup: Promise<{ dataFolderId: string; draftFolderId: string; editedFolderId: string }> | undefined;
   const fileIds = new Map<string, string>();
   // One write at a time: two saves of the same new video must not both append a row.
   let chain: Promise<unknown> = Promise.resolve();
@@ -52,7 +52,9 @@ export function createGoogleStore(o: GoogleStoreOptions) {
     if (header.length === 0) await o.api.sheets.setValues(o.sheetId, `${TAB}!A1`, [[...VIDEO_COLUMNS]]);
     const dataFolderId = await o.api.drive.ensureFolder(o.rootFolderId, '_data');
     const draftFolderId = await o.api.drive.ensureFolder(o.rootFolderId, '_draft');
-    return { dataFolderId, draftFolderId };
+    // Where the exported, finished reels go, for the team to open.
+    const editedFolderId = await o.api.drive.ensureFolder(o.rootFolderId, 'edited-video');
+    return { dataFolderId, draftFolderId, editedFolderId };
   }
 
   const ensureSetup = () => {
@@ -96,6 +98,7 @@ export function createGoogleStore(o: GoogleStoreOptions) {
     },
 
     draftFolderId: async () => (await ensureSetup()).draftFolderId,
+    editedFolderId: async () => (await ensureSetup()).editedFolderId,
   };
 }
 

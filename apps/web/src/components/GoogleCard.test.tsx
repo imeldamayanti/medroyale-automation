@@ -48,6 +48,15 @@ describe('GoogleCard', () => {
     expect(screen.queryByText(/v-3/)).not.toBeInTheDocument();
   });
 
+  it('says "edited video" for an exported reel going up to Drive, and when it failed', async () => {
+    await show({
+      configured: true, connected: true, email: 'a@b.c', sheetLinked: true, folderLinked: true, sync,
+      uploads: [{ videoId: 'v-1', kind: 'edited', state: 'uploading', sentBytes: 50, totalBytes: 100 }, { videoId: 'v-2', kind: 'edited', state: 'failed', sentBytes: 0, totalBytes: 100, error: 'offline' }],
+    });
+    expect(await screen.findByText(/Uploading edited video v-1/)).toHaveTextContent('50%');
+    expect(screen.getByText(/Edited video v-2 did not reach Drive/)).toHaveTextContent('offline');
+  });
+
   it('asks for the Sheet and folder links when they are missing from .env', async () => {
     await show({ configured: true, connected: true, email: 'a@b.c', sheetLinked: false, folderLinked: true, sync });
     expect(await screen.findByText(/GOOGLE_SHEET_URL/)).toBeInTheDocument();
