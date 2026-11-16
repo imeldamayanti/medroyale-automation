@@ -1,0 +1,71 @@
+import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { Video } from '@mr/contracts';
+import { describe, expect, it } from 'vitest';
+import { createFileStore, type StoredVideo } from './store';
+
+const video = (id: string, createdAt: string, over: Partial<Video> = {}): Video => ({
+  videoId: id, createdAt, createdBy: 'imelda', episode: 'SHO vs Registrar', styleId: 'blue', status: 'hook_pending',
+  hookText: '', hookSource: 'manual', caption: '', postAtUk: '2026-11-17T18:00:00.000Z', trialStrategy: 'SS_PERFORMANCE', ...over,
+});
+const stored = (id: string, createdAt: string, over: Partial<Video> = {}): StoredVideo => ({
+  video: video(id, createdAt, over),
+  hooks: [{ videoId: id, rank: 1, text: 'F2 vs Registrar. No mercy.', reason: 'Rank contrast', evidenceReelIds: [] }],
+});
+const tmp = () => path.join(mkdtempSync(path.join(os.tmpdir(), 'store-')), 'videos');
+
+describe('createFileStore', () => {
+  it('saves a video with its hooks and reads it back', async () => {
+    const store = createFileStore(tmp());
+    await store.put(stored('abc-123', '2026-11-16T03:00:00.000Z'));
+    expect(await store.get('abc-123')).toEqual(stored('abc-123', '2026-11-16T03:00:00.000Z'));
+  });
+
+  it('is still there after a restart (a new store on the same folder)', async () => {
+    const dir = tmp();
+    await createFileStore(dir).put(stored('abc-123', '2026-11-16T03:00:00.000Z'));
+    expect((await createFileStore(dir).list()).map((s) => s.video.videoId)).toEqual(['abc-123']);
+  });
+
+  it('lists the newest video first', async () => {
+    const store = createFileStore(tmp());
+    await store.put(stored('old-1', '2026-11-10T03:00:00.000Z'));
+    await store.put(stored('new-1', '2026-11-16T03:00:00.000Z'));
+    expect((await store.list()).map((s) => s.video.videoId)).toEqual(['new-1', 'old-1']);
+  });
+
+  it('replaces the saved copy when the same video is saved again', async () => {
+    const store = createFileStore(tmp());
+    await store.put(stored('abc-123', '2026-11-16T03:00:00.000Z', { status: 'hook_pending' }));
+    await store.put(stored('abc-123', '2026-11-16T03:00:00.000Z', { status: 'scheduled', hookText: 'F2 vs Registrar. No mercy.' }));
+    const all = await store.list();
+    expect(all).toHaveLength(1);
+    expect(all[0]!.video.status).toBe('scheduled');
+  });
+
+  it('returns null for a video it does not have', async () => {
+    expect(await createFileStore(tmp()).get('missing-1')).toBeNull();
+  });
+
+  it('leaves no temporary file behind', async () => {
+    const dir = tmp();
+    await createFileStore(dir).put(stored('abc-123', '2026-11-16T03:00:00.000Z'));
+    expect(readdirSync(dir)).toEqual(['abc-123.json']);
+  });
+
+  it('refuses ids that could leave the folder, and data that is not a video', async () => {
+    const store = createFileStore(tmp());
+    await expect(store.put(stored('../escape', '2026-11-16T03:00:00.000Z'))).rejects.toThrow(/id/i);
+    await expect(store.put({ video: { videoId: 'bad-1' }, hooks: [] } as unknown as StoredVideo)).rejects.toThrow();
+    await expect(store.get('../../etc/passwd')).rejects.toThrow(/id/i);
+  });
+
+  it('skips a damaged file instead of failing the whole list', async () => {
+    const dir = tmp();
+    const store = createFileStore(dir);
+    await store.put(stored('good-1', '2026-11-16T03:00:00.000Z'));
+    writeFileSync(path.join(dir, 'broken-1.json'), '{ not json');
+    expect((await store.list()).map((s) => s.video.videoId)).toEqual(['good-1']);
+  });
+});

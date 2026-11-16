@@ -7,6 +7,7 @@ import { pipeline as pump } from 'node:stream/promises';
 import { AUTOMATION_WORK_DIR, DATA_DIR, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
+import { createFileStore, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
 import { markStale } from './stale';
@@ -24,6 +25,9 @@ async function readJson(req: http.IncomingMessage): Promise<Record<string, unkno
 
 const ID = /^[a-z0-9-]{6,40}$/;
 
+/** The web app's video records: a folder here now, a Google Sheet later (see store.ts). */
+const store = createFileStore(path.join(DATA_DIR, 'store', 'videos'));
+
 /** Weekly plan source (temporary Notion). The token stays in this process and is never logged or returned. */
 const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
 const NOT_CONNECTED = 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.';
@@ -34,6 +38,21 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, dataDir: DATA_DIR });
+
+    // Video records: GET /api/store/videos, GET /api/store/videos/:id, PUT /api/store/videos/:id { video, hooks }
+    if (parts[0] === 'api' && parts[1] === 'store' && parts[2] === 'videos') {
+      if (req.method === 'GET' && parts.length === 3) return json(res, 200, await store.list());
+      if (req.method === 'GET' && parts.length === 4) {
+        const one = await store.get(parts[3]!);
+        return one ? json(res, 200, one) : json(res, 404, { error: 'Unknown video' });
+      }
+      if (req.method === 'PUT' && parts.length === 4) {
+        const parsed = StoredVideoSchema.safeParse(await readJson(req));
+        if (!parsed.success) return json(res, 400, { error: 'Not a valid video record' });
+        if (parsed.data.video.videoId !== parts[3]) return json(res, 400, { error: 'The id in the URL and in the record differ' });
+        return json(res, 200, await store.put(parsed.data));
+      }
+    }
 
     // GET /api/thumb/:id?code=XYZ → a JPEG of the reel for the Weekly plan table (cache, Instagram, or a frame of the local source video)
     if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'thumb' && parts[2]) {

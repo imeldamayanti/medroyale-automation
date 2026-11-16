@@ -1,0 +1,65 @@
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { HookSuggestionSchema, VideoSchema } from '@mr/contracts';
+import { z } from 'zod';
+
+/**
+ * Where the web app's video records live, so a refresh does not lose them. One JSON file per video.
+ * It is an interface on purpose: today a folder on this Mac, later a Google Sheet (tab `Videos`) with the
+ * files on Drive. The screens only ever see the web app's DataSource, so the swap does not touch them.
+ */
+export const StoredVideoSchema = z.object({ video: VideoSchema, hooks: z.array(HookSuggestionSchema) });
+export type StoredVideo = z.infer<typeof StoredVideoSchema>;
+
+export interface VideoStore {
+  list(): Promise<StoredVideo[]>;
+  get(id: string): Promise<StoredVideo | null>;
+  put(stored: StoredVideo): Promise<StoredVideo>;
+}
+
+const SAFE_ID = /^[A-Za-z0-9_-]{1,60}$/;
+const checkId = (id: string): string => {
+  if (!SAFE_ID.test(id)) throw new Error('Not a valid video id');
+  return id;
+};
+
+export function createFileStore(dir: string): VideoStore {
+  const file = (id: string) => path.join(dir, `${checkId(id)}.json`);
+
+  return {
+    async list() {
+      const names = await readdir(dir).catch(() => [] as string[]);
+      const out: StoredVideo[] = [];
+      for (const name of names) {
+        if (!name.endsWith('.json')) continue;
+        try {
+          out.push(StoredVideoSchema.parse(JSON.parse(await readFile(path.join(dir, name), 'utf8'))));
+        } catch {
+          console.log(`store: skipped unreadable ${name}`);
+        }
+      }
+      return out.sort((a, b) => b.video.createdAt.localeCompare(a.video.createdAt));
+    },
+
+    async get(id) {
+      const target = file(id);
+      try {
+        return StoredVideoSchema.parse(JSON.parse(await readFile(target, 'utf8')));
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+        throw e;
+      }
+    },
+
+    async put(stored) {
+      const valid = StoredVideoSchema.parse(stored);
+      const target = file(valid.video.videoId);
+      await mkdir(dir, { recursive: true });
+      // Write beside it, then rename: a crash mid-write never leaves a half-written record.
+      const tmp = `${target}.tmp`;
+      await writeFile(tmp, JSON.stringify(valid, null, 2));
+      await rename(tmp, target);
+      return valid;
+    },
+  };
+}
