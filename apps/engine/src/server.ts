@@ -72,10 +72,18 @@ const rawUploader = googleApi && googleStore
       readBytes,
     })
   : null;
+/** The finished export of an engine upload (export/reel.mp4 plus its status.json), or null when there is none. */
+const findExport = async (engineId: string) => {
+  const dir = path.join(videoDir(engineId), 'export');
+  const status = JSON.parse(await readFile(path.join(dir, 'status.json'), 'utf8').catch(() => 'null')) as { state?: string; updatedAt?: string } | null;
+  const info = status?.state === 'done' ? await stat(path.join(dir, 'reel.mp4')).catch(() => null) : null;
+  if (!info || !status?.updatedAt) return null;
+  return { path: path.join(dir, 'reel.mp4'), size: info.size, version: status.updatedAt.slice(0, 16).replace('T', ' ').replace(':', '.') };
+};
 /**
- * The exported reel (export/reel.mp4, written by the export) goes to the Drive folder edited-video, and its id
- * lands on the video as finalDriveId. Found by looking at the files, so a new export is picked up within a minute.
- * A new export of the same video goes up as a new file named with the export's time.
+ * "Send to Google Drive" on the Export card: the exported reel goes to the Drive folder edited-video and its id lands on the
+ * video as finalDriveId. Only when asked (POST /api/google/send-edited). A new export of the same video goes up as a new file
+ * named with the export's time.
  */
 const editedUploader = googleApi && googleStore
   ? createRawUploader({
@@ -83,13 +91,7 @@ const editedUploader = googleApi && googleStore
       api: googleApi.drive,
       store,
       draftFolderId: () => googleStore.editedFolderId(),
-      findRaw: async (engineId) => {
-        const dir = path.join(videoDir(engineId), 'export');
-        const status = JSON.parse(await readFile(path.join(dir, 'status.json'), 'utf8').catch(() => 'null')) as { state?: string; updatedAt?: string } | null;
-        const info = status?.state === 'done' ? await stat(path.join(dir, 'reel.mp4')).catch(() => null) : null;
-        if (!info || !status?.updatedAt) return null;
-        return { path: path.join(dir, 'reel.mp4'), size: info.size, version: status.updatedAt.slice(0, 16).replace('T', ' ').replace(':', '.') };
-      },
+      findRaw: findExport,
       readBytes,
     })
   : null;
@@ -130,9 +132,21 @@ const server = http.createServer(async (req, res) => {
         await store.syncAll();
         await rawUploader?.enqueueMissing();
         void rawUploader?.flush();
-        await editedUploader?.enqueueMissing();
         void editedUploader?.flush();
         return json(res, 200, { sync: store.syncStatus(), uploads: [...(rawUploader?.status() ?? []), ...(editedUploader?.status() ?? [])] });
+      }
+      // POST /api/google/send-edited { videoId } → { driveId } once the exported MP4 is on Drive (waits for the upload; progress is in /api/google/status)
+      if (req.method === 'POST' && parts[2] === 'send-edited') {
+        const videoId = String((await readJson(req)).videoId ?? '');
+        const stored = await store.get(videoId).catch(() => null);
+        if (!editedUploader || !googleStore) return json(res, 503, { error: 'The Google Sheet and Drive folder are not linked yet (see the Google card on the Board).' });
+        if (!stored?.video.engineId) return json(res, 404, { error: 'This video has no upload on the engine' });
+        if (!(await findExport(stored.video.engineId))) return json(res, 409, { error: 'Export the MP4 first, then send it to Drive.' });
+        editedUploader.enqueue(videoId);
+        await editedUploader.flush();
+        const failed = editedUploader.status().find((u) => u.videoId === videoId && u.state === 'failed');
+        if (failed) return json(res, 502, { error: `The upload to Drive failed: ${failed.error ?? 'unknown error'}. It will be tried again.` });
+        return json(res, 200, { driveId: (await store.get(videoId))?.video.finalDriveId ?? null });
       }
       if (req.method === 'POST' && parts[2] === 'disconnect') {
         await google.disconnect();
@@ -252,12 +266,10 @@ void recoverStaleJobs().then(() =>
       // Copy what is already saved, then retry anything that failed every minute.
       void store.syncAll();
       void rawUploader?.enqueueMissing().then(() => rawUploader.flush());
-      void editedUploader?.enqueueMissing().then(() => editedUploader.flush());
       setInterval(() => {
         void store.flush();
         void rawUploader?.flush();
-        // A reel exported since the last look goes to Drive too.
-        void editedUploader?.enqueueMissing().then(() => editedUploader.flush());
+        void editedUploader?.flush(); // a send that failed is tried again
       }, 60_000).unref();
     }
   }),
