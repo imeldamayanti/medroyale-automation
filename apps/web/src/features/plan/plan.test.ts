@@ -80,6 +80,41 @@ describe('matchAssignments', () => {
   });
 });
 
+describe('one video, many reels', () => {
+  // A trial reel is a repost of its source: both are the same video for resting purposes.
+  const SRC = 'SRCCODE0001';
+  const TRI = 'TRICODE0002';
+  const pair = () => [reel(SRC, 44415, 30), reel(TRI, 61819, 29), ...base().slice(0, 4), ...fillers];
+
+  it('links a trial reel to its source through the row that holds both, so a later use of one rests both', () => {
+    const rows = [
+      // Sep 6: the plan row names the source by title views and the trial by its Posted URL.
+      asg('', 'Upload IG', '2026-09-01', '2026-09-06T16:00:00.000Z', { sourceCodes: [TRI], title: 'Medic vs medic — 44.3K (25w)' }),
+      // Oct 29: a later row reposted the trial reel (60.9K in the title) as a source.
+      asg('', 'Upload IG', '2026-10-26', '2026-10-29T18:00:00.000Z', { sourceCodes: [], title: 'Medic vs medic — 60.9K (6w)' }),
+    ];
+    const codes = pickWeek(data(pair(), rows), WEEK).candidates.map((c) => c.reel.code);
+    expect(codes).not.toContain(SRC);
+    expect(codes).not.toContain(TRI);
+  });
+
+  it('finds a reel code written in the hook notes (DO NOT REUSE … trial CODE)', () => {
+    const row = asg('', 'Done', '2026-11-09', '2026-11-10T18:00:00.000Z', {
+      sourceCodes: [],
+      title: 'SHO vs Registrar — 44.4K (36w)',
+      hookChoices: "DO NOT REUSE: 'When in doubt' already posted on this video (trial TRICODE0002, 14 Sep)",
+    });
+    const { byReel } = matchAssignments([row], pair());
+    expect(byReel.get(`id-${SRC}`)).toHaveLength(1);
+    expect(byReel.get(`id-${TRI}`)).toHaveLength(1);
+  });
+
+  it('does not mistake a short code for a word in the notes', () => {
+    const row = asg('', 'Done', '2026-11-09', '2026-11-10T18:00:00.000Z', { sourceCodes: [], title: 'Mystery — 1.2K', hookChoices: 'A good hook' });
+    expect(matchAssignments([row], base()).byReel.size).toBe(0);
+  });
+});
+
 describe('pickWeek', () => {
   it('fills 2 Bagus, 1 Sedeng, 1 Kurang on Tue, Thu, Sat, Sun at 18:00 UK', () => {
     const plan = pickWeek(data(base(), rows), WEEK);
@@ -108,6 +143,13 @@ describe('pickWeek', () => {
     const plan = pickWeek(data(base(), own), WEEK);
     expect(plan.picks[3]!.reel.code).toBe('K'); // K has the best retention among the weak-views reels
     expect(plan.candidates.map((c) => c.reel.code)).toContain('K');
+  });
+
+  it('keeps Sedeng for reels well above the median, not for a weak reel that merely scores well', () => {
+    // N: 7K views (just above the 5.5K median) with a superb watch time and engagement but poor retention.
+    const n = reel('N', 7000, 45, { avgWatchTimeS: 90, shares: 400, saved: 400 });
+    const plan = pickWeek(data([...base(), n], rows), WEEK);
+    expect(plan.picks[2]!.reel.code).toBe('D');
   });
 
   it('never picks the same reel twice and leaves a slot empty when the pool is short', () => {

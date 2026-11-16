@@ -13,9 +13,11 @@ export type Rules = {
   avoid: string[];
   /** A Kurang reel has views up to this many times the account median. */
   kurangMaxViewsX: number;
+  /** A Sedeng reel has at least this many times the account median, so it is a mid performer, not a weak one that scores well. */
+  sedengMinViewsX: number;
 };
 
-export const DEFAULT_RULES: Rules = { minAgeDays: 28, minDurationS: 25, avoid: ['nigeria', 'qmul', 'scrubs'], kurangMaxViewsX: 1.5 };
+export const DEFAULT_RULES: Rules = { minAgeDays: 28, minDurationS: 25, avoid: ['nigeria', 'qmul', 'scrubs'], kurangMaxViewsX: 1.5, sedengMinViewsX: 2 };
 
 /** All Full, 4 posts a week (Imelda, 9 Nov): Tue, Thu, Sat, Sun at 18:00 UK; Monday is skipped. `day` = days after Monday. */
 export const SLOTS: { rank: number; day: number; tier: Tier }[] = [
@@ -68,20 +70,52 @@ function titleViews(title: string): { views: number; tol: number } | null {
  * reported as unmatched instead of guessed.
  */
 export function matchAssignments(assignments: Assignment[], reels: SourceReel[]): { byReel: Map<string, Assignment[]>; unmatched: Assignment[] } {
-  const byReel = new Map<string, Assignment[]>();
   const unmatched: Assignment[] = [];
   const byCode = new Map(reels.filter((r) => r.code).map((r) => [r.code, r]));
-  const put = (r: SourceReel, a: Assignment) => byReel.set(r.id, [...(byReel.get(r.id) ?? []), a]);
+  // Codes are 11 characters; shorter ones would match ordinary words in the notes.
+  const longCodes = reels.filter((r) => r.code.length >= 8);
+
+  // A trial reel is a repost of its source, so the reels one plan row touches are the same video.
+  const parent = new Map<string, string>(reels.map((r) => [r.id, r.id]));
+  const find = (x: string): string => {
+    while (parent.get(x) !== x) x = parent.get(x)!;
+    return x;
+  };
+  const rowsOf = new Map<string, Assignment[]>();
+
   for (const a of assignments) {
-    const hits = a.sourceCodes.map((c) => byCode.get(c)).filter((r): r is SourceReel => r !== undefined);
-    if (hits.length > 0) {
-      hits.forEach((r) => put(r, a));
-      continue;
+    const hits = new Map<string, SourceReel>();
+    for (const c of a.sourceCodes) {
+      const r = byCode.get(c);
+      if (r) hits.set(r.id, r);
     }
+    const text = `${a.title} ${a.hook} ${a.hookChoices} ${a.whyPicked} ${a.note}`;
+    for (const r of longCodes) if (text.includes(r.code)) hits.set(r.id, r);
     const tv = titleViews(a.title);
     const near = tv ? reels.filter((r) => Math.abs(r.views - tv.views) <= tv.tol) : [];
-    if (near.length === 1) put(near[0]!, a);
-    else if (a.title.trim()) unmatched.push(a);
+    if (near.length === 1) hits.set(near[0]!.id, near[0]!);
+
+    if (hits.size === 0) {
+      if (a.title.trim()) unmatched.push(a);
+      continue;
+    }
+    const ids = [...hits.keys()];
+    for (const id of ids.slice(1)) parent.set(find(id), find(ids[0]!));
+    for (const id of ids) rowsOf.set(id, [...(rowsOf.get(id) ?? []), a]);
+  }
+
+  // Every reel of a video carries the rows of the whole video.
+  const group = new Map<string, Map<string, Assignment>>();
+  for (const [id, rows] of rowsOf) {
+    const root = find(id);
+    const g = group.get(root) ?? new Map<string, Assignment>();
+    rows.forEach((a) => g.set(a.id, a));
+    group.set(root, g);
+  }
+  const byReel = new Map<string, Assignment[]>();
+  for (const r of reels) {
+    const g = group.get(find(r.id));
+    if (g) byReel.set(r.id, [...g.values()]);
   }
   return { byReel, unmatched };
 }
@@ -198,6 +232,8 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     candidates.push({ reel: r, retention3s: retention3s(r)!, score: signals.reduce((a, b) => a + b, 0) / signals.length, lastUsed, eligibleFrom, usedBy });
   }
   candidates.sort((a, b) => b.reel.views - a.reel.views);
+  // Sedeng: well above the account median, but never stricter than the middle of the pool, so a short list still fills the slot.
+  const sedengMin = Math.min(medianViews * rules.sedengMinViewsX, median(candidates.map((c) => c.reel.views)));
 
   const picked = new Set<string>();
   const picks: Pick[] = [];
@@ -206,7 +242,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     const open = candidates.filter((c) => !picked.has(c.reel.id) && c.eligibleFrom <= day);
     let best: Candidate | undefined;
     if (slot.tier === 'Bagus') best = open[0];
-    else if (slot.tier === 'Sedeng') best = open.filter((c) => c.reel.views >= medianViews).sort((a, b) => b.score - a.score)[0];
+    else if (slot.tier === 'Sedeng') best = open.filter((c) => c.reel.views >= sedengMin).sort((a, b) => b.score - a.score)[0];
     else best = open.filter((c) => c.reel.views <= medianViews * rules.kurangMaxViewsX).sort((a, b) => b.retention3s - a.retention3s)[0];
     if (!best) continue;
     picked.add(best.reel.id);

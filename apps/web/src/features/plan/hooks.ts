@@ -70,8 +70,10 @@ export type Facts = { stage: Stage; matchNo?: number; prize?: number };
 
 /** What the caption states about the match. The grades on screen are not in the data, so they are typed in. */
 export function sourceFacts(reel: Pick<SourceReel, 'name' | 'caption'>): Facts {
-  const t = `${reel.name}\n${reel.caption}`.toLowerCase();
-  const spots: [Stage, number][] = [
+  // Only the two title lines say what the video is; further down a caption talks about other rounds ("on to the finals").
+  const lines = (reel.caption || reel.name).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2);
+  const t = lines.join('\n').toLowerCase();
+  const spots: [Stage, number][] = /bonus/.test(t) ? [] : [
     ['semi', t.search(/semi/)],
     ['quarter', t.search(/quarter/)],
     ['round16', t.search(/round of 16/)],
@@ -85,20 +87,20 @@ export function sourceFacts(reel: Pick<SourceReel, 'name' | 'caption'>): Facts {
 }
 
 const TEASE: Record<Stage, string[]> = {
-  final: ['The final. No second chances.', 'One title left.'],
-  semi: ['One place left in the final.', 'Semi-final. No second chances.'],
-  quarter: ['Quarter-final. No second chances.', 'One step from the semis.'],
-  round16: ['Round of 16, no mercy.', 'Nobody wants to go home.'],
-  other: ['No second chances.', 'Nobody backs down.'],
+  final: ['The final. No second chances.', 'One title left.', 'Final game. Nobody blinks.'],
+  semi: ['One place left in the final.', 'Semi-final. No second chances.', 'One game from the final.', 'Semi-final. Nobody blinks.'],
+  quarter: ['Quarter-final. No second chances.', 'One step from the semis.', 'Quarter-final. Nobody blinks.', 'Last eight. No second chances.'],
+  round16: ['Round of 16, no mercy.', 'Nobody wants to go home.', 'Round of 16. Nobody blinks.', 'Last 16. No second chances.'],
+  other: ['No second chances.', 'Nobody backs down.', 'Nobody blinks.', 'Everything on this one.'],
 };
 
 function noRankLines(f: Facts): string[] {
   const lines: Record<Stage, string[]> = {
-    final: ['The final. Two doctors. One champion.', 'One title. Two doctors. No second chances.'],
-    semi: ['Semi-final. Two doctors. One place left.', 'Two doctors. One place in the final.'],
-    quarter: ['Quarter-final. Two doctors. No second chances.', 'Quarter-final. Nobody wants to go home.'],
-    round16: ['Round of 16. Two doctors. No mercy.', f.matchNo ? `Round of 16, Match ${f.matchNo}. Nobody backs down.` : 'Round of 16. Nobody backs down.'],
-    other: ['Two doctors. One game. No mercy.', 'Two doctors. One game. Nobody backs down.'],
+    final: ['The final. Two doctors. One champion.', 'One title. Two doctors. No second chances.', 'The final. Nobody blinks.', 'Final game. Two doctors. No mercy.'],
+    semi: ['Semi-final. Two doctors. One place left.', 'Two doctors. One place in the final.', 'Semi-final. Nobody blinks.', 'One game from the final. No mercy.'],
+    quarter: ['Quarter-final. Two doctors. No second chances.', 'Quarter-final. Nobody wants to go home.', 'Quarter-final. Nobody blinks.', 'Last eight. Two doctors. One goes through.'],
+    round16: ['Round of 16. Two doctors. No mercy.', f.matchNo ? `Round of 16, Match ${f.matchNo}. Nobody backs down.` : 'Round of 16. Nobody backs down.', 'Round of 16. Nobody blinks.', 'Last 16. Two doctors. One goes through.'],
+    other: ['Two doctors. One game. No mercy.', 'Two doctors. One game. Nobody backs down.', 'Nobody blinks in this one.', 'Everything on one game.', 'One game. Two doctors. Nobody blinks.'],
   };
   const prize = f.prize ? [`£${f.prize} on the line. Two doctors. One winner.`, `Two doctors. £${f.prize}. Only one leaves happy.`] : [];
   return [...prize, ...lines[f.stage], ...lines.other];

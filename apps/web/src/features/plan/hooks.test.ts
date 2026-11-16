@@ -55,6 +55,10 @@ describe('sourceFacts', () => {
     expect(sourceFacts({ name: '', caption: 'The Finals of the 16-Doctor Tournament are here!' }).stage).toBe('final');
     expect(sourceFacts({ name: '', caption: 'Did you answer this faster?' }).stage).toBe('other');
   });
+  it('reads the stage from the two title lines only, so a mention further down does not turn a bonus game into a final', () => {
+    expect(sourceFacts({ name: '', caption: 'Dr. Aamir vs Dr. Chris (bonus game)\nRevision gets different\nA fun game before the finals begin' }).stage).toBe('other');
+    expect(sourceFacts({ name: '', caption: 'BONUS GAME! The finals of the tournament are here' }).stage).toBe('other');
+  });
   it('takes a prize only from a gift-card line, not from an app leaderboard voucher', () => {
     expect(sourceFacts({ name: '', caption: '16-doctor medic vs medic tournament\n\n£100 Amazon gift card prize' }).prize).toBe(100);
     expect(sourceFacts({ name: '', caption: 'Top player on the leaderboard wins a £25 Amazon voucher.' }).prize).toBeUndefined();
@@ -75,6 +79,18 @@ describe('draftHooks', () => {
     const drafts = draftHooks({ stage: 'quarter' }, [], 'F3 vs F3');
     expect(drafts.every((d) => d.startsWith('F3 vs F3. '))).toBe(true);
     expect(drafts.every((d) => wordCount(d) <= 8)).toBe(true);
+  });
+  it('never runs dry: four rows of the same stage each get a different passing hook', () => {
+    for (const stage of ['round16', 'quarter', 'semi', 'final', 'other'] as const) {
+      const used = ['F2 vs Registrar. Nobody saw this coming.'];
+      const taken: string[] = [];
+      for (let row = 0; row < 4; row++) {
+        const [hook] = draftHooks({ stage }, [...used, ...taken], undefined, 1);
+        expect(hook, `${stage} row ${row}`).toBeTruthy();
+        taken.push(hook!);
+      }
+      expect(new Set(taken).size).toBe(4);
+    }
   });
   it('never repeats a used hook', () => {
     const first = draftHooks({ stage: 'final' }, []);
