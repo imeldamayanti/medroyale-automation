@@ -3,6 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// web-editor/.env (gitignored) holds secrets such as NOTION_TOKEN; without it the shell environment is used.
+try {
+  process.loadEnvFile(path.resolve(here, '../../../.env'));
+} catch {
+  /* no .env file */
+}
 /** Everything the engine writes lives in web-editor/.data (gitignored). */
 export const DATA_DIR = process.env.ENGINE_DATA_DIR ?? path.resolve(here, '../../../.data');
 export const PORT = Number(process.env.ENGINE_PORT ?? 5181);
@@ -16,3 +22,7 @@ export const CLAUDE_EFFORT = process.env.CLAUDE_EFFORT ?? 'medium';
 export const FRAME_EVERY_S = Number(process.env.FRAME_EVERY_S ?? 6);
 export const MAX_FRAMES = Number(process.env.MAX_FRAMES ?? 12);
 export const SHEET_COLS = 4;
+/** Weekly plan (temporary Notion source). The token is a secret: it is never logged or sent to the browser. */
+export const NOTION_TOKEN = process.env.NOTION_TOKEN ?? '';
+export const NOTION_SOURCES_DB = process.env.NOTION_SOURCES_DB ?? '3f9c0856-11cd-817a-bfd0-f91f6c0a5dfa';
+export const NOTION_ASSIGNMENTS_DB = process.env.NOTION_ASSIGNMENTS_DB ?? '11cc0856-11cd-822c-81b0-817f7bc0746a';

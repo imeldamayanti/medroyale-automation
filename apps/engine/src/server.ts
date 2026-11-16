@@ -4,8 +4,9 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
-import { DATA_DIR, PORT } from './config';
+import { DATA_DIR, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
 import { parseRange } from './http';
+import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
 import { markStale } from './stale';
 
@@ -22,12 +23,29 @@ async function readJson(req: http.IncomingMessage): Promise<Record<string, unkno
 
 const ID = /^[a-z0-9-]{6,40}$/;
 
+/** Weekly plan source (temporary Notion). The token stays in this process and is never logged or returned. */
+const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
+const NOT_CONNECTED = 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.';
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, dataDir: DATA_DIR });
+
+    // Weekly plan: GET status, GET plan-data (reels + plan rows), POST plan { rows } → writes Change rows
+    if (req.method === 'GET' && url.pathname === '/api/notion/status') return json(res, 200, { configured: notion !== null });
+    if (req.method === 'GET' && url.pathname === '/api/notion/plan-data') {
+      if (!notion) return json(res, 503, { error: NOT_CONNECTED });
+      return json(res, 200, await loadPlanData(notion));
+    }
+    if (req.method === 'POST' && url.pathname === '/api/notion/plan') {
+      if (!notion) return json(res, 503, { error: NOT_CONNECTED });
+      const rows = PlanRowsSchema.safeParse((await readJson(req)).rows);
+      if (!rows.success) return json(res, 400, { error: 'Need 1 to 8 valid plan rows' });
+      return json(res, 200, { results: await notion.writePlan(rows.data) });
+    }
 
     // POST /api/videos?name=raw.mp4  (body = the raw file bytes)
     if (req.method === 'POST' && url.pathname === '/api/videos') {
