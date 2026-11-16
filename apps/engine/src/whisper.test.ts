@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { cleanTranscript, parseWhisperJson } from './whisper';
+import { cleanTranscript, parseWhisperJson, whisperArgs } from './whisper';
+
+describe('whisperArgs', () => {
+  const args = whisperArgs('/m.bin', '/a.wav', '/out/transcript', 'MedRoyale quiz');
+
+  it('does not carry the previous line into the next one, so short player answers after a long question are not swallowed', () => {
+    const i = args.indexOf('-mc');
+    expect(i).toBeGreaterThan(-1);
+    expect(args[i + 1]).toBe('0');
+  });
+
+  it('lets quiet or short speech through instead of treating it as silence', () => {
+    expect(args[args.indexOf('-nth') + 1]).toBe('0.2');
+  });
+
+  it('keeps the model, file, json output and spelling prompt', () => {
+    expect(args).toEqual(expect.arrayContaining(['-m', '/m.bin', '-f', '/a.wav', '-ojf', '-of', '/out/transcript', '--prompt', 'MedRoyale quiz']));
+  });
+});
 
 describe('parseWhisperJson', () => {
   it('turns whisper.cpp -ojf output into second-based segments and drops empty lines', () => {

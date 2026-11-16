@@ -62,6 +62,8 @@ export type AnalyzeInput = {
 };
 
 const CACHE_ROOT = path.join(DATA_DIR, 'cache');
+/** Bump when the way the audio is heard changes: transcripts saved by an older setup lost the players' answers. */
+const TRANSCRIPT_CACHE = 'transcript-v2';
 const isSegments = (v: unknown): v is Segment[] => Array.isArray(v) && v.every((s) => s && typeof s.start === 'number' && typeof s.end === 'number' && typeof s.text === 'string');
 
 export function enqueueAnalysis(id: string, input: AnalyzeInput, brain: Brain = claudeCliBrain) {
@@ -90,10 +92,10 @@ async function analyze(id: string, input: AnalyzeInput, brain: Brain) {
     await lap('audio', () => run('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-ar', '16000', '-ac', '1', wav]));
     // Same video bytes as an earlier run: reuse the transcript instead of listening again.
     const key = await fileKey(raw);
-    const saved = await readCache(CACHE_ROOT, key, 'transcript');
+    const saved = await readCache(CACHE_ROOT, key, TRANSCRIPT_CACHE);
     const cache = { transcript: isSegments(saved), analysis: false };
     const heard = isSegments(saved) ? saved : await lap('transcribe', () => transcribe(wav, `MedRoyale medical quiz, UK doctors. ${input.episode}.`));
-    if (!cache.transcript) await writeCache(CACHE_ROOT, key, 'transcript', heard);
+    if (!cache.transcript) await writeCache(CACHE_ROOT, key, TRANSCRIPT_CACHE, heard);
     // Transcript first: filler words ("um", "uh") are removed before anyone, or the model, reads it.
     const segments = cleanTranscript(heard, 0);
 
