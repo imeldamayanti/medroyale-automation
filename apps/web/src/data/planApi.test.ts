@@ -22,6 +22,23 @@ describe('httpPlanSource.load', () => {
     expect(out.note).toContain('NOTION_TOKEN');
   });
 
+  it('asks the engine whether Notion is connected first, so a missing token is not a failed request', async () => {
+    const f = vi.fn(async () => reply(200, { configured: false }));
+    vi.stubGlobal('fetch', f);
+    const out = await httpPlanSource.load();
+    expect(out.live).toBe(false);
+    expect(out.note).toContain('NOTION_TOKEN');
+    expect(f).toHaveBeenCalledTimes(1);
+    expect((f.mock.calls[0] as unknown as [string])[0]).toBe('/api/notion/status');
+  });
+
+  it('tells you to restart an engine that predates the Notion routes', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => reply(404, { error: 'Not found' })));
+    const out = await httpPlanSource.load();
+    expect(out.live).toBe(false);
+    expect(out.note).toMatch(/restart/i);
+  });
+
   it('falls back to the sample data when the engine is not running', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     const out = await httpPlanSource.load();

@@ -132,7 +132,7 @@ const hay = (r: SourceReel) => `${r.name} ${r.caption}`.toLowerCase();
 const shortDate = (iso: string) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso)) : '—');
 
 /** First two caption lines: "16-Doctor Medic vs Medic Tournament Round of 16: Match 8". */
-const baseTitle = (r: SourceReel) => (r.caption.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ') || r.name).slice(0, 80);
+export const baseTitle = (r: SourceReel) => (r.caption.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ') || r.name).slice(0, 80);
 
 function whyPicked(tier: Tier, c: Candidate, medianViews: number, syncedAt: string): string {
   const r = c.reel;
@@ -146,6 +146,23 @@ function whyPicked(tier: Tier, c: Candidate, medianViews: number, syncedAt: stri
   const extra = tier === 'Kurang' ? ' Hook yang jadi perbaikan.' : '';
   const used = c.usedBy.length > 0 ? ` Terakhir dipakai ${c.lastUsed}.` : '';
   return `${parts.join(', ')}. Sumber ${r.code || r.id}.${extra}${used} Data IG per ${shortDate(syncedAt)}.`;
+}
+
+/** One slot filled with one candidate; the screen also uses it when a person swaps the video by hand. */
+export function makePick(weekStart: string, slot: { rank: number; day: number; tier: Tier }, c: Candidate, medianViews: number, syncedAt: string): Pick {
+  const day = addDays(weekStart, slot.day);
+  const weeks = Math.round(daysBetween(ukDay(c.reel.publishedAt), day) / 7);
+  return {
+    rank: slot.rank,
+    tier: slot.tier,
+    post: slotPost(weekStart, slot.day),
+    reel: c.reel,
+    retention3s: c.retention3s,
+    title: `${baseTitle(c.reel)} — ${compact(c.reel.views)} (${weeks}w)`,
+    why: whyPicked(slot.tier, c, medianViews, syncedAt),
+    rebuildActions: ['New hook'],
+    lastUsedByPlan: c.usedBy.length > 0 ? c.lastUsed : null,
+  };
 }
 
 /** Picks the week's Full reels: 2 Bagus (most views), 1 Sedeng (best quality above the median), 1 Kurang (weak views, best retention). */
@@ -193,19 +210,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     else best = open.filter((c) => c.reel.views <= medianViews * rules.kurangMaxViewsX).sort((a, b) => b.retention3s - a.retention3s)[0];
     if (!best) continue;
     picked.add(best.reel.id);
-    const post = slotPost(weekStart, slot.day);
-    const weeks = Math.round(daysBetween(ukDay(best.reel.publishedAt), day) / 7);
-    picks.push({
-      rank: slot.rank,
-      tier: slot.tier,
-      post,
-      reel: best.reel,
-      retention3s: best.retention3s,
-      title: `${baseTitle(best.reel)} — ${compact(best.reel.views)} (${weeks}w)`,
-      why: whyPicked(slot.tier, best, medianViews, syncedAt),
-      rebuildActions: ['New hook'],
-      lastUsedByPlan: best.usedBy.length > 0 ? best.lastUsed : null,
-    });
+    picks.push(makePick(weekStart, slot, best, medianViews, syncedAt));
   }
 
   return { weekStart, medianViews, medianRetention, poolSize: candidates.length, unmatched: unmatched.length, candidates, picks };

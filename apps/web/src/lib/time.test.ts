@@ -25,7 +25,15 @@ describe('UK wall time <-> ISO', () => {
   });
 });
 
-import { postTimeLines } from './time';
+import { postTimeLines, weekRange } from './time';
+
+describe('weekRange', () => {
+  it('writes Monday to Sunday as one range', () => {
+    expect(weekRange('2026-11-09')).toBe('9 – 15 Nov 2026');
+    expect(weekRange('2026-11-30')).toBe('30 – 6 Dec 2026');
+  });
+  it('returns the input when it is not a date', () => expect(weekRange('soon')).toBe('soon'));
+});
 
 describe('postTimeLines', () => {
   it('splits into a date line and a UK-first time line', () => {

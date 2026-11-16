@@ -4,6 +4,7 @@ import { Layout } from '../components/Layout';
 import { useCurrentUser } from '../data/DataProvider';
 import { BoardPage } from '../pages/BoardPage';
 import { CalendarPage } from '../pages/CalendarPage';
+import { PlanPage } from '../pages/PlanPage';
 import { RecapPage } from '../pages/RecapPage';
 import { StylesPage } from '../pages/StylesPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -23,6 +24,7 @@ export function AppRoutes() {
         <Route index element={<BoardPage />} />
         <Route path="videos/new" element={<NewVideoPage />} />
         <Route path="videos/:id/:step" element={<VideoWizardPage />} />
+        <Route path="plan" element={<PlanPage />} />
         <Route path="calendar" element={<CalendarPage />} />
         <Route path="recap" element={<RecapPage />} />
         <Route path="styles" element={<StylesPage />} />

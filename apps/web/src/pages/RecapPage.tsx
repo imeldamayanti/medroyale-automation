@@ -3,22 +3,13 @@ import { useEffect, useState } from 'react';
 import { Card, EmptyState, Icon, SummaryCard, Tabs } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { compact } from '../lib/format';
-import { formatPostTime, isoToUkWall } from '../lib/time';
+import { formatPostTime, isoToUkWall, weekRange } from '../lib/time';
 
 /** A reel belongs to the week (Mon–Sun, UK calendar days) its UK post date falls in. */
 function inWeek(publishedAt: string, weekStart: string): boolean {
   const day = isoToUkWall(publishedAt).slice(0, 10);
   const end = new Date(new Date(`${weekStart}T12:00:00Z`).getTime() + 6 * 86_400_000).toISOString().slice(0, 10);
   return day >= weekStart && day <= end;
-}
-
-/** "2026-11-09" → "9 – 15 Nov 2026". */
-function weekRange(weekStart: string): string {
-  const a = new Date(`${weekStart}T12:00:00Z`);
-  if (Number.isNaN(a.getTime())) return weekStart;
-  const b = new Date(a.getTime() + 6 * 86_400_000);
-  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(d);
-  return `${fmt(a, { day: 'numeric' })} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
 export function RecapPage() {

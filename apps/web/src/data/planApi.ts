@@ -23,8 +23,14 @@ async function errorText(r: Response, fallback: string): Promise<string> {
 export const httpPlanSource: PlanSource = {
   async load() {
     try {
+      // Ask first: a missing token is a normal state, not a failed request (no red error in the console).
+      const s = await fetch('/api/notion/status');
+      if (s.ok && ((await s.json()) as { configured?: boolean }).configured === false) {
+        return { data: SAMPLE_PLAN_DATA, live: false, note: 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.' };
+      }
       const r = await fetch('/api/notion/plan-data');
       if (r.ok) return { data: (await r.json()) as PlanData, live: true, note: null };
+      if (r.status === 404) return { data: SAMPLE_PLAN_DATA, live: false, note: 'The engine that is running does not have the Notion routes yet. Restart it (pnpm dev).' };
       return { data: SAMPLE_PLAN_DATA, live: false, note: await errorText(r, `The engine answered ${r.status}.`) };
     } catch {
       return { data: SAMPLE_PLAN_DATA, live: false, note: 'The engine is not running (pnpm dev), so this is sample data.' };

@@ -26,6 +26,7 @@ function greeting(d = new Date()): string {
 
 function crumbsFor(path: string, title: string | null): Crumb[] {
   const home: Crumb = { label: 'Home', to: '/' };
+  if (path === '/plan') return [home, { label: 'Weekly plan', icon: 'doc' }];
   if (path === '/calendar') return [home, { label: 'Calendar', icon: 'calendar' }];
   if (path === '/recap') return [home, { label: 'Recap', icon: 'chart' }];
   if (path === '/styles') return [home, { label: 'Styles', icon: 'palette' }];
@@ -87,6 +88,7 @@ export function Layout() {
           <div className="sec-lbl label">Main menu</div>
           <nav className="nav" aria-label="Main menu">
             <NavItem to="/" end icon="board">Board</NavItem>
+            <NavItem to="/plan" icon="doc">Weekly plan</NavItem>
             <NavItem to="/calendar" icon="calendar">Calendar</NavItem>
             <NavItem to="/recap" icon="chart">Recap</NavItem>
           </nav>

@@ -22,6 +22,15 @@ export function postTimeLines(iso: string): { date: string; times: string } {
   return { date: `${uk.weekday} ${uk.day} ${uk.month}`, times: `${uk.time} UK · ${wita.time} WITA` };
 }
 
+/** "2026-11-09" → "9 – 15 Nov 2026" (Monday to Sunday). */
+export function weekRange(weekStart: string): string {
+  const a = new Date(`${weekStart}T12:00:00Z`);
+  if (Number.isNaN(a.getTime())) return weekStart;
+  const b = new Date(a.getTime() + 6 * 86_400_000);
+  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(d);
+  return `${fmt(a, { day: 'numeric' })} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
 function londonParts(d: Date) {
   const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));

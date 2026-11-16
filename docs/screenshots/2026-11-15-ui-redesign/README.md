@@ -14,5 +14,6 @@ Each screen at 1440x900 (`-1440.png`) and 1024x768 (`-1024.png`). At 1024 the si
 | 08-calendar | "Timeline" card with month pill, day tabs with post counts, and each post as a grey bar (avatars, hook, UK/WITA time, status chip). |
 | 09-recap | Week tabs, four summary cards (Posts, Total views, Median 3 s retention, Best hook), reel table in a card. |
 | 10-styles | Same content in cards; correct/wrong answer colours as chips with icon + label. |
+| 11-weekly-plan | New screen: week pill with previous/next, four summary cards, a table of the 4 picked Full reels (post time UK then WITA, tier chip, video swap, views, 3 s retention bar, editable hook with rule check, grades on screen), then Write to Notion with a confirm step and a result table. Shown here in sample-data mode (no Notion token), so the banner explains it and the write button is disabled. |
 
 Not captured: the "AI is watching" step (needs the engine running) and the Memory screen (future ticket T26, not built).

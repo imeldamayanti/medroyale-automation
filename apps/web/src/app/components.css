@@ -258,3 +258,13 @@ button.sum:hover { border-color: var(--n300); }
 .rail .side-top { display: flex; justify-content: center; }
 .rail .side-top .collapse { position: static; color: var(--n800); }
 .rail .side-top .collapse:hover:not(:disabled) { background: var(--n100); }
+
+/* Weekly plan */
+.plan-table td { vertical-align: top; }
+.plan-table .plan-hook { min-width: 270px; }
+.plan-table select.plan-video { width: 100%; min-width: 190px; max-width: 280px; }
+.plan-hook-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 6px; }
+.hint-ok { color: var(--ok-ink); }
+.hint-bad { color: var(--bad-ink); }
+.bad-ink { color: var(--bad-ink); }
+.plan-table .plan-hook textarea { resize: none; min-height: 76px; flex: 1; min-width: 170px; }
