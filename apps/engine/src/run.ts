@@ -13,7 +13,8 @@ export function run(cmd: string, args: string[], opts: { cwd?: string; timeoutMs
     child.on('close', (code, signal) => {
       if (timer) clearTimeout(timer);
       if (code === 0) resolve(out);
-      else reject(new Error(`${cmd} exited ${code ?? signal}: ${err.trim().split('\n').slice(-3).join(' | ')}`));
+      // Keep stdout on the error: `claude -p --output-format json` reports its failures there, and stderr is empty.
+      else reject(Object.assign(new Error(`${cmd} exited ${code ?? signal}: ${err.trim().split('\n').slice(-3).join(' | ')}`), { stdout: out }));
     });
   });
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { extractBrainOutput, extractUsage } from './claude';
+import { explainCliFailure, extractBrainOutput, extractUsage } from './claude';
 import { CLAUDE_MODEL } from './config';
+import { run } from './run';
 
 const good = {
   contextSummary: 'x',
@@ -19,6 +20,30 @@ describe('extractBrainOutput', () => {
   });
   it('explains output that does not match the schema', () => {
     expect(() => extractBrainOutput({ is_error: false, subtype: 'success', structured_output: { ...good, hooks: [] } })).toThrow(/hooks/);
+  });
+});
+
+describe('explainCliFailure', () => {
+  it('says plainly when the usage limit is hit, with the reset time Claude gives', () => {
+    const out = JSON.stringify({ is_error: true, subtype: 'success', api_error_status: 429, terminal_reason: 'api_error', result: "You've hit your 5-hour limit · resets 1pm (Asia/Makassar)" });
+    expect(explainCliFailure(out)).toBe("Claude is out of usage right now: You've hit your 5-hour limit · resets 1pm (Asia/Makassar)");
+  });
+  it('reports any other API error with its message and reason', () => {
+    const out = JSON.stringify({ is_error: true, api_error_status: 529, terminal_reason: 'api_error', result: 'Overloaded' });
+    expect(explainCliFailure(out)).toBe('Claude failed (api_error): Overloaded');
+  });
+  it('returns null when stdout is not a CLI error, so the original error is kept', () => {
+    expect(explainCliFailure('not json')).toBeNull();
+    expect(explainCliFailure('')).toBeNull();
+    expect(explainCliFailure(JSON.stringify({ is_error: false, subtype: 'success' }))).toBeNull();
+  });
+});
+
+describe('run', () => {
+  it('keeps stdout on a failed command, because claude -p writes its error there, not to stderr', async () => {
+    const err = (await run('node', ['-e', "console.log('error-in-stdout'); process.exit(1)"]).catch((e: unknown) => e)) as Error & { stdout?: string };
+    expect(err.message).toContain('exited 1');
+    expect(err.stdout).toContain('error-in-stdout');
   });
 });
 

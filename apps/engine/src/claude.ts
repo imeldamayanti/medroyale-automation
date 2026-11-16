@@ -6,6 +6,8 @@ import { analysisJsonSchema } from './schema';
 type CliResult = {
   is_error?: boolean;
   subtype?: string;
+  terminal_reason?: string;
+  api_error_status?: number;
   result?: string;
   structured_output?: unknown;
   num_turns?: number;
@@ -35,6 +37,22 @@ export function extractBrainOutput(cli: CliResult): BrainOutput {
   return parsed.data;
 }
 
+/**
+ * The words behind a failed `claude -p` run, read from its JSON on stdout (the CLI exits 1 and leaves stderr empty).
+ * Null when stdout holds no CLI error, so the caller keeps the original error.
+ */
+export function explainCliFailure(stdout: string): string | null {
+  let cli: CliResult;
+  try {
+    cli = JSON.parse(stdout) as CliResult;
+  } catch {
+    return null;
+  }
+  if (!cli || !cli.is_error) return null;
+  const msg = cli.result?.trim() || 'no message';
+  return cli.api_error_status === 429 ? `Claude is out of usage right now: ${msg}` : `Claude failed (${cli.terminal_reason ?? cli.subtype ?? 'unknown'}): ${msg}`;
+}
+
 /** The analysis "brain". Today: Claude Code CLI on this Mac (Imelda's own subscription). Swap for the API SDK later. */
 export interface Brain {
   analyze(prompt: string, framesDir: string): Promise<{ output: BrainOutput; usage: Usage }>;
@@ -56,7 +74,10 @@ export const claudeCliBrain: Brain = {
       '--disable-slash-commands',
       '--no-session-persistence',
     ];
-    const out = await run(CLAUDE_BIN, args, { cwd: framesDir, timeoutMs: 10 * 60_000 });
+    const out = await run(CLAUDE_BIN, args, { cwd: framesDir, timeoutMs: 10 * 60_000 }).catch((e: unknown) => {
+      const why = explainCliFailure((e as { stdout?: string }).stdout ?? '');
+      throw why ? new Error(why) : e;
+    });
     const cli = JSON.parse(out) as CliResult;
     return { output: extractBrainOutput(cli), usage: extractUsage(cli) };
   },
