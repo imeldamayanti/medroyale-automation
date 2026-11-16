@@ -3,7 +3,14 @@ import { useEffect, useState } from 'react';
 import { Card, EmptyState, Icon, SummaryCard, Tabs } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { compact } from '../lib/format';
-import { formatPostTime } from '../lib/time';
+import { formatPostTime, isoToUkWall } from '../lib/time';
+
+/** A reel belongs to the week (Mon–Sun, UK calendar days) its UK post date falls in. */
+function inWeek(publishedAt: string, weekStart: string): boolean {
+  const day = isoToUkWall(publishedAt).slice(0, 10);
+  const end = new Date(new Date(`${weekStart}T12:00:00Z`).getTime() + 6 * 86_400_000).toISOString().slice(0, 10);
+  return day >= weekStart && day <= end;
+}
 
 /** "2026-11-09" → "9 – 15 Nov 2026". */
 function weekRange(weekStart: string): string {
@@ -30,6 +37,7 @@ export function RecapPage() {
   }, [data]);
 
   const week = weeks.find((w) => w.weekStart === sel);
+  const weekReels = reels && week ? reels.filter((r) => inWeek(r.publishedAt, week.weekStart)) : null;
   return (
     <div className="stack" style={{ gap: 24 }}>
       <h1 className="sr-only">Weekly recap</h1>
@@ -50,15 +58,15 @@ export function RecapPage() {
       )}
       <div className="stack" style={{ gap: 12 }}>
         <h2>Reels</h2>
-        {reels?.length === 0 && <EmptyState>No reels yet.</EmptyState>}
-        <Card flush>
+        {weekReels?.length === 0 && <EmptyState>No reels posted this week.</EmptyState>}
+        {weekReels && weekReels.length > 0 && <Card flush>
           <div className="tbl-wrap">
             <table className="table">
               <thead>
                 <tr><th>Hook</th><th>Posted, UK then WITA</th><th>Views</th><th>3 s retention</th><th>Shares</th><th>Saves</th></tr>
               </thead>
               <tbody>
-                {(reels ?? []).map((r) => (
+                {weekReels.map((r) => (
                   <tr key={r.igMediaId}>
                     <td><span className="b6">{r.hookText}</span><div className="cap muted">{r.caption}</div></td>
                     <td className="tn small">{formatPostTime(r.publishedAt)}</td>
@@ -78,7 +86,7 @@ export function RecapPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </Card>}
       </div>
     </div>
   );
