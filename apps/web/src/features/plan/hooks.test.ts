@@ -92,6 +92,25 @@ describe('draftHooks', () => {
       expect(new Set(taken).size).toBe(4);
     }
   });
+  it('keeps producing fresh hooks after weeks of use: six rounds of four, none repeated or sharing 4 words', () => {
+    for (const stage of ['round16', 'quarter', 'final'] as const) {
+      const used = ['F2 vs Registrar. Nobody saw this coming.'];
+      for (let round = 0; round < 6; round++) {
+        const taken: string[] = [];
+        for (let row = 0; row < 4; row++) {
+          const [hook] = draftHooks({ stage }, [...used, ...taken], undefined, 1);
+          expect(hook, `${stage} round ${round} row ${row}`).toBeTruthy();
+          expect(checkHook(hook!, [...used, ...taken])).toEqual([]);
+          taken.push(hook!);
+        }
+        used.push(...taken);
+      }
+    }
+  });
+  it('starts from a different closing line per offset, so four rows in a week do not all end alike', () => {
+    const firsts = [0, 1, 2, 3].map((offset) => draftHooks({ stage: 'round16' }, [], undefined, 1, offset)[0]);
+    expect(new Set(firsts).size).toBe(4);
+  });
   it('never repeats a used hook', () => {
     const first = draftHooks({ stage: 'final' }, []);
     const second = draftHooks({ stage: 'final' }, first);

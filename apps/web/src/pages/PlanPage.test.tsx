@@ -28,8 +28,24 @@ describe('PlanPage', () => {
     expect(await screen.findByText('16 – 22 Nov 2026')).toBeInTheDocument();
     for (const rank of [1, 2, 3, 4]) expect((await hookBox(rank)).value).not.toBe('');
     expect(screen.getAllByText('Passes the rules')).toHaveLength(4);
-    expect(screen.getAllByText(/Bagus|Sedeng|Kurang/).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/^(Top|Mid|Weak)$/).length).toBeGreaterThanOrEqual(4);
+    expect(document.body.textContent).not.toMatch(/Bagus|Sedeng|Kurang/);
     expect(screen.getByRole('button', { name: 'Write to Notion' })).toBeEnabled();
+  });
+
+  it('explains each card and column with an info button, so a new reader knows the terms', async () => {
+    renderPlan();
+    for (const term of ['Median views', 'Median 3 s retention', 'Reels that can be picked', 'Numbers synced', 'Post time', 'Video', 'Numbers', 'Hook', 'Ranks on screen', 'Full reels']) {
+      expect(await screen.findByRole('button', { name: `What is ${term}?` }), term).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole('button', { name: /^What is (Top|Mid|Weak)\?$/ }).length).toBe(4);
+    const median = screen.getByRole('button', { name: 'What is Median views?' });
+    expect(median).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(median);
+    expect(median).toHaveAttribute('aria-expanded', 'true');
+    const tip = document.getElementById(median.getAttribute('aria-describedby')!)!;
+    expect(tip).toHaveAttribute('role', 'tooltip');
+    expect(tip.textContent).toMatch(/middle number of views/i);
   });
 
   it('says it is sample data and blocks writing when Notion is not connected', async () => {

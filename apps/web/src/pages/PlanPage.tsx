@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Banner, Button, Card, CardHeader, EmptyState, Icon, StatusChip, SummaryCard, type IconName, type Tone } from '../components/ui';
+import { Banner, Button, Card, CardHeader, EmptyState, Icon, InfoTip, StatusChip, SummaryCard, type IconName, type Tone } from '../components/ui';
 import type { PlanLoad } from '../data/planApi';
 import { usePlanSource } from '../data/planSource';
 import { checkHook, draftHooks, MAX_WORDS, sourceFacts, usedHooks, wordCount } from '../features/plan/hooks';
@@ -8,11 +8,25 @@ import type { PlanResult, PlanRow } from '../features/plan/types';
 import { compact } from '../lib/format';
 import { postTimeLines, weekRange } from '../lib/time';
 
-const TIER: Record<Tier, { tone: Tone; icon: IconName }> = {
-  Bagus: { tone: 'success', icon: 'check' },
-  Sedeng: { tone: 'info', icon: 'spark' },
-  Kurang: { tone: 'warn', icon: 'alert' },
+const TIER: Record<Tier, { tone: Tone; icon: IconName; says: string }> = {
+  Top: { tone: 'success', icon: 'check', says: 'One of the reels with the most views that can be picked: a proven performer.' },
+  Mid: { tone: 'info', icon: 'spark', says: 'Views well above the account median, and the best quality score: retention, watch time, shares and saves.' },
+  Weak: { tone: 'warn', icon: 'alert', says: 'Views around the median or below, but the strongest 3 s retention. People who see it stay, so the hook is what needs fixing.' },
 };
+
+/** Plain-English definitions shown behind the (i) buttons, for readers who have not seen these terms before. */
+const GLOSS = {
+  medianViews: 'The middle number of views across every reel on the account: half got more, half got fewer. Top, Mid and Weak are judged against it.',
+  medianRetention: 'The share of viewers still watching after 3 seconds, as a middle value across the account. It is 100% minus the skip rate Instagram reports.',
+  pool: "Reels that pass this week's rules: a full video of at least 25 seconds, not used in the last 4 weeks, not already in the plan and not on the avoid list.",
+  synced: 'When the Instagram numbers were last copied into Notion. Reels posted since then are not counted yet.',
+  full: 'A Full reel is the whole video with no cuts. Only the hook on screen changes.',
+  post: 'When the reel goes live. UK time first, then WITA (UTC+8).',
+  video: 'The reel being reused. Open it on Instagram from its code, or swap it for another reel that passes the rules.',
+  numbers: "Views is total plays. The bar is 3 s retention. Watch time is how long people watched on average, out of the video's length.",
+  hook: 'The text on screen in the first 3 seconds. Rules: at most 8 words, a teasing statement rather than a question, and never one already used. Edit it, or tap Another for a new draft.',
+  ranks: 'The grades shown on the first frame, for example F3 vs F3. Type them in and the hook opens with that rank contrast, which kept viewers best.',
+} as const;
 
 const RESULT: Record<PlanResult['action'], { tone: Tone; icon: IconName; label: string }> = {
   created: { tone: 'success', icon: 'check', label: 'Created' },
@@ -59,7 +73,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
     const taken: string[] = [];
     const base = picks.map((pick) => {
       const st = state[key(pick.rank)];
-      const drafts = draftHooks(sourceFacts(pick.reel), [...used, ...taken], st?.ranks, 4);
+      const drafts = draftHooks(sourceFacts(pick.reel), [...used, ...taken], st?.ranks, 4, pick.rank - 1);
       const hook = st?.hook ?? drafts[(st?.draft ?? 0) % Math.max(1, drafts.length)] ?? '';
       taken.push(hook);
       return { pick, st, drafts, hook };
@@ -128,7 +142,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
         <Button variant="secondary" size="sm" onClick={() => goWeek(-7)}>Previous week</Button>
         <Button variant="secondary" size="sm" onClick={() => goWeek(7)}>Next week</Button>
         <span className="sp" />
-        <span className="small muted">4 Full reels, posted 18:00 UK. Hooks are drafts: edit them.</span>
+        <span className="small muted">4 Full reels<InfoTip term="Full reels" align="right">{GLOSS.full}</InfoTip>, posted 18:00 UK. Hooks are drafts: edit them.</span>
       </div>
 
       {live ? (
@@ -140,10 +154,16 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
       )}
 
       <div className="grid-4">
-        <SummaryCard icon="eye" label="Median views" value={compact(Math.round(plan.medianViews))} />
-        <SummaryCard icon="clock" label="Median 3 s retention" value={plan.medianRetention.toFixed(1)} unit="%" />
-        <SummaryCard icon="video" label="Reels that can be picked" value={plan.poolSize} />
-        <SummaryCard icon="calendar" label="Numbers synced" value={shortDate(loaded.data.syncedAt)} footer={plan.unmatched > 0 ? `${plan.unmatched} older plan rows could not be matched to a reel` : undefined} />
+        <SummaryCard icon="eye" label="Median views" value={compact(Math.round(plan.medianViews))} info={<InfoTip term="Median views" align="right">{GLOSS.medianViews}</InfoTip>} />
+        <SummaryCard icon="clock" label="Median 3 s retention" value={plan.medianRetention.toFixed(1)} unit="%" info={<InfoTip term="Median 3 s retention" align="right">{GLOSS.medianRetention}</InfoTip>} />
+        <SummaryCard icon="video" label="Reels that can be picked" value={plan.poolSize} info={<InfoTip term="Reels that can be picked" align="right">{GLOSS.pool}</InfoTip>} />
+        <SummaryCard
+          icon="calendar"
+          label="Numbers synced"
+          value={shortDate(loaded.data.syncedAt)}
+          info={<InfoTip term="Numbers synced" align="right">{GLOSS.synced}</InfoTip>}
+          footer={plan.unmatched > 0 ? `${plan.unmatched} older plan rows could not be matched to a reel, so a reel they used may look free.` : undefined}
+        />
       </div>
 
       <div className="stack" style={{ gap: 12 }}>
@@ -155,7 +175,13 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
             <div className="tbl-wrap">
               <table className="table plan-table" aria-label="Plan for the week">
                 <thead>
-                  <tr><th>Post, UK then WITA</th><th>Video</th><th>Numbers</th><th>Hook</th><th>Ranks on screen</th></tr>
+                  <tr>
+                    <th>Post, UK then WITA<InfoTip term="Post time">{GLOSS.post}</InfoTip></th>
+                    <th>Video<InfoTip term="Video">{GLOSS.video}</InfoTip></th>
+                    <th>Numbers<InfoTip term="Numbers">{GLOSS.numbers}</InfoTip></th>
+                    <th>Hook<InfoTip term="Hook" align="right">{GLOSS.hook}</InfoTip></th>
+                    <th>Ranks on screen<InfoTip term="Ranks on screen" align="right">{GLOSS.ranks}</InfoTip></th>
+                  </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ pick, issues, hook, st }) => {
@@ -173,7 +199,10 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                         </td>
                         <td>
                           <div className="stack" style={{ gap: 8 }}>
-                            <StatusChip tone={t.tone} icon={t.icon}>{pick.tier}</StatusChip>
+                            <div className="row g8 nowrap">
+                              <StatusChip tone={t.tone} icon={t.icon}>{pick.tier}</StatusChip>
+                              <InfoTip term={pick.tier}>{t.says}</InfoTip>
+                            </div>
                             <select className="field field-md plan-video" aria-label={`Video for rank ${pick.rank}`} value={pick.reel.id} onChange={(e) => patch(pick.rank, { reelId: e.target.value, ranks: '', hook: undefined, draft: 0 })}>
                               {options.map((c) => (
                                 <option key={c.reel.id} value={c.reel.id}>{`${baseTitle(c.reel).slice(0, 48)} · ${compact(c.reel.views)} · ${c.retention3s.toFixed(0)}%`}</option>
@@ -239,7 +268,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                     <tr key={r.rank}>
                       <td className="tn">{r.rank}</td>
                       <td><StatusChip tone={x.tone} icon={x.icon}>{x.label}</StatusChip></td>
-                      <td className="small">{r.reason ?? (r.action === 'created' ? 'New row, Phase Change' : 'Row updated, still Phase Change')}</td>
+                      <td className="small">{r.reason ?? (r.action === 'created' ? 'New row, waiting for approval (Change)' : 'Row updated, still waiting for approval (Change)')}</td>
                       <td><a href={notionUrl(r.pageId)} target="_blank" rel="noreferrer">Open in Notion</a></td>
                     </tr>
                   );
@@ -254,7 +283,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
             {confirming ? (
               <>
                 <Banner tone="warn" title="Write to Notion?">
-                  This writes {rows.length} rows as Change for the week of {weekRange(weekStart)}. A row that is already Approved, Done or Upload IG is left alone.
+                  This writes {rows.length} rows as Change (waiting for approval) for the week of {weekRange(weekStart)}. A row that is already Approved, Done or Upload IG is left alone.
                 </Banner>
                 <div className="row">
                   <Button onClick={write} loading={busy} icon={<Icon name="upload" />}>Write {rows.length} rows</Button>

@@ -124,9 +124,9 @@ describe('one video, many reels', () => {
 });
 
 describe('pickWeek', () => {
-  it('fills 2 Bagus, 1 Sedeng, 1 Kurang on Tue, Thu, Sat, Sun at 18:00 UK', () => {
+  it('fills 2 Top, 1 Mid, 1 Weak on Tue, Thu, Sat, Sun at 18:00 UK', () => {
     const plan = pickWeek(data(base(), rows), WEEK);
-    expect(plan.picks.map((p) => p.tier)).toEqual(['Bagus', 'Bagus', 'Sedeng', 'Kurang']);
+    expect(plan.picks.map((p) => p.tier)).toEqual(['Top', 'Top', 'Mid', 'Weak']);
     expect(plan.picks.map((p) => p.reel.code)).toEqual(['A', 'B', 'D', 'E']);
     expect(plan.picks.map((p) => p.rank)).toEqual([1, 2, 3, 4]);
     expect(plan.picks.map((p) => p.post)).toEqual(['2026-11-17T18:00:00.000Z', '2026-11-19T18:00:00.000Z', '2026-11-21T18:00:00.000Z', '2026-11-22T18:00:00.000Z']);
@@ -153,7 +153,7 @@ describe('pickWeek', () => {
     expect(plan.candidates.map((c) => c.reel.code)).toContain('K');
   });
 
-  it('keeps Sedeng for reels well above the median, not for a weak reel that merely scores well', () => {
+  it('keeps Mid for reels well above the median, not for a weak reel that merely scores well', () => {
     // N: 7K views (just above the 5.5K median) with a superb watch time and engagement but poor retention.
     const n = reel('N', 7000, 45, { avgWatchTimeS: 90, shares: 400, saved: 400 });
     const plan = pickWeek(data([...base(), n], rows), WEEK);
@@ -168,10 +168,19 @@ describe('pickWeek', () => {
 
   it('writes a Why picked line with the numbers, a title and a New hook action', () => {
     const [first] = pickWeek(data(base(), rows), WEEK).picks;
-    expect(first!.why).toMatch(/^Bagus \(Works\)\. views 30\.0K \(median akun 5\.5K\), 3 s retention 70\.0% \(skip 30\.0%\), watch time 30 s, durasi 70 s\. Sumber A\./);
-    expect(first!.why).toContain('Data IG per 9 Nov');
+    expect(first!.why).toBe('Top. Views 30.0K (account median 5.5K), 3 s retention 70.0% (skip rate 30.0%), average watch time 30 s of 70 s. Source A. Instagram numbers as of 9 Nov.');
     expect(first!.title).toBe('Caption A — 30.0K (37w)');
     expect(first!.rebuildActions).toEqual(['New hook']);
+  });
+
+  it('says in plain English why a Weak reel was picked and when it was last used, in UK date style', () => {
+    const used = [asg('E', 'Done', '2026-09-28', '2026-10-24T18:00:00.000Z')];
+    const weak = pickWeek(data(base(), [...rows, ...used]), WEEK).picks[3]!;
+    expect(weak.reel.code).toBe('E');
+    expect(weak.why).toContain('Weak. Views 5.0K (account median 5.5K)');
+    expect(weak.why).toContain('The hook is the fix.');
+    expect(weak.why).toContain('Last used 24 Oct 2026.');
+    expect(weak.why).not.toMatch(/Bagus|Sedeng|Kurang|akun|durasi|Sumber|Terakhir/);
   });
 
   it('reports the median views, the pool size and unmatched rows', () => {

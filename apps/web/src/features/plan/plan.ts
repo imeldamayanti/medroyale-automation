@@ -2,7 +2,7 @@ import { compact } from '../../lib/format';
 import { isoToUkWall, ukWallToIso } from '../../lib/time';
 import type { Assignment, PlanData, RebuildAction, SourceReel } from './types';
 
-export type Tier = 'Bagus' | 'Sedeng' | 'Kurang';
+export type Tier = 'Top' | 'Mid' | 'Weak';
 
 export type Rules = {
   /** A source rests this many days after its last use (PRD min_age_weeks = 4). */
@@ -11,9 +11,9 @@ export type Rules = {
   minDurationS: number;
   /** Words in the name or caption that rule a reel out (Nigeria trials flopped; QMUL and PAX promos are not games). */
   avoid: string[];
-  /** A Kurang reel has views up to this many times the account median. */
+  /** A Weak reel has views up to this many times the account median. */
   kurangMaxViewsX: number;
-  /** A Sedeng reel has at least this many times the account median, so it is a mid performer, not a weak one that scores well. */
+  /** A Mid reel has at least this many times the account median, so it is a mid performer, not a weak one that scores well. */
   sedengMinViewsX: number;
 };
 
@@ -21,10 +21,10 @@ export const DEFAULT_RULES: Rules = { minAgeDays: 28, minDurationS: 25, avoid: [
 
 /** All Full, 4 posts a week (Imelda, 9 Nov): Tue, Thu, Sat, Sun at 18:00 UK; Monday is skipped. `day` = days after Monday. */
 export const SLOTS: { rank: number; day: number; tier: Tier }[] = [
-  { rank: 1, day: 1, tier: 'Bagus' },
-  { rank: 2, day: 3, tier: 'Bagus' },
-  { rank: 3, day: 5, tier: 'Sedeng' },
-  { rank: 4, day: 6, tier: 'Kurang' },
+  { rank: 1, day: 1, tier: 'Top' },
+  { rank: 2, day: 3, tier: 'Top' },
+  { rank: 3, day: 5, tier: 'Mid' },
+  { rank: 4, day: 6, tier: 'Weak' },
 ];
 
 const DAY = 86_400_000;
@@ -173,18 +173,21 @@ const shortDate = (iso: string) => (iso ? new Intl.DateTimeFormat('en-GB', { day
 /** First two caption lines: "16-Doctor Medic vs Medic Tournament Round of 16: Match 8". */
 export const baseTitle = (r: SourceReel) => (r.caption.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ') || r.name).slice(0, 80);
 
+const UK_DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** "2026-10-24" → "24 Oct 2026". */
+const ukDate = (ymd: string): string => UK_DATE.format(new Date(`${ymd}T12:00:00Z`));
+
+/** The line written to Notion's "Why picked" column. Plain UK English: the manager reads it too. */
 function whyPicked(tier: Tier, c: Candidate, medianViews: number, syncedAt: string): string {
   const r = c.reel;
-  const bucket = tier === 'Bagus' ? 'Bagus (Works).' : tier === 'Sedeng' ? 'Sedeng.' : 'Kurang.';
   const parts = [
-    `${bucket} views ${compact(r.views)} (median akun ${compact(medianViews)})`,
-    `3 s retention ${c.retention3s.toFixed(1)}% (skip ${r.skipRate!.toFixed(1)}%)`,
-    ...(r.avgWatchTimeS !== null ? [`watch time ${Math.round(r.avgWatchTimeS)} s`] : []),
-    ...(r.durationS !== null ? [`durasi ${Math.round(r.durationS)} s`] : []),
+    `${tier}. Views ${compact(r.views)} (account median ${compact(medianViews)})`,
+    `3 s retention ${c.retention3s.toFixed(1)}% (skip rate ${r.skipRate!.toFixed(1)}%)`,
+    ...(r.avgWatchTimeS !== null ? [`average watch time ${Math.round(r.avgWatchTimeS)} s${r.durationS !== null ? ` of ${Math.round(r.durationS)} s` : ''}`] : r.durationS !== null ? [`duration ${Math.round(r.durationS)} s`] : []),
   ];
-  const extra = tier === 'Kurang' ? ' Hook yang jadi perbaikan.' : '';
-  const used = c.usedBy.length > 0 ? ` Terakhir dipakai ${c.lastUsed}.` : '';
-  return `${parts.join(', ')}. Sumber ${r.code || r.id}.${extra}${used} Data IG per ${shortDate(syncedAt)}.`;
+  const extra = tier === 'Weak' ? ' The hook is the fix.' : '';
+  const used = c.usedBy.length > 0 ? ` Last used ${ukDate(c.lastUsed)}.` : '';
+  return `${parts.join(', ')}. Source ${r.code || r.id}.${extra}${used} Instagram numbers as of ${shortDate(syncedAt)}.`;
 }
 
 /** One slot filled with one candidate; the screen also uses it when a person swaps the video by hand. */
@@ -205,7 +208,7 @@ export function makePick(weekStart: string, slot: { rank: number; day: number; t
   };
 }
 
-/** Picks the week's Full reels: 2 Bagus (most views), 1 Sedeng (best quality above the median), 1 Kurang (weak views, best retention). */
+/** Picks the week's Full reels: 2 Top (most views), 1 Mid (best quality well above the median), 1 Weak (views around the median, best retention). */
 export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAULT_RULES): WeekPlan {
   const { reels, syncedAt } = data;
   // Rows of the week being planned are ours: they must not block the same reels when the plan is redone.
@@ -238,7 +241,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     candidates.push({ reel: r, videoId: videoOf.get(r.id) ?? r.id, retention3s: retention3s(r)!, score: signals.reduce((a, b) => a + b, 0) / signals.length, lastUsed, eligibleFrom, usedBy });
   }
   candidates.sort((a, b) => b.reel.views - a.reel.views);
-  // Sedeng: well above the account median, but never stricter than the middle of the pool, so a short list still fills the slot.
+  // Mid: well above the account median, but never stricter than the middle of the pool, so a short list still fills the slot.
   const sedengMin = Math.min(medianViews * rules.sedengMinViewsX, median(candidates.map((c) => c.reel.views)));
 
   const picked = new Set<string>();
@@ -247,8 +250,8 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
     const day = addDays(weekStart, slot.day);
     const open = candidates.filter((c) => !picked.has(c.videoId) && c.eligibleFrom <= day);
     let best: Candidate | undefined;
-    if (slot.tier === 'Bagus') best = open[0];
-    else if (slot.tier === 'Sedeng') best = open.filter((c) => c.reel.views >= sedengMin).sort((a, b) => b.score - a.score)[0];
+    if (slot.tier === 'Top') best = open[0];
+    else if (slot.tier === 'Mid') best = open.filter((c) => c.reel.views >= sedengMin).sort((a, b) => b.score - a.score)[0];
     else best = open.filter((c) => c.reel.views <= medianViews * rules.kurangMaxViewsX).sort((a, b) => b.retention3s - a.retention3s)[0];
     if (!best) continue;
     picked.add(best.videoId);

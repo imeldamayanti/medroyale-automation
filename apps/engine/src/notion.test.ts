@@ -75,7 +75,7 @@ describe('createNotion.listAssignments', () => {
         Post: { date: { start: '2026-11-14T18:00:00.000+00:00' } },
         'Hook to Change': { rich_text: txt('The final. F1 vs F3 for £100.') },
         'Hook Choices': { rich_text: txt('a | b') },
-        'Why picked': { rich_text: txt('Bagus') },
+        'Why picked': { rich_text: txt('Top') },
         'Posted URL': { url: 'https://www.instagram.com/reel/DePpMXBs2lO/' },
         Note: { rich_text: txt('') },
         Source: { files: [{ name: 'cover.jpg', type: 'file', file: { url: 'https://x/cover.jpg' } }, { name: 'https://www.instagram.com/reel/DYKp8VPM0zV/', type: 'external', external: { url: 'https://www.instagram.com/reel/DYKp8VPM0zV/' } }] },
@@ -97,7 +97,7 @@ const row = (rank: number, over: Partial<PlanRow> = {}): PlanRow => ({
   post: '2026-11-17T18:00:00+00:00',
   hook: 'F3 vs F3. Round of 16, no mercy.',
   hookChoices: 'not tested, new (chosen) | F3 vs F3. Round of 16, no mercy.',
-  whyPicked: 'Bagus (Works). views 21.8K',
+  whyPicked: 'Top. Views 21.8K',
   rebuildActions: ['New hook'],
   ...over,
 });
