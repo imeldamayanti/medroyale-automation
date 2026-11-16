@@ -2,6 +2,7 @@ import { stepForStatus, type Video, type VideoStatus } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, EmptyState, Icon, StatusPill, SummaryCard, type IconName } from '../components/ui';
+import { GoogleCard } from '../components/GoogleCard';
 import { VideoCover } from '../components/VideoCover';
 import { useData } from '../data/DataProvider';
 import { postTimeLines } from '../lib/time';
@@ -58,6 +59,7 @@ export function BoardPage() {
   return (
     <div className="stack" style={{ gap: 24 }}>
       <h1 className="sr-only">Board</h1>
+      <GoogleCard />
       {!videos && <p className="muted">Loading…</p>}
       {videos && (
         <>
