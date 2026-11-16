@@ -4,10 +4,12 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
-import { AUTOMATION_WORK_DIR, DATA_DIR, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_TOKEN_FILE, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
+import { AUTOMATION_WORK_DIR, DATA_DIR, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_FOLDER_URL, GOOGLE_SHEET_URL, GOOGLE_TOKEN_FILE, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
+import { createGoogleApi } from './googleApi';
+import { createGoogleStore, createMirroredStore, folderIdFromUrl, sheetIdFromUrl } from './googleStore';
 import { createFileStore, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
@@ -38,7 +40,12 @@ const html = (res: http.ServerResponse, code: number, title: string, text: strin
 };
 
 /** The web app's video records: a folder here now, a Google Sheet later (see store.ts). */
-const store = createFileStore(path.join(DATA_DIR, 'store', 'videos'));
+const sheetId = sheetIdFromUrl(GOOGLE_SHEET_URL);
+const rootFolderId = folderIdFromUrl(GOOGLE_DRIVE_FOLDER_URL);
+/** The shared copy: a Videos tab in the Sheet plus a JSON record per video in the Drive folder. Off until Google is set up. */
+const googleStore = google && sheetId && rootFolderId ? createGoogleStore({ api: createGoogleApi({ token: () => google.accessToken() }), sheetId, rootFolderId }) : null;
+/** Saves land in the local folder at once; the Google copy follows in the background and is retried when it fails. */
+const store = createMirroredStore(createFileStore(path.join(DATA_DIR, 'store', 'videos')), googleStore);
 
 /** Weekly plan source (temporary Notion). The token stays in this process and is never logged or returned. */
 const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
@@ -53,7 +60,9 @@ const server = http.createServer(async (req, res) => {
 
     // Google login: GET status, GET login (→ Google), GET callback (Google → here), POST disconnect
     if (parts[0] === 'api' && parts[1] === 'google') {
-      if (req.method === 'GET' && parts[2] === 'status') return json(res, 200, { configured: google !== null, ...(google ? await google.status() : { connected: false }) });
+      if (req.method === 'GET' && parts[2] === 'status') {
+        return json(res, 200, { configured: google !== null, sheetLinked: sheetId !== null, folderLinked: rootFolderId !== null, sync: store.syncStatus(), ...(google ? await google.status() : { connected: false }) });
+      }
       if (!google) return json(res, 503, { error: NOT_GOOGLE });
       if (req.method === 'GET' && parts[2] === 'login') {
         res.writeHead(302, { location: google.startLogin().url });
@@ -68,6 +77,11 @@ const server = http.createServer(async (req, res) => {
         } catch (e) {
           return html(res, 400, 'Google login failed', e instanceof Error ? e.message : String(e));
         }
+      }
+      // POST /api/google/sync → copy every video to the Sheet and Drive now (also done at start-up and every minute)
+      if (req.method === 'POST' && parts[2] === 'sync') {
+        await store.syncAll();
+        return json(res, 200, { sync: store.syncStatus() });
       }
       if (req.method === 'POST' && parts[2] === 'disconnect') {
         await google.disconnect();
@@ -170,4 +184,13 @@ async function recoverStaleJobs() {
   }
 }
 
-void recoverStaleJobs().then(() => server.listen(PORT, '127.0.0.1', () => console.log(`engine on http://127.0.0.1:${PORT} · data in ${DATA_DIR}`)));
+void recoverStaleJobs().then(() =>
+  server.listen(PORT, '127.0.0.1', () => {
+    console.log(`engine on http://127.0.0.1:${PORT} · data in ${DATA_DIR}`);
+    if (googleStore) {
+      // Copy what is already saved, then retry anything that failed every minute.
+      void store.syncAll();
+      setInterval(() => void store.flush(), 60_000).unref();
+    }
+  }),
+);
