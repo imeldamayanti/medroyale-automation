@@ -109,6 +109,14 @@ describe('one video, many reels', () => {
     expect(byReel.get(`id-${TRI}`)).toHaveLength(1);
   });
 
+  it('never puts both reels of one video in the same week', () => {
+    const rows = [asg('', 'Upload IG', '2026-09-01', '2026-09-06T16:00:00.000Z', { sourceCodes: [TRI], title: 'Medic vs medic — 44.3K (25w)' })];
+    const plan = pickWeek(data([reel(SRC, 44415, 30), reel(TRI, 61819, 29), ...fillers], rows), WEEK);
+    const codes = plan.picks.map((p) => p.reel.code);
+    expect(codes.filter((c) => c === SRC || c === TRI)).toHaveLength(1);
+    expect(plan.picks[0]!.videoId).toBe(plan.candidates.find((c) => c.reel.code === codes[0])!.videoId);
+  });
+
   it('does not mistake a short code for a word in the notes', () => {
     const row = asg('', 'Done', '2026-11-09', '2026-11-10T18:00:00.000Z', { sourceCodes: [], title: 'Mystery — 1.2K', hookChoices: 'A good hook' });
     expect(matchAssignments([row], base()).byReel.size).toBe(0);

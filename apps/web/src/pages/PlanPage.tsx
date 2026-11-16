@@ -162,8 +162,8 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                     const t = TIER[pick.tier];
                     const lines = postTimeLines(pick.post);
                     const day = addDays(weekStart, slotOf(pick.rank).day);
-                    const taken = new Set(rows.filter((r) => r.pick.rank !== pick.rank).map((r) => r.pick.reel.id));
-                    const options = plan.candidates.filter((c) => c.eligibleFrom <= day && !taken.has(c.reel.id));
+                    const taken = new Set(rows.filter((r) => r.pick.rank !== pick.rank).map((r) => r.pick.videoId));
+                    const options = plan.candidates.filter((c) => c.eligibleFrom <= day && !taken.has(c.videoId));
                     return (
                       <tr key={pick.rank}>
                         <td>

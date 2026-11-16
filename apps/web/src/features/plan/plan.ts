@@ -69,7 +69,7 @@ function titleViews(title: string): { views: number; tol: number } | null {
  * so the views in the title ("— 21.8K (33w)") may place them when exactly one reel fits; otherwise the row is
  * reported as unmatched instead of guessed.
  */
-export function matchAssignments(assignments: Assignment[], reels: SourceReel[]): { byReel: Map<string, Assignment[]>; unmatched: Assignment[] } {
+export function matchAssignments(assignments: Assignment[], reels: SourceReel[]): { byReel: Map<string, Assignment[]>; unmatched: Assignment[]; videoOf: Map<string, string> } {
   const unmatched: Assignment[] = [];
   const byCode = new Map(reels.filter((r) => r.code).map((r) => [r.code, r]));
   // Codes are 11 characters; shorter ones would match ordinary words in the notes.
@@ -113,15 +113,19 @@ export function matchAssignments(assignments: Assignment[], reels: SourceReel[])
     group.set(root, g);
   }
   const byReel = new Map<string, Assignment[]>();
+  const videoOf = new Map<string, string>();
   for (const r of reels) {
+    videoOf.set(r.id, find(r.id));
     const g = group.get(find(r.id));
     if (g) byReel.set(r.id, [...g.values()]);
   }
-  return { byReel, unmatched };
+  return { byReel, unmatched, videoOf };
 }
 
 export type Candidate = {
   reel: SourceReel;
+  /** Reels that are the same video (a trial reel and its source) share this id; a week never holds two of them. */
+  videoId: string;
   retention3s: number;
   /** Mean percentile of retention, watch time and (shares + saves) / reach among all measured reels (PRD section 6). */
   score: number;
@@ -137,6 +141,7 @@ export type Pick = {
   tier: Tier;
   post: string;
   reel: SourceReel;
+  videoId: string;
   retention3s: number;
   title: string;
   why: string;
@@ -191,6 +196,7 @@ export function makePick(weekStart: string, slot: { rank: number; day: number; t
     tier: slot.tier,
     post: slotPost(weekStart, slot.day),
     reel: c.reel,
+    videoId: c.videoId,
     retention3s: c.retention3s,
     title: `${baseTitle(c.reel)} — ${compact(c.reel.views)} (${weeks}w)`,
     why: whyPicked(slot.tier, c, medianViews, syncedAt),
@@ -204,7 +210,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
   const { reels, syncedAt } = data;
   // Rows of the week being planned are ours: they must not block the same reels when the plan is redone.
   const others = data.assignments.filter((a) => a.weekStart !== weekStart);
-  const { byReel, unmatched } = matchAssignments(others, reels);
+  const { byReel, unmatched, videoOf } = matchAssignments(others, reels);
 
   const medianViews = median(reels.filter((r) => r.views > 0).map((r) => r.views));
   const measured = reels.filter((r) => r.skipRate !== null && r.views > 0);
@@ -229,7 +235,7 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
       ...(r.avgWatchTimeS !== null ? [pct(r.avgWatchTimeS, wts)] : []),
       ...(r.reach > 0 ? [pct((r.shares + r.saved) / r.reach, engs)] : []),
     ];
-    candidates.push({ reel: r, retention3s: retention3s(r)!, score: signals.reduce((a, b) => a + b, 0) / signals.length, lastUsed, eligibleFrom, usedBy });
+    candidates.push({ reel: r, videoId: videoOf.get(r.id) ?? r.id, retention3s: retention3s(r)!, score: signals.reduce((a, b) => a + b, 0) / signals.length, lastUsed, eligibleFrom, usedBy });
   }
   candidates.sort((a, b) => b.reel.views - a.reel.views);
   // Sedeng: well above the account median, but never stricter than the middle of the pool, so a short list still fills the slot.
@@ -239,13 +245,13 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
   const picks: Pick[] = [];
   for (const slot of SLOTS) {
     const day = addDays(weekStart, slot.day);
-    const open = candidates.filter((c) => !picked.has(c.reel.id) && c.eligibleFrom <= day);
+    const open = candidates.filter((c) => !picked.has(c.videoId) && c.eligibleFrom <= day);
     let best: Candidate | undefined;
     if (slot.tier === 'Bagus') best = open[0];
     else if (slot.tier === 'Sedeng') best = open.filter((c) => c.reel.views >= sedengMin).sort((a, b) => b.score - a.score)[0];
     else best = open.filter((c) => c.reel.views <= medianViews * rules.kurangMaxViewsX).sort((a, b) => b.retention3s - a.retention3s)[0];
     if (!best) continue;
-    picked.add(best.reel.id);
+    picked.add(best.videoId);
     picks.push(makePick(weekStart, slot, best, medianViews, syncedAt));
   }
 
