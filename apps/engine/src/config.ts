@@ -28,4 +28,10 @@ export const NOTION_SOURCES_DB = process.env.NOTION_SOURCES_DB ?? '3f9c0856-11cd
 /** Reel pictures: Instagram's own thumbnail (needs the token) or a frame of the source video kept in automation/work (read only). */
 export const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN ?? '';
 export const AUTOMATION_WORK_DIR = process.env.AUTOMATION_WORK_DIR ?? path.resolve(here, '../../../../automation/work');
+/** Google login as the office account (OAuth Desktop client). The secret is private: never logged or sent to the browser. */
+export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? '';
+export const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET ?? '';
+export const GOOGLE_SHEET_URL = process.env.GOOGLE_SHEET_URL ?? '';
+export const GOOGLE_DRIVE_FOLDER_URL = process.env.GOOGLE_DRIVE_FOLDER_URL ?? '';
+export const GOOGLE_TOKEN_FILE = path.join(DATA_DIR, 'google-token.json');
 export const NOTION_ASSIGNMENTS_DB = process.env.NOTION_ASSIGNMENTS_DB ?? '11cc0856-11cd-822c-81b0-817f7bc0746a';

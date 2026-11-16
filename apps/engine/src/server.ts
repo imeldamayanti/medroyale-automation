@@ -4,9 +4,10 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
-import { AUTOMATION_WORK_DIR, DATA_DIR, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
+import { AUTOMATION_WORK_DIR, DATA_DIR, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_TOKEN_FILE, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
+import { createGoogle } from './google';
 import { createFileStore, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
@@ -25,6 +26,17 @@ async function readJson(req: http.IncomingMessage): Promise<Record<string, unkno
 
 const ID = /^[a-z0-9-]{6,40}$/;
 
+/** Google login as the office account (for the Sheet and Drive). Null until GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are in .env. */
+const google = GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+  ? createGoogle({ clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET, redirectUri: `http://127.0.0.1:${PORT}/api/google/callback`, tokenFile: GOOGLE_TOKEN_FILE })
+  : null;
+const NOT_GOOGLE = 'Google is not set up. Put GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in web-editor/.env and restart the engine.';
+const html = (res: http.ServerResponse, code: number, title: string, text: string) => {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  res.writeHead(code, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(`<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><body style="font:16px system-ui;max-width:520px;margin:15vh auto;padding:0 16px"><h2>${esc(title)}</h2><p>${esc(text)}</p></body>`);
+};
+
 /** The web app's video records: a folder here now, a Google Sheet later (see store.ts). */
 const store = createFileStore(path.join(DATA_DIR, 'store', 'videos'));
 
@@ -38,6 +50,30 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, dataDir: DATA_DIR });
+
+    // Google login: GET status, GET login (→ Google), GET callback (Google → here), POST disconnect
+    if (parts[0] === 'api' && parts[1] === 'google') {
+      if (req.method === 'GET' && parts[2] === 'status') return json(res, 200, { configured: google !== null, ...(google ? await google.status() : { connected: false }) });
+      if (!google) return json(res, 503, { error: NOT_GOOGLE });
+      if (req.method === 'GET' && parts[2] === 'login') {
+        res.writeHead(302, { location: google.startLogin().url });
+        return void res.end();
+      }
+      if (req.method === 'GET' && parts[2] === 'callback') {
+        const denied = url.searchParams.get('error');
+        if (denied) return html(res, 400, 'Google login cancelled', `Google said: ${denied}. Close this tab and try again from the app.`);
+        try {
+          const { email } = await google.finishLogin(url.searchParams.get('code') ?? '', url.searchParams.get('state') ?? '');
+          return html(res, 200, 'Connected to Google', `${email ?? 'The account'} is connected. You can close this tab and go back to the app.`);
+        } catch (e) {
+          return html(res, 400, 'Google login failed', e instanceof Error ? e.message : String(e));
+        }
+      }
+      if (req.method === 'POST' && parts[2] === 'disconnect') {
+        await google.disconnect();
+        return json(res, 200, { connected: false });
+      }
+    }
 
     // Video records: GET /api/store/videos, GET /api/store/videos/:id, PUT /api/store/videos/:id { video, hooks }
     if (parts[0] === 'api' && parts[1] === 'store' && parts[2] === 'videos') {
