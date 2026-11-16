@@ -4,7 +4,7 @@ import type { PlanLoad } from '../data/planApi';
 import { usePlanSource } from '../data/planSource';
 import { checkHook, draftHooks, MAX_WORDS, sourceFacts, usedHooks, wordCount } from '../features/plan/hooks';
 import { addDays, baseTitle, makePick, pickWeek, SLOTS, weekStartOf, type Pick, type Tier } from '../features/plan/plan';
-import type { PlanResult, PlanRow } from '../features/plan/types';
+import type { PlanResult, PlanRow, SourceReel } from '../features/plan/types';
 import { compact } from '../lib/format';
 import { postTimeLines, weekRange } from '../lib/time';
 
@@ -21,6 +21,7 @@ const GLOSS = {
   pool: "Reels that pass this week's rules: a full video of at least 25 seconds, not used in the last 4 weeks, not already in the plan and not on the avoid list.",
   synced: 'When the Instagram numbers were last copied into Notion. Reels posted since then are not counted yet.',
   full: 'A Full reel is the whole video with no cuts. Only the hook on screen changes.',
+  preview: 'A frame from the reel, so you can see which video it is. Click it to open the reel on Instagram.',
   post: 'When the reel goes live. UK time first, then WITA (UTC+8).',
   video: 'The reel being reused. Open it on Instagram from its code, or swap it for another reel that passes the rules.',
   numbers: "Views is total plays. The bar is 3 s retention. Watch time is how long people watched on average, out of the video's length.",
@@ -39,6 +40,16 @@ type RowState = { reelId?: string; ranks?: string; hook?: string; draft?: number
 const slotOf = (rank: number) => SLOTS.find((s) => s.rank === rank)!;
 const shortDate = (iso: string) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso)) : '—');
 const notionUrl = (pageId: string) => `https://www.notion.so/${pageId.replace(/-/g, '')}`;
+
+/** A frame of the reel from the engine (Instagram's thumbnail or a frame of the source video); a plain note when it has none. */
+function Thumb({ reel }: { reel: SourceReel }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="thumb-none">No preview</span>;
+  const img = (
+    <img className="thumb" src={`/api/thumb/${reel.id}?code=${encodeURIComponent(reel.code)}`} alt={`Frame from reel ${reel.code || reel.id}`} loading="lazy" onError={() => setFailed(true)} />
+  );
+  return reel.permalink ? <a href={reel.permalink} target="_blank" rel="noreferrer">{img}</a> : img;
+}
 
 /** Weekly plan: pick the week's 4 reels from the Instagram numbers, draft a hook for each, check the hook rules, then write the rows to Notion. */
 export function PlanPage({ initialWeek }: { initialWeek?: string }) {
@@ -200,6 +211,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
               <table className="table plan-table" aria-label="Plan for the week">
                 <thead>
                   <tr>
+                    <th>Preview<InfoTip term="Preview">{GLOSS.preview}</InfoTip></th>
                     <th>Post, UK then WITA<InfoTip term="Post time">{GLOSS.post}</InfoTip></th>
                     <th>Video<InfoTip term="Video">{GLOSS.video}</InfoTip></th>
                     <th>Numbers<InfoTip term="Numbers">{GLOSS.numbers}</InfoTip></th>
@@ -216,6 +228,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                     const options = plan.candidates.filter((c) => c.eligibleFrom <= day && !taken.has(c.videoId));
                     return (
                       <tr key={pick.rank}>
+                        <td><Thumb key={pick.reel.id} reel={pick.reel} /></td>
                         <td>
                           <div className="b6 small">{lines.date}</div>
                           <div className="cap muted tn">{lines.times}</div>

@@ -86,6 +86,18 @@ describe('PlanPage', () => {
     expect((await hookBox(1)).value).not.toBe('');
   });
 
+  it('shows a picture of each reel in the first column, and says so when there is none', async () => {
+    renderPlan();
+    const imgs = await screen.findAllByRole('img', { name: /^Frame from reel / });
+    expect(imgs).toHaveLength(4);
+    expect(imgs[0]!.getAttribute('src')).toMatch(/^\/api\/thumb\/\d+\?code=[\w-]+$/);
+    const headers = within(screen.getByRole('table', { name: 'Plan for the week' })).getAllByRole('columnheader');
+    expect(headers[0]).toHaveTextContent('Preview');
+    fireEvent.error(imgs[0]!);
+    expect(await screen.findAllByText('No preview')).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: /^Frame from reel / })).toHaveLength(3);
+  });
+
   it('jumps to the week of any date you pick', async () => {
     renderPlan();
     const date = (await screen.findByLabelText('Go to date')) as HTMLInputElement;
