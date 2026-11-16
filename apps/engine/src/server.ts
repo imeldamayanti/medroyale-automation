@@ -4,9 +4,10 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
-import { DATA_DIR, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
+import { AUTOMATION_WORK_DIR, DATA_DIR, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
+import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
 import { markStale } from './stale';
 
@@ -33,6 +34,14 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { ok: true, dataDir: DATA_DIR });
+
+    // GET /api/thumb/:id?code=XYZ → a JPEG of the reel for the Weekly plan table (cache, Instagram, or a frame of the local source video)
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'thumb' && parts[2]) {
+      const img = await getThumb(parts[2], url.searchParams.get('code') ?? '', { cacheDir: path.join(DATA_DIR, 'thumbs'), workDir: AUTOMATION_WORK_DIR, igToken: IG_ACCESS_TOKEN });
+      if (!img) return json(res, 404, { error: 'No picture for this reel' });
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': img.length, 'cache-control': 'public, max-age=86400' });
+      return void res.end(img);
+    }
 
     // Weekly plan: GET status, GET plan-data (reels + plan rows), POST plan { rows } → writes Change rows
     if (req.method === 'GET' && url.pathname === '/api/notion/status') return json(res, 200, { configured: notion !== null });

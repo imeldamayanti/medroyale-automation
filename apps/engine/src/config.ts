@@ -25,4 +25,7 @@ export const SHEET_COLS = 4;
 /** Weekly plan (temporary Notion source). The token is a secret: it is never logged or sent to the browser. */
 export const NOTION_TOKEN = process.env.NOTION_TOKEN ?? '';
 export const NOTION_SOURCES_DB = process.env.NOTION_SOURCES_DB ?? '3f9c0856-11cd-817a-bfd0-f91f6c0a5dfa';
+/** Reel pictures: Instagram's own thumbnail (needs the token) or a frame of the source video kept in automation/work (read only). */
+export const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN ?? '';
+export const AUTOMATION_WORK_DIR = process.env.AUTOMATION_WORK_DIR ?? path.resolve(here, '../../../../automation/work');
 export const NOTION_ASSIGNMENTS_DB = process.env.NOTION_ASSIGNMENTS_DB ?? '11cc0856-11cd-822c-81b0-817f7bc0746a';
