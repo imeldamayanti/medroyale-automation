@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Banner, Button, Card, CardHeader, Icon, StatusChip, Switch } from '../../components/ui';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
+import { reviseEdit } from '../../data/reviseApi';
+import { AskForChange } from './AskForChange';
 import { blankEdl, fakeEditRun, stepDelay } from './fakeEditRun';
 import { CaptionEditor } from './CaptionEditor';
 import { PLAYER_W, type StepProps } from './types';
@@ -27,7 +29,6 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
   const [done, setDone] = useState(alreadyDone ? steps.length : 0);
   const [draft, setDraft] = useState<Edl>(() => (alreadyDone ? source : blankEdl(source)));
   const [log, setLog] = useState<string[]>(() => (alreadyDone ? steps.map((s) => s.label) : []));
-  const [ask, setAsk] = useState('');
   const [now, setNow] = useState(0);
   const [safe, setSafe] = useState(false);
 
@@ -44,6 +45,14 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
   const running = done < steps.length;
 
   const { approve, busy, error } = useApprove(video, onDone);
+
+  // The new edit replaces the draft; the log says what changed. A failure throws, and the card shows it.
+  const askClaude = async (instruction: string) => {
+    const r = await reviseEdit({ edl: draft, instruction, durationS: video.durationS ?? draft.trimOut });
+    setDraft(r.edl);
+    setLog((l) => [...l, `You asked: “${instruction}”`, r.note || 'AI: changed the edit']);
+    return { note: r.note };
+  };
 
   return (
     <div className="wiz">
@@ -87,13 +96,7 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
           </div>
         </Card>
         {!readOnly && (
-          <Card>
-            <CardHeader title="Ask for a change" />
-            <div className="row nowrap">
-              <input className="field" style={{ flex: 1, minWidth: 180 }} aria-label="Ask for a change" placeholder="Ask for a change, e.g. start at 10 s" value={ask} onChange={(e) => setAsk(e.target.value)} />
-              <Button variant="secondary" icon={<Icon name="send" />} disabled={!ask.trim()} onClick={() => { setLog((l) => [...l, `You asked: “${ask.trim()}”`, 'AI: noted (mock; real edits arrive in T16)']); setAsk(''); }}>Send</Button>
-            </div>
-          </Card>
+          <AskForChange onAsk={askClaude} />
         )}
         <Card>
           <div className="row sb">

@@ -11,6 +11,7 @@ import { createGoogle } from './google';
 import { createGoogleApi } from './googleApi';
 import { createGoogleStore, createMirroredStore, folderIdFromUrl, sheetIdFromUrl } from './googleStore';
 import { createRawUploader } from './rawUpload';
+import { reviseEdl, ReviseSchema } from './revise';
 import { createFileStore, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
@@ -151,6 +152,13 @@ const server = http.createServer(async (req, res) => {
       const rows = PlanRowsSchema.safeParse((await readJson(req)).rows);
       if (!rows.success) return json(res, 400, { error: 'Need 1 to 8 valid plan rows' });
       return json(res, 200, { results: await notion.writePlan(rows.data) });
+    }
+
+    // POST /api/revise { edl, instruction, durationS } → { edl, note } (Claude, ~10-30 s). "Ask for a change" on the edit step.
+    if (req.method === 'POST' && url.pathname === '/api/revise') {
+      const body = ReviseSchema.safeParse(await readJson(req));
+      if (!body.success) return json(res, 400, { error: 'Need the current edit, a request of up to 500 characters and the video length' });
+      return json(res, 200, await reviseEdl(body.data));
     }
 
     // POST /api/videos?name=raw.mp4  (body = the raw file bytes)
