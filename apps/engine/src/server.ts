@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
@@ -10,6 +10,7 @@ import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
 import { createGoogleApi } from './googleApi';
 import { createGoogleStore, createMirroredStore, folderIdFromUrl, sheetIdFromUrl } from './googleStore';
+import { createRawUploader } from './rawUpload';
 import { createFileStore, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
 import { enqueueAnalysis, rawPath, readStatus, videoDir, writeStatus } from './pipeline';
@@ -43,9 +44,32 @@ const html = (res: http.ServerResponse, code: number, title: string, text: strin
 const sheetId = sheetIdFromUrl(GOOGLE_SHEET_URL);
 const rootFolderId = folderIdFromUrl(GOOGLE_DRIVE_FOLDER_URL);
 /** The shared copy: a Videos tab in the Sheet plus a JSON record per video in the Drive folder. Off until Google is set up. */
-const googleStore = google && sheetId && rootFolderId ? createGoogleStore({ api: createGoogleApi({ token: () => google.accessToken() }), sheetId, rootFolderId }) : null;
+const googleApi = google ? createGoogleApi({ token: () => google.accessToken() }) : null;
+const googleStore = googleApi && sheetId && rootFolderId ? createGoogleStore({ api: googleApi, sheetId, rootFolderId }) : null;
 /** Saves land in the local folder at once; the Google copy follows in the background and is retried when it fails. */
 const store = createMirroredStore(createFileStore(path.join(DATA_DIR, 'store', 'videos')), googleStore);
+/** Raw games go to the Drive folder _draft in the background, one at a time; the local file is only read. */
+const rawUploader = googleApi && googleStore
+  ? createRawUploader({
+      api: googleApi.drive,
+      store,
+      draftFolderId: () => googleStore.draftFolderId(),
+      findRaw: async (engineId) => {
+        const file = await rawPath(engineId);
+        return file ? { path: file, size: (await stat(file)).size } : null;
+      },
+      readBytes: async (file, start, end) => {
+        const fh = await open(file, 'r');
+        try {
+          const buf = Buffer.alloc(end - start);
+          await fh.read(buf, 0, end - start, start);
+          return buf;
+        } finally {
+          await fh.close();
+        }
+      },
+    })
+  : null;
 
 /** Weekly plan source (temporary Notion). The token stays in this process and is never logged or returned. */
 const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
@@ -61,7 +85,7 @@ const server = http.createServer(async (req, res) => {
     // Google login: GET status, GET login (→ Google), GET callback (Google → here), POST disconnect
     if (parts[0] === 'api' && parts[1] === 'google') {
       if (req.method === 'GET' && parts[2] === 'status') {
-        return json(res, 200, { configured: google !== null, sheetLinked: sheetId !== null, folderLinked: rootFolderId !== null, sync: store.syncStatus(), ...(google ? await google.status() : { connected: false }) });
+        return json(res, 200, { configured: google !== null, sheetLinked: sheetId !== null, folderLinked: rootFolderId !== null, sync: store.syncStatus(), uploads: rawUploader?.status() ?? [], ...(google ? await google.status() : { connected: false }) });
       }
       if (!google) return json(res, 503, { error: NOT_GOOGLE });
       if (req.method === 'GET' && parts[2] === 'login') {
@@ -81,7 +105,9 @@ const server = http.createServer(async (req, res) => {
       // POST /api/google/sync → copy every video to the Sheet and Drive now (also done at start-up and every minute)
       if (req.method === 'POST' && parts[2] === 'sync') {
         await store.syncAll();
-        return json(res, 200, { sync: store.syncStatus() });
+        await rawUploader?.enqueueMissing();
+        void rawUploader?.flush();
+        return json(res, 200, { sync: store.syncStatus(), uploads: rawUploader?.status() ?? [] });
       }
       if (req.method === 'POST' && parts[2] === 'disconnect') {
         await google.disconnect();
@@ -100,7 +126,9 @@ const server = http.createServer(async (req, res) => {
         const parsed = StoredVideoSchema.safeParse(await readJson(req));
         if (!parsed.success) return json(res, 400, { error: 'Not a valid video record' });
         if (parsed.data.video.videoId !== parts[3]) return json(res, 400, { error: 'The id in the URL and in the record differ' });
-        return json(res, 200, await store.put(parsed.data));
+        const saved = await store.put(parsed.data);
+        if (rawUploader && saved.video.engineId && !saved.video.rawDriveId) rawUploader.enqueue(saved.video.videoId);
+        return json(res, 200, saved);
       }
     }
 
@@ -190,7 +218,11 @@ void recoverStaleJobs().then(() =>
     if (googleStore) {
       // Copy what is already saved, then retry anything that failed every minute.
       void store.syncAll();
-      setInterval(() => void store.flush(), 60_000).unref();
+      void rawUploader?.enqueueMissing().then(() => rawUploader.flush());
+      setInterval(() => {
+        void store.flush();
+        void rawUploader?.flush();
+      }, 60_000).unref();
     }
   }),
 );

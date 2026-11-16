@@ -14,10 +14,26 @@ const q = (s: string) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
 export type DriveFile = { id: string; name: string; modifiedTime?: string };
 
-export type GoogleApiOptions = { token: () => Promise<string>; fetchFn?: GoogleFetch };
+export type GoogleApiOptions = { token: () => Promise<string>; fetchFn?: GoogleFetch; sleep?: (ms: number) => Promise<void> };
+
+/** Drive wants resumable chunks in multiples of 256 KiB. 8 MiB keeps memory small and calls few. */
+const CHUNK = 8 * 262_144 * 4;
+const RETRIES = 5;
+
+export type ResumableUpload = {
+  parentId: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  /** The bytes [start, end) of the file. */
+  read: (start: number, end: number) => Promise<Uint8Array>;
+  chunkSize?: number;
+  onProgress?: (sentBytes: number) => void;
+};
 
 export function createGoogleApi(o: GoogleApiOptions) {
   const doFetch: GoogleFetch = o.fetchFn ?? ((url, init) => fetch(url, init));
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async function call(url: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}): Promise<any> {
@@ -80,6 +96,54 @@ export function createGoogleApi(o: GoogleApiOptions) {
         const url = fileId ? `${UPLOAD}/files/${encodeURIComponent(fileId)}?uploadType=multipart&supportsAllDrives=true` : `${UPLOAD}/files?uploadType=multipart&supportsAllDrives=true`;
         const j = await call(url, { method: fileId ? 'PATCH' : 'POST', headers: { 'content-type': `multipart/related; boundary=${boundary}` }, body });
         return (j.id as string | undefined) ?? fileId ?? '';
+      },
+      /**
+       * A big file (a raw game is 100 MB to 2 GB) goes up in chunks. When the connection drops, Google is asked how much
+       * it already has and the upload carries on from there, so a bad minute never restarts a long upload.
+       */
+      async resumableUpload(u: ResumableUpload): Promise<string> {
+        const open = await doFetch(`${UPLOAD}/files?uploadType=resumable&supportsAllDrives=true`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${await o.token()}`, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': u.mimeType, 'x-upload-content-length': String(u.size) },
+          body: JSON.stringify({ name: u.name, parents: [u.parentId] }),
+        });
+        if (!open.ok) {
+          const j = (await open.json().catch(() => ({}))) as { error?: { message?: string } };
+          throw new Error(`Google ${open.status}: ${j.error?.message ?? 'request failed'}`);
+        }
+        const session = open.headers?.get('location');
+        if (!session) throw new Error('Google did not open an upload session.');
+
+        const chunk = u.chunkSize ?? CHUNK;
+        let offset = 0;
+        let failures = 0;
+        while (true) {
+          const end = Math.min(offset + chunk, u.size);
+          try {
+            // fetch accepts bytes as a body; GoogleFetch is typed for text, hence the cast.
+            const r = await doFetch(session, { method: 'PUT', headers: { 'content-length': String(end - offset), 'content-range': `bytes ${offset}-${end - 1}/${u.size}` }, body: Buffer.from(await u.read(offset, end)) as unknown as string });
+            if (r.status === 200 || r.status === 201) {
+              u.onProgress?.(u.size);
+              return ((await r.json()) as { id: string }).id;
+            }
+            if (r.status !== 308) throw new Error(`Google ${r.status}: upload chunk refused`);
+            offset = end;
+            failures = 0;
+            u.onProgress?.(offset);
+          } catch (e) {
+            if (++failures > RETRIES) throw new Error(`The upload to Drive failed after ${RETRIES} retries: ${e instanceof Error ? e.message : String(e)}`);
+            await sleep(Math.min(30_000, 1000 * 2 ** failures));
+            // Ask Google how much of the file it has, then carry on from there.
+            try {
+              const s = await doFetch(session, { method: 'PUT', headers: { 'content-length': '0', 'content-range': `bytes */${u.size}` } });
+              if (s.status === 200 || s.status === 201) return ((await s.json()) as { id: string }).id;
+              const range = s.headers?.get('range');
+              offset = range ? Number(range.split('-')[1]) + 1 : 0;
+            } catch {
+              /* the next loop retries the same chunk */
+            }
+          }
+        }
       },
       getJson(fileId: string): Promise<unknown> {
         return call(`${DRIVE}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`);

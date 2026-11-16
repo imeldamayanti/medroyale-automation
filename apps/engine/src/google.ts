@@ -13,7 +13,7 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
 ];
 
-type Reply = { ok: boolean; status: number; json(): Promise<unknown> };
+type Reply = { ok: boolean; status: number; json(): Promise<unknown>; headers?: { get(name: string): string | null } };
 export type GoogleFetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) => Promise<Reply>;
 
 export type GoogleOptions = {

@@ -17,6 +17,90 @@ function api(replies: Record<string, unknown | { status: number; body: unknown }
   return { api: createGoogleApi({ token: async () => 'ya29.token', fetchFn }), calls };
 }
 
+const MIB = 262_144;
+
+/** A scripted Drive resumable-upload server: it keeps what it has received and answers like Google does. */
+function uploadServer(opts: { failChunk?: number; failForever?: boolean; noLocation?: boolean; initStatus?: number } = {}) {
+  const got: { range: string; length: number }[] = [];
+  const state = { received: 0, chunkCalls: 0, statusChecks: 0 };
+  const total = { v: 0 };
+  const fetchFn: GoogleFetch = vi.fn(async (url, init) => {
+    const h = init?.headers ?? {};
+    if (init?.method === 'POST' && url.includes('uploadType=resumable')) {
+      total.v = Number(h['x-upload-content-length']);
+      if (opts.initStatus) return { ok: false, status: opts.initStatus, json: async () => ({ error: { message: 'Insufficient permissions' } }), headers: { get: () => null } };
+      return { ok: true, status: 200, json: async () => ({}), headers: { get: (k: string) => (k.toLowerCase() === 'location' && !opts.noLocation ? 'https://upload.example/session-1' : null) } };
+    }
+    const cr = h['content-range'] ?? '';
+    if (cr.startsWith('bytes */')) {
+      state.statusChecks++;
+      return { ok: false, status: 308, json: async () => ({}), headers: { get: (k: string) => (k.toLowerCase() === 'range' && state.received > 0 ? `bytes=0-${state.received - 1}` : null) } };
+    }
+    state.chunkCalls++;
+    if (opts.failForever || (opts.failChunk !== undefined && state.chunkCalls === opts.failChunk)) throw new TypeError('network down');
+    const m = /bytes (\d+)-(\d+)\/(\d+)/.exec(cr)!;
+    got.push({ range: cr, length: Number(h['content-length']) });
+    state.received = Number(m[2]) + 1;
+    const done = state.received >= total.v;
+    return { ok: done, status: done ? 200 : 308, json: async () => ({ id: 'DRIVE-FILE-1' }), headers: { get: () => null } };
+  });
+  return { fetchFn, got, state };
+}
+
+const bytes = (n: number) => new Uint8Array(n).map((_, i) => i % 251);
+const reader = (data: Uint8Array) => async (s: number, e: number) => data.slice(s, e);
+
+describe('createGoogleApi resumable upload', () => {
+  it('sends a big file in chunks with the right ranges and returns the Drive id', async () => {
+    const data = bytes(MIB * 2 + 1000);
+    const s = uploadServer();
+    const g = createGoogleApi({ token: async () => 'ya29.token', fetchFn: s.fetchFn });
+    const progress: number[] = [];
+    const id = await g.drive.resumableUpload({ parentId: 'DRAFT', name: 'v-1 Match.mov', mimeType: 'video/quicktime', size: data.length, read: reader(data), chunkSize: MIB, onProgress: (n) => progress.push(n) });
+    expect(id).toBe('DRIVE-FILE-1');
+    expect(s.got.map((c) => c.range)).toEqual([`bytes 0-${MIB - 1}/${data.length}`, `bytes ${MIB}-${MIB * 2 - 1}/${data.length}`, `bytes ${MIB * 2}-${data.length - 1}/${data.length}`]);
+    expect(s.got.map((c) => c.length)).toEqual([MIB, MIB, 1000]);
+    expect(progress).toEqual([MIB, MIB * 2, data.length]);
+  });
+
+  it('opens the session with the file name, folder, type and size', async () => {
+    const data = bytes(1000);
+    const s = uploadServer();
+    const g = createGoogleApi({ token: async () => 'ya29.token', fetchFn: s.fetchFn });
+    await g.drive.resumableUpload({ parentId: 'DRAFT', name: 'v-1 Match.mov', mimeType: 'video/quicktime', size: 1000, read: reader(data) });
+    const [url, init] = (s.fetchFn as unknown as { mock: { calls: [string, { headers: Record<string, string>; body: string }][] } }).mock.calls[0]!;
+    expect(url).toContain('uploadType=resumable');
+    expect(init.headers.Authorization).toBe('Bearer ya29.token');
+    expect(init.headers['x-upload-content-type']).toBe('video/quicktime');
+    expect(init.headers['x-upload-content-length']).toBe('1000');
+    expect(JSON.parse(init.body)).toEqual({ name: 'v-1 Match.mov', parents: ['DRAFT'] });
+  });
+
+  it('asks Google how far it got after a dropped connection, and carries on from there', async () => {
+    const data = bytes(MIB * 3);
+    const s = uploadServer({ failChunk: 2 });
+    const g = createGoogleApi({ token: async () => 't', fetchFn: s.fetchFn, sleep: async () => {} });
+    expect(await g.drive.resumableUpload({ parentId: 'D', name: 'n', mimeType: 'video/mp4', size: data.length, read: reader(data), chunkSize: MIB })).toBe('DRIVE-FILE-1');
+    expect(s.state.statusChecks).toBe(1);
+    expect(s.got.map((c) => c.range.split('/')[0])).toEqual([`bytes 0-${MIB - 1}`, `bytes ${MIB}-${MIB * 2 - 1}`, `bytes ${MIB * 2}-${MIB * 3 - 1}`]);
+  });
+
+  it('gives up with a clear message when the connection keeps failing', async () => {
+    const data = bytes(MIB);
+    const s = uploadServer({ failForever: true });
+    const g = createGoogleApi({ token: async () => 't', fetchFn: s.fetchFn, sleep: async () => {} });
+    await expect(g.drive.resumableUpload({ parentId: 'D', name: 'n', mimeType: 'video/mp4', size: data.length, read: reader(data), chunkSize: MIB })).rejects.toThrow(/upload.*(failed|gave up)/i);
+  });
+
+  it('explains a refusal to open the session, and a missing session address', async () => {
+    const data = bytes(10);
+    const g1 = createGoogleApi({ token: async () => 't', fetchFn: uploadServer({ initStatus: 403 }).fetchFn });
+    await expect(g1.drive.resumableUpload({ parentId: 'D', name: 'n', mimeType: 'video/mp4', size: 10, read: reader(data) })).rejects.toThrow('Google 403: Insufficient permissions');
+    const g2 = createGoogleApi({ token: async () => 't', fetchFn: uploadServer({ noLocation: true }).fetchFn });
+    await expect(g2.drive.resumableUpload({ parentId: 'D', name: 'n', mimeType: 'video/mp4', size: 10, read: reader(data) })).rejects.toThrow(/upload session/i);
+  });
+});
+
 describe('createGoogleApi', () => {
   it('sends the access token with every request and never puts it in an error', async () => {
     const { api: g, calls } = api({ 'sheets.googleapis.com': { status: 403, body: { error: { message: 'The caller does not have permission' } } } });
