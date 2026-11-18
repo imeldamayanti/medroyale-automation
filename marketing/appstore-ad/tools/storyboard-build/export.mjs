@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 // usage: node export.mjs <out.mp4> [page url, opened with ?still] [duration s]
-const PAGE = process.argv[3] || 'file:///Users/imelda/Documents/MedRoyale/videos/medroyale-appstore-preview/storyboard-appstore/ad-v3.html?still';
+const PAGE = process.argv[3] || 'file:///Users/imelda/Documents/MedRoyale/web-editor/marketing/appstore-preview/storyboard-appstore/ad-v3.html?still';
 const OUT = process.argv[2];
 const FPS = 30, DUR = +(process.argv[4] || 26.9), W = 1920, H = 1280;
 const CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
