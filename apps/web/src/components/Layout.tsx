@@ -34,14 +34,13 @@ function greeting(d = new Date()): string {
 }
 
 function crumbsFor(path: string, title: string | null): Crumb[] {
-  const home: Crumb = { label: 'Home', to: '/' };
-  if (path === '/plan') return [home, { label: 'Weekly plan', icon: 'doc' }];
-  if (path === '/calendar') return [home, { label: 'Calendar', icon: 'calendar' }];
-  if (path === '/recap') return [home, { label: 'Recap', icon: 'chart' }];
-  if (path === '/styles') return [home, { label: 'Styles', icon: 'palette' }];
-  if (path === '/videos/new') return [home, { label: 'Board', to: '/' }, { label: 'Drop video', icon: 'video' }];
-  if (path.startsWith('/videos/')) return [home, { label: 'Board', to: '/' }, { label: title ?? 'Video', icon: 'video' }];
-  return [home, { label: 'Board', icon: 'board' }];
+  if (path === '/plan') return [{ label: 'Weekly plan', icon: 'doc' }];
+  if (path === '/calendar') return [{ label: 'Calendar', icon: 'calendar' }];
+  if (path === '/recap') return [{ label: 'Recap', icon: 'chart' }];
+  if (path === '/styles') return [{ label: 'Styles', icon: 'palette' }];
+  if (path === '/videos/new') return [{ label: 'Board', to: '/' }, { label: 'Drop video', icon: 'video' }];
+  if (path.startsWith('/videos/')) return [{ label: 'Board', to: '/' }, { label: title ?? 'Video', icon: 'video' }];
+  return [{ label: 'Board', icon: 'board' }];
 }
 
 function readCollapsed(): boolean {

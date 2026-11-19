@@ -1,4 +1,4 @@
-import { stepForStatus, type Video, type VideoStatus } from '@mr/contracts';
+import type { Video, VideoStatus } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, EmptyState, Icon, StatusPill, SummaryCard, type IconName } from '../components/ui';
@@ -6,6 +6,7 @@ import { GoogleCard } from '../components/GoogleCard';
 import { VideoCover } from '../components/VideoCover';
 import { useData } from '../data/DataProvider';
 import { postTimeLines } from '../lib/time';
+import { videoHref } from '../lib/videoHref';
 
 export const BOARD_COLUMNS: { name: string; statuses: VideoStatus[] }[] = [
   { name: 'Needs hook', statuses: ['hook_pending'] },
@@ -17,16 +18,11 @@ export const BOARD_COLUMNS: { name: string; statuses: VideoStatus[] }[] = [
 
 const COLUMN_ICON: Record<string, IconName> = { 'Needs hook': 'clock', 'Needs approval': 'edit', Editing: 'scissors', Scheduled: 'calendar', Posted: 'send' };
 
-function hrefFor(v: Video): string {
-  const step = stepForStatus(v.status);
-  return step === 'done' ? `/videos/${v.videoId}/schedule` : `/videos/${v.videoId}/${step}`;
-}
-
 function ReelCard({ v }: { v: Video }) {
   const t = postTimeLines(v.postAtUk);
   const [uk, wita] = t.times.split(' · ');
   return (
-    <Link to={hrefFor(v)} className="vc">
+    <Link to={videoHref(v)} className="vc">
       <span className="pl">{v.episode}</span>
       <VideoCover video={v} />
       <span className="hk">{v.hookText || 'No hook yet'}</span>

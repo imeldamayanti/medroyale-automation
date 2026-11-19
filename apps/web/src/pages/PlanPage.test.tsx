@@ -99,6 +99,27 @@ describe('PlanPage', () => {
     await waitFor(async () => expect(await rowOf(2)).toHaveAccessibleName('Rank 2, Draft'));
   });
 
+  it('opens the video when a locked row is clicked anywhere, but not when its own buttons are used', async () => {
+    renderPlan();
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve rank 1' }));
+    const row = await rowOf(1);
+    await waitFor(() => expect(row).toHaveAccessibleName('Rank 1, Approved'));
+    // The title is a real link to the video, so the row is reachable by keyboard too.
+    expect(within(row).getAllByRole('link').some((a) => a.getAttribute('href')?.startsWith('/videos/'))).toBe(true);
+    // Unlock is a button inside the row: it unlocks and stays on the page.
+    fireEvent.click(within(row).getByRole('button', { name: 'Unlock rank 1' }));
+    await waitFor(() => expect(row).toHaveAccessibleName('Rank 1, Draft'));
+    expect(screen.queryByText('Editor open')).not.toBeInTheDocument();
+    // A draft row that was never saved has no video yet, so clicking it does nothing.
+    fireEvent.click(within(await rowOf(2)).getAllByRole('cell')[1]!);
+    expect(screen.queryByText('Editor open')).not.toBeInTheDocument();
+    // Approve rank 1 again, then click a plain cell of the locked row: it opens the video.
+    fireEvent.click(screen.getByRole('button', { name: 'Approve rank 1' }));
+    await waitFor(() => expect(row).toHaveAccessibleName('Rank 1, Approved'));
+    fireEvent.click(within(row).getAllByRole('cell')[1]!);
+    expect(await screen.findByText('Editor open')).toBeInTheDocument();
+  });
+
   it('opens the hook in the editor, saving the row as a trial reel first', async () => {
     const { data } = renderPlan();
     fireEvent.click(await hookButton(3));

@@ -17,7 +17,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
                   <span>{c.label}</span>
                 </span>
               ) : (
-                <Link to={c.to ?? '/'}>{i === 0 && <Icon name="home" size={18} />}<span>{c.label}</span></Link>
+                <Link to={c.to ?? '/'}><span>{c.label}</span></Link>
               )}
               {!last && <Icon name="chevron-right" size={16} className="sepi" />}
             </li>

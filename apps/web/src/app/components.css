@@ -146,9 +146,9 @@ button.sum:hover { border-color: var(--n300); }
 .main-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .hdr { display: flex; flex-direction: column; gap: 16px; }
 .hdr-slot:empty { display: none; }
-/* A page filled the header slot: pin the whole header to the top while the page scrolls. */
-.hdr:has(.hdr-slot:not(:empty)) { position: sticky; top: 0; z-index: 20; background: var(--n25); margin-top: -28px; padding: 28px 0 16px; border-bottom: 1px solid var(--line); }
-@media (max-width: 760px) { .hdr:has(.hdr-slot:not(:empty)) { margin-top: -20px; padding-top: 20px; } }
+/* The header (greeting, breadcrumb and any page head row) stays pinned to the top while the page scrolls. */
+.hdr { position: sticky; top: 0; z-index: 20; background: var(--n25); margin-top: -28px; padding: 28px 0 16px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .hdr { margin-top: -20px; padding-top: 20px; } }
 .refresh-err { color: var(--bad-ink); }
 .sync-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .sync-row > p { margin: 0; }
@@ -310,3 +310,8 @@ button.sum:hover { border-color: var(--n300); }
 
 /* Weekly plan rows: an approved row is locked and dimmed except its actions. */
 .plan-locked > td:not(:last-child) { opacity: 0.6; }
+/* A row with a video opens it on click; the title is the keyboard-reachable link. */
+.plan-open { cursor: pointer; }
+.plan-open:hover > td:not(:last-child) { opacity: 1; }
+.plan-title-link { color: inherit; text-decoration: none; }
+.plan-open:hover .plan-title-link { text-decoration: underline; }

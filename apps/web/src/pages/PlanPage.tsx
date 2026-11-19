@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { Video } from '@mr/contracts';
 import { Banner, Button, Card, EmptyState, Icon, InfoTip, StatusChip, SummaryCard, type IconName, type Tone } from '../components/ui';
 import type { PlanLoad } from '../data/planApi';
@@ -12,6 +12,7 @@ import { addDays, baseTitle, makePick, pickWeek, SLOTS, weekStartOf, type Pick, 
 import type { Assignment, SourceReel } from '../features/plan/types';
 import { compact } from '../lib/format';
 import { postTimeLines, weekRange } from '../lib/time';
+import { videoHref } from '../lib/videoHref';
 
 const TIER: Record<Tier, { tone: Tone; icon: IconName; says: string }> = {
   Top: { tone: 'success', icon: 'check', says: 'One of the reels with the most views that can be picked: a proven performer.' },
@@ -292,8 +293,16 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                     const lines = postTimeLines(pick.post);
                     const rowBusy = busy === pick.rank;
                     const canSwap = !locked && nextReel(r) !== null;
+                    // A row that already has a video opens that video (details, MP4 download) when clicked anywhere.
+                    const href = video ? videoHref(video) : null;
+                    const classes = [locked ? 'plan-locked' : '', href ? 'plan-open' : ''].filter(Boolean).join(' ') || undefined;
                     return (
-                      <tr key={pick.rank} className={locked ? 'plan-locked' : undefined} aria-label={`Rank ${pick.rank}, ${ph.label}`}>
+                      <tr
+                        key={pick.rank}
+                        className={classes}
+                        aria-label={`Rank ${pick.rank}, ${ph.label}`}
+                        onClick={href ? (e) => { if (!(e.target as HTMLElement).closest('a, button')) nav(href); } : undefined}
+                      >
                         <td><Thumb key={pick.reel.id} reel={pick.reel} /></td>
                         <td>
                           <div className="b6 small">{lines.date}</div>
@@ -306,7 +315,11 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                               <StatusChip tone={t.tone} icon={t.icon}>{pick.tier}</StatusChip>
                               <InfoTip term={pick.tier}>{t.says}</InfoTip>
                             </div>
-                            <span className="small b6 plan-title">{baseTitle(pick.reel)}</span>
+                            {href ? (
+                              <Link to={href} className="small b6 plan-title plan-title-link">{baseTitle(pick.reel)}</Link>
+                            ) : (
+                              <span className="small b6 plan-title">{baseTitle(pick.reel)}</span>
+                            )}
                             <span className="cap muted plan-code">
                               {pick.reel.permalink ? <a href={pick.reel.permalink} target="_blank" rel="noreferrer">{pick.reel.code || 'Open on Instagram'}</a> : pick.reel.code}
                               {pick.lastUsedByPlan ? ` · last used ${pick.lastUsedByPlan}` : ''}
