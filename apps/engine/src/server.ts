@@ -10,6 +10,7 @@ import { exportFile, exportReel, exportTrial, readExportStatus, renderStill, sti
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
+import { armWeek } from './autoPost';
 import { IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
 import { createIgPublisher } from './igPublish';
 import { createIgSync } from './igSync';
@@ -232,7 +233,20 @@ const server = http.createServer(async (req, res) => {
 
     // GET /api/instagram/post-status → { mode, lastTickAt, decisions }: what auto-post did, or would do, on its last pass.
     if (req.method === 'GET' && url.pathname === '/api/instagram/post-status') {
-      return json(res, 200, igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' });
+      const armed = (await store.list())
+        .map((s) => s.video)
+        .filter((v) => v.autoPost && !v.igMediaId && v.status !== 'posted' && v.status !== 'measured')
+        .sort((a, b) => a.postAtUk.localeCompare(b.postAtUk))
+        .map((v) => ({ videoId: v.videoId, hook: v.hookText, postAtUk: v.postAtUk, status: v.status }));
+      return json(res, 200, { ...(igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' }), armed });
+    }
+
+    // POST /api/instagram/arm { on } → "Upload otomatis": arm (or disarm) this UK week's approved videos; each is then posted at its post time.
+    if (req.method === 'POST' && url.pathname === '/api/instagram/arm') {
+      if (!igPublisher) return json(res, 503, { error: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env. Add it and restart the engine.' });
+      const result = await armWeek({ store, now: new Date(), maxLateMs: IG_MAX_LATE_HOURS * 3600_000, on: (await readJson(req)).on !== false });
+      void igPublisher.tick().catch(() => undefined);
+      return json(res, 200, result);
     }
 
     // POST /api/hooks/rewrite { context, current?, instruction?, used?, n? } → { hooks: [{ text, reason }] } (Claude, ~10-30 s)

@@ -9,7 +9,7 @@ const NOW = new Date('2026-11-19T18:05:00.000Z');
 const video = (over: Partial<Video> = {}): Video => ({
   videoId: 't-1', createdAt: '2026-11-17T10:00:00.000Z', createdBy: 'imelda', episode: 'Round of 16', styleId: 'blue',
   status: 'ready', hookText: 'Nothing to lose.', hookSource: 'manual', caption: 'Round of 16 starts now.',
-  postAtUk: '2026-11-19T18:00:00.000Z', trialStrategy: 'MANUAL', finalDriveId: 'drive-1', scheduleApprovedBy: 'imelda', ...over,
+  postAtUk: '2026-11-19T18:00:00.000Z', trialStrategy: 'MANUAL', finalDriveId: 'drive-1', scheduleApprovedBy: 'imelda', autoPost: true, ...over,
 });
 
 function memoryStore(...videos: Video[]): VideoStore & { all: () => Video[] } {
@@ -56,6 +56,10 @@ describe('decide', () => {
   it('waits for a video whose time is in the future', () => expect(decide(video({ postAtUk: '2026-11-19T19:00:00.000Z' }), NOW, H3)).toBe('waiting'));
   it('does not post a video that is hours late: it would land at the wrong time', () => expect(decide(video({ postAtUk: '2026-11-17T18:00:00.000Z' }), NOW, H3)).toBe('late'));
   it('never posts a video nobody approved', () => expect(decide(video({ scheduleApprovedBy: undefined }), NOW, H3)).toBe('not-approved'));
+  it('never posts a video that "Upload otomatis" was not pressed for', () => {
+    expect(decide(video({ autoPost: undefined }), NOW, H3)).toBe('not-armed');
+    expect(decide(video({ autoPost: false }), NOW, H3)).toBe('not-armed');
+  });
   it('ignores anything that is not ready, or is already on Instagram', () => {
     expect(decide(video({ status: 'scheduled' }), NOW, H3)).toBe('skip');
     expect(decide(video({ status: 'posted' }), NOW, H3)).toBe('skip');

@@ -55,6 +55,8 @@ export const VideoSchema = z.object({
   igMediaId: z.string().optional(),
   permalink: z.string().optional(),
   error: z.string().optional(),
+  /** "Upload otomatis" was pressed for this video: auto-post may post it at its post time. Off (or missing) = it never posts by itself. */
+  autoPost: z.boolean().optional(),
   edl: EdlSchema.optional(),
   /** Id of the raw upload in the local AI engine (apps/engine). */
   engineId: z.string().optional(),

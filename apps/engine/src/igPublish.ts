@@ -18,18 +18,20 @@ import type { VideoStore } from './store';
 const IG = 'https://graph.instagram.com/v21.0';
 
 export type PublishMode = 'off' | 'dry-run' | 'live';
-export type Verdict = 'post' | 'waiting' | 'late' | 'not-approved' | 'skip';
+export type Verdict = 'post' | 'waiting' | 'late' | 'not-approved' | 'not-armed' | 'skip';
 export type Decision = {
   videoId: string;
   hook: string;
   postAtUk: string;
-  action: 'would-post' | 'posted' | 'waiting' | 'late' | 'not-approved' | 'no-file' | 'failed';
+  action: 'would-post' | 'posted' | 'waiting' | 'late' | 'not-approved' | 'not-armed' | 'no-file' | 'failed';
   detail?: string;
 };
 
 export function decide(v: Video, now: Date, maxLateMs: number): Verdict {
   if (v.status !== 'ready' || v.igMediaId) return 'skip';
   if (!v.scheduleApprovedBy) return 'not-approved';
+  // Posting is opt-in per video: "Upload otomatis" sets autoPost. Without it nothing posts by itself.
+  if (!v.autoPost) return 'not-armed';
   const at = Date.parse(v.postAtUk);
   if (Number.isNaN(at) || now.getTime() < at) return 'waiting';
   return now.getTime() - at > maxLateMs ? 'late' : 'post';

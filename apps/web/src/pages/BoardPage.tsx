@@ -2,6 +2,7 @@ import type { Video, VideoStatus } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, EmptyState, Icon, StatusPill, SummaryCard, type IconName } from '../components/ui';
+import { AutoPostButton } from '../components/AutoPostButton';
 import { GoogleCard } from '../components/GoogleCard';
 import { VideoCover } from '../components/VideoCover';
 import { useData } from '../data/DataProvider';
@@ -91,6 +92,7 @@ export function BoardPage() {
                     <h3 id={`col-${col.name}`}>{col.name}</h3>
                     <span className="cnt-chip">{items.length}</span>
                   </div>
+                  {col.name === 'Scheduled' && <AutoPostButton />}
                   <div className="col-b">
                     {items.length === 0 && <EmptyState>No reels here.</EmptyState>}
                     {items.map((v) => <ReelCard key={v.videoId} v={v} />)}
