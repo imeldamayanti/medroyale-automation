@@ -166,3 +166,40 @@ describe('reels and weeks from the real numbers', () => {
     expect(hooks).not.toContain('Draft only.');
   });
 });
+
+describe('LiveDataSource trial reels (from the Weekly plan)', () => {
+  const input = {
+    trial: { weekStart: '2026-11-16', rank: 1, reelId: 'ig1', reelCode: 'ABC', tier: 'Top' as const, why: 'Top.' },
+    episode: 'Round of 16: Match 8',
+    postAtUk: '2026-11-17T18:00:00.000Z',
+    hooks: [{ text: 'Round of 16. No second chances.', reason: 'draft' }, { text: 'F3 vs F3. One goes home.', reason: 'draft' }],
+    poster: '/api/thumb/ig1?code=ABC',
+  };
+
+  it('saves a trial with the first draft as its hook and the drafts as suggestions, and keeps it after a refresh', async () => {
+    const mem = memory();
+    const ds = await LiveDataSource.create(mem.backend, NOW);
+    const v = await ds.createTrialVideo({ ...input, by: 'imelda' });
+    expect(v).toMatchObject({ status: 'hook_pending', hookText: 'Round of 16. No second chances.', trial: { reelCode: 'ABC' } });
+    const again = await LiveDataSource.create(mem.backend, NOW);
+    expect((await again.getVideo(v.videoId))?.trial?.rank).toBe(1);
+    expect((await again.getHookSuggestions(v.videoId)).map((h) => h.text)).toEqual(input.hooks.map((h) => h.text));
+  });
+
+  it('approving the hook goes straight to the schedule step', async () => {
+    const ds = await LiveDataSource.create(memory().backend, NOW);
+    const v = await ds.createTrialVideo({ ...input, by: 'imelda' });
+    expect((await ds.approve(v.videoId, 'imelda', 'hook_pending')).status).toBe('schedule_pending');
+  });
+
+  it('swaps the reel while the hook waits, and refuses once the hook is approved', async () => {
+    const ds = await LiveDataSource.create(memory().backend, NOW);
+    const v = await ds.createTrialVideo({ ...input, by: 'imelda' });
+    const other = { ...input, trial: { ...input.trial, reelId: 'ig2', reelCode: 'XYZ' }, hooks: [{ text: 'Quarter-final. No mercy.', reason: 'draft' }] };
+    const swapped = await ds.retargetTrial(v.videoId, other);
+    expect(swapped).toMatchObject({ hookText: 'Quarter-final. No mercy.', trial: { reelCode: 'XYZ' } });
+    expect((await ds.getHookSuggestions(v.videoId)).map((h) => h.text)).toEqual(['Quarter-final. No mercy.']);
+    await ds.approve(v.videoId, 'imelda', 'hook_pending');
+    await expect(ds.retargetTrial(v.videoId, input)).rejects.toThrow(/approved/);
+  });
+});

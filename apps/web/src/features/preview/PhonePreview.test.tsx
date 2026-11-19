@@ -19,11 +19,11 @@ describe('PhonePreview', () => {
     expect(screen.getByTestId('score-right')).toHaveTextContent('0');
   });
 
-  it('puts a wrong answer in red on the speaker side', () => {
+  it('shows a wrong answer in red, centred like every subtitle', () => {
     render(<PhonePreview edl={fixtureEdl} styleId="black" time={21} />);
     const answer = screen.getByText('Valproate');
     expect(answer).toHaveAttribute('data-verdict', 'wrong');
-    expect(answer).toHaveAttribute('data-place', 'right');
+    expect(answer).toHaveAttribute('data-place', 'center');
   });
 });
 
@@ -118,5 +118,25 @@ describe('PhonePreview names and scores', () => {
     render(<PhonePreview edl={{ ...fixtureEdl, players: { left: 'Dr Nikita', right: 'Dr Adesa' } }} styleId="black" time={13} />);
     expect(screen.getByTestId('name-left').querySelectorAll('[data-line]')).toHaveLength(1);
     expect(screen.getByTestId('player-left').children).toHaveLength(2);
+  });
+});
+
+describe('PhonePreview subtitles are centred', () => {
+  it.each(['blue', 'black'] as const)('%s: speech and question sit in the middle of the frame, even where Instagram covers them', (id) => {
+    render(<PhonePreview edl={fixtureEdl} styleId={id} time={13} />);
+    expect(screen.getByTestId('speech').style.left).toBe('50%');
+    const { rerender } = render(<PhonePreview edl={fixtureEdl} styleId={id} time={6} />);
+    const box = screen.getAllByTestId('question')[0]!.parentElement!;
+    expect(box.style.left).toBe(box.style.right);
+    rerender(<></>);
+  });
+});
+
+describe('PhonePreview outlines', () => {
+  it('draw the outline as a round ring of shadows, because a text stroke grows sharp spikes on corners like the 3 and the R', () => {
+    render(<PhonePreview edl={fixtureEdl} styleId="blue" time={13} />);
+    const score = screen.getByTestId('score-left').querySelector('span')!;
+    expect((score.style.textShadow.match(/cqw/g) ?? []).length).toBeGreaterThanOrEqual(48);
+    expect(score.style.getPropertyValue('-webkit-text-stroke')).toBe('');
   });
 });

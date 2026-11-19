@@ -12,6 +12,26 @@ export type StyleId = z.infer<typeof StyleIdSchema>;
 export const UserIdSchema = z.enum(['imelda', 'aamir']);
 export type UserId = z.infer<typeof UserIdSchema>;
 
+/**
+ * A trial reel: a Full reel already on Instagram, posted again with a new hook. It comes from the Weekly plan,
+ * so it has no raw upload, no first frame and no edit: only the hook and the schedule are approved.
+ */
+export const TrialSchema = z.object({
+  /** UK Monday of the plan week. */
+  weekStart: z.string(),
+  /** Slot in the week, 1 to 4. */
+  rank: z.number().int().min(1).max(8),
+  /** ig_media_id of the reel being reused. */
+  reelId: z.string(),
+  /** Code in its Instagram link (/reel/<code>/). */
+  reelCode: z.string(),
+  permalink: z.string().optional(),
+  tier: z.enum(['Top', 'Mid', 'Weak']),
+  /** Why the plan picked it, in plain words. */
+  why: z.string(),
+});
+export type Trial = z.infer<typeof TrialSchema>;
+
 export const VideoSchema = z.object({
   videoId: z.string(),
   createdAt: z.string(),
@@ -42,6 +62,8 @@ export const VideoSchema = z.object({
   corrections: z.array(z.object({ heard: z.string(), fixed: z.string(), at: z.number() })).optional(),
   /** What the speech-to-text heard (raw, before AI corrections), for the editor to read. */
   transcript: z.array(z.object({ start: z.number(), end: z.number(), text: z.string() })).optional(),
+  /** Set when this is a trial reel from the Weekly plan (see TrialSchema). */
+  trial: TrialSchema.optional(),
   /** Prototype only: local sample media. */
   src: z.string().optional(),
   poster: z.string().optional(),
@@ -62,6 +84,14 @@ export type HookSuggestion = z.infer<typeof HookSuggestionSchema>;
 
 export const WIZARD_STEPS = ['upload', 'hook', 'first-frame', 'edit', 'schedule'] as const;
 export type WizardStep = (typeof WIZARD_STEPS)[number];
+
+/** Trial reels reuse a finished reel: only the hook and the schedule. */
+export const TRIAL_STEPS = ['hook', 'schedule'] as const satisfies readonly WizardStep[];
+
+/** The wizard steps this video goes through, in order. */
+export function stepsFor(v: Pick<Video, 'trial'>): readonly WizardStep[] {
+  return v.trial ? TRIAL_STEPS : WIZARD_STEPS;
+}
 
 export function stepForStatus(s: VideoStatus): WizardStep | 'done' {
   switch (s) {
@@ -96,7 +126,7 @@ const NEXT: Partial<Record<VideoStatus, VideoStatus>> = {
  */
 export function advance(v: Video, by: UserId, expected?: VideoStatus): Video {
   if (expected && v.status !== expected) throw new Error(`Stale approval: video is "${v.status}", not "${expected}"`);
-  const next = NEXT[v.status];
+  const next = v.trial && v.status === 'hook_pending' ? 'schedule_pending' : NEXT[v.status];
   if (!next) throw new Error(`Cannot approve a video in status "${v.status}"`);
   const out: Video = { ...v, status: next };
   if (v.status === 'editing' || v.status === 'edit_pending') out.editApprovedBy = by;
@@ -112,5 +142,13 @@ export function revise(v: Video, stage: 'hook'): Video {
   return stage === 'hook' ? { ...v, status: 'hook_pending' } : v;
 }
 
-/** Fields a screen may edit freely. Status and approvers only change through advance/revise. */
+/**
+ * Plan step 7 (T18): a scheduled video is `ready` to post once its final MP4 is on Drive (`finalDriveId`).
+ * Set by the engine when the upload finishes; any other status is left as it is.
+ */
+export function markReady(v: Video): Video {
+  return v.status === 'scheduled' && v.finalDriveId ? { ...v, status: 'ready' } : v;
+}
+
+/** Fields a screen may edit freely. Status and approvers only change through advance/revise/markReady. */
 export type VideoPatch = Partial<Omit<Video, 'videoId' | 'status' | 'editApprovedBy' | 'scheduleApprovedBy'>>;

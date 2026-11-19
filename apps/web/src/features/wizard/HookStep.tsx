@@ -1,7 +1,9 @@
-import { findHookConflict, firstFrameTime, hookWordCount, MAX_HOOK_WORDS, type HookSuggestion } from '@mr/contracts';
+import { findHookConflict, firstFrameTime, hookWordCount, MAX_HOOK_WORDS, screenHooks, type HookSuggestion } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Banner, Button, Card, CardHeader, Icon, StatusChip } from '../../components/ui';
 import { useData } from '../../data/DataProvider';
+import { rewriteHooks } from '../../data/hookApi';
+import { VideoCover } from '../../components/VideoCover';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
 import { PLAYER_W, type StepProps } from './types';
@@ -18,10 +20,30 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
     data.postedHooks().then(setPosted);
   }, [data, video.videoId]);
 
+  // Claude rewrites: kept on screen until the page is left; picking one fills the hook like any suggestion.
+  const [instruction, setInstruction] = useState('');
+  const [written, setWritten] = useState<{ text: string; reason: string; problem: string | null }[]>([]);
+  const [writing, setWriting] = useState(false);
+  const [writeError, setWriteError] = useState<string | null>(null);
+  const context = [video.episode, video.trial?.why, video.contextSummary].filter(Boolean).join('\n');
+  const rewrite = async () => {
+    setWriting(true);
+    setWriteError(null);
+    try {
+      const used = posted ?? [];
+      const hooks = await rewriteHooks({ context, current: text, instruction, used, n: 3 });
+      setWritten(screenHooks(hooks, used));
+    } catch (e) {
+      setWriteError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setWriting(false);
+    }
+  };
+
   const conflict = text.trim() && posted ? findHookConflict(text, posted) : null;
   const words = hookWordCount(text);
   const tooLong = words > MAX_HOOK_WORDS;
-  const fromAi = suggestions.some((s) => s.text === text);
+  const fromAi = suggestions.some((s) => s.text === text) || written.some((w) => w.text === text);
 
   const { approve, busy, error } = useApprove(video, onDone);
   const onApprove = () =>
@@ -40,7 +62,18 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
           </div>
         </Card>
       )}
-      <div className="wiz-main" style={preview ? undefined : { gridColumn: '1 / -1', maxWidth: 860 }}>
+      {!preview && video.trial && (
+        <Card className="pcard">
+          <div style={{ width: 220 }}><VideoCover video={video} /></div>
+          <div className="stack" style={{ gap: 4, width: '100%' }}>
+            <span className="label">Trial reel · {video.trial.tier}</span>
+            <span className="cap muted">
+              Reuses {video.trial.permalink ? <a href={video.trial.permalink} target="_blank" rel="noreferrer">{video.trial.reelCode}</a> : video.trial.reelCode}. Only the hook changes.
+            </span>
+          </div>
+        </Card>
+      )}
+      <div className="wiz-main" style={preview || video.trial ? undefined : { gridColumn: '1 / -1', maxWidth: 860 }}>
         <h2 className="sr-only">Pick the hook</h2>
         {(video.contextSummary || video.transcript?.length) && (
           <Card>
@@ -75,6 +108,36 @@ export function HookStep({ video, readOnly, onDone }: StepProps) {
             </button>
           ))}
         </Card>
+        {video.trial && (
+          <Card>
+            <CardHeader title="Why this reel" right={<StatusChip tone="info" icon="spark">Weekly plan</StatusChip>} />
+            <p className="small">{video.trial.why}</p>
+          </Card>
+        )}
+        {!readOnly && (
+          <Card>
+            <CardHeader title="Rewrite with Claude" right={<span className="cap muted">Takes 10 to 30 seconds</span>} />
+            <div className="field-wrap">
+              <label htmlFor="hook-instruction">What should change? (optional)</label>
+              <input id="hook-instruction" className="field" value={instruction} onChange={(e) => setInstruction(e.target.value)} placeholder="e.g. more tension, open with F3 vs F3" />
+            </div>
+            <div className="row">
+              <Button variant="secondary" onClick={rewrite} loading={writing} disabled={!posted} icon={<Icon name="spark" />}>Rewrite with Claude</Button>
+            </div>
+            {writeError && <Banner tone="error" role="alert">{writeError}</Banner>}
+            {written.map((w, i) => (
+              <button key={`${i}-${w.text}`} type="button" className="hkc" aria-pressed={text === w.text} onClick={() => setText(w.text)}>
+                <span className="row sb">
+                  <StatusChip tone="info" icon="spark">Claude {i + 1}</StatusChip>
+                  <span className="cap muted">{hookWordCount(w.text)} words</span>
+                </span>
+                <span className="q">{w.text}</span>
+                <span className="small muted">{w.reason}</span>
+                {w.problem && <span className="ev" style={{ color: 'var(--warn-ink)', background: 'var(--warn-bg)' }}><Icon name="alert" size={14} style={{ verticalAlign: -2 }} /> {w.problem}</span>}
+              </button>
+            ))}
+          </Card>
+        )}
         <Card>
           <CardHeader title="Your own hook" right={<span className="cap muted tn">{words} / {MAX_HOOK_WORDS} words</span>} />
           <div className="field-wrap">

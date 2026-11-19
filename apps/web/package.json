@@ -13,6 +13,7 @@
     "@fontsource/inter": "^5.3.0",
     "@fontsource/montserrat": "^5.3.0",
     "@mr/contracts": "workspace:*",
+    "@mr/overlay": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5",

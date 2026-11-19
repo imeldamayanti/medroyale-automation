@@ -30,7 +30,9 @@ import { postTimeLines, weekRange } from './time';
 describe('weekRange', () => {
   it('writes Monday to Sunday as one range', () => {
     expect(weekRange('2026-11-09')).toBe('9 – 15 Nov 2026');
-    expect(weekRange('2026-11-30')).toBe('30 – 6 Dec 2026');
+    expect(weekRange('2026-11-30')).toBe('30 Nov – 6 Dec 2026');
+    expect(weekRange('2026-10-26')).toBe('26 Oct – 1 Nov 2026');
+    expect(weekRange('2026-12-28')).toBe('28 Dec 2026 – 3 Jan 2027');
   });
   it('returns the input when it is not a date', () => expect(weekRange('soon')).toBe('soon'));
 });

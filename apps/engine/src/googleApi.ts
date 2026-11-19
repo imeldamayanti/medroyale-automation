@@ -77,6 +77,10 @@ export function createGoogleApi(o: GoogleApiOptions) {
       async find(parentId: string, name: string): Promise<DriveFile | null> {
         return (await listFiles(`'${q(parentId)}' in parents and name = '${q(name)}' and trashed = false`))[0] ?? null;
       },
+      /** Move a file to the Drive trash. Never a permanent delete: Drive keeps trashed files for 30 days. */
+      async trash(fileId: string): Promise<void> {
+        await call(`${DRIVE}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+      },
       list(parentId: string): Promise<DriveFile[]> {
         return listFiles(`'${q(parentId)}' in parents and trashed = false`);
       },

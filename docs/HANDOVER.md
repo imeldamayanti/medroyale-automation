@@ -15,7 +15,7 @@ The end goal is a reel rendered to MP4, saved to the office Google Drive and aut
 
 ## Current state (all local, nothing hosted)
 
-Everything runs on Imelda's Mac. The repo has **no remote yet**: Imelda will send a GitHub repo. To continue on another machine, copy the whole `web-editor/` folder (including `.git`) or push it once a remote exists.
+Everything runs on Imelda's Mac. The repo is on GitHub (see Links below); clone it on another machine.
 
 The branches are stacked; each one builds on the previous, and none is merged:
 
@@ -91,12 +91,11 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 - **Accounts.** GitHub, Cloudflare, Google Cloud (project "Imperium"), the Meta app and the Claude seat are on Imelda's accounts. The Sheet and Drive files are on the office account.
 - **Claude.** Imelda wants her Claude subscription, not a paid API key. Anthropic's terms say a hosted service used by others should use an API key; this risk is in plan §9.1. Locally on her own Mac via Claude Code it is her personal use.
 - **Styles.** Two styles, **Blue** (reference reel DVV3D81DHUB) and **Black** (DV1bJFyjDOt), white Montserrat with an outline.
-  - Speech sits on the speaker's side.
-  - A **correct answer is green `#00F820`, centred**.
-  - A wrong answer is red on the speaker's side.
+  - **All subtitles (speech and question) are centred** and sit low (question 68.2%, speech ~80%), even under Instagram's UI (Imelda, 2026-11-10).
+  - A **correct answer is green `#00F820`**; a wrong answer is red.
   - Questions are numbered.
   - Names and scores sit above the players.
-  - All of it stays inside the exact **Instagram safe zone**: 250 px top, 420 px bottom, 70 px left, 55 px right down to y = 1110 px, then 193 px. `safeZone.test.ts` enforces this.
+  - Names, scores and the hook stay inside the exact **Instagram safe zone**: 250 px top, 420 px bottom, 70 px left, 55 px right down to y = 1110 px, then 193 px. `safeZone.test.ts` enforces this.
 - **Hooks.** The AI must understand the video first (transcript and summary shown on the hook step), and ideas must build on past hooks with their views/retention. The rule that works: rank contrast + a teasing statement, at most 8 words, no question, score, spoiler or bare names. Never repeat a posted hook.
 
 ## Verified facts
@@ -118,12 +117,12 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 
 ## Links from Imelda (2026-11-10)
 
-- GitHub repo (empty when checked, no remote added yet): https://github.com/imeldamayanti/medroyale-automation.git
+- GitHub repo (private, `origin`; all 5 branches pushed 2026-11-10): https://github.com/imeldamayanti/medroyale-automation.git
 - Office Drive folder: https://drive.google.com/drive/folders/1YyH_fsbzNn6yhaKGLkVLc_Cxl1WNvVA9?usp=sharing (the service account must be added as a member before T09 can write to it)
+- New Google Sheet (office account, the database from plan §6; tabs are not created yet, that is T09): https://docs.google.com/spreadsheets/d/1Djz8fDXDh_ijjL9-entizxGCcn2BD3_dLKSte3-QF-k/edit?usp=sharing
 
 ## Waiting on Imelda or Aamir
 
-- New Google Sheet link (office account).
 - Question-bank access.
 - Aamir's decision about two posters on one account.
 

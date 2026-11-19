@@ -7,6 +7,7 @@ import { reviseEdit } from '../../data/reviseApi';
 import { AskForChange } from './AskForChange';
 import { blankEdl, fakeEditRun, stepDelay } from './fakeEditRun';
 import { CaptionEditor } from './CaptionEditor';
+import { ExportMp4 } from './ExportMp4';
 import { PLAYER_W, type StepProps } from './types';
 import { useApprove } from './useApprove';
 
@@ -118,6 +119,10 @@ function EditStepInner({ video, readOnly, onDone, source }: StepProps & { source
             <Button onClick={() => approve({ edl: draft })} disabled={running} loading={busy} icon={<Icon name="check" />}>Approve edit</Button>
           </div>
         )}
+        <Card>
+          <CardHeader title="Export" right={<span className="cap muted">The reel as a 1080×1920 MP4</span>} />
+          <ExportMp4 engineId={video.engineId} videoId={video.videoId} finalDriveId={video.finalDriveId} edl={draft} styleId={video.styleId} />
+        </Card>
       </div>
     </div>
   );

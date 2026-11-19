@@ -1,41 +1,67 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { DataProvider } from '../data/DataProvider';
+import { MockDataSource } from '../data/MockDataSource';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanLoad, PlanSource } from '../data/planApi';
 import { PlanSourceProvider } from '../data/planSource';
 import { SAMPLE_PLAN_DATA } from '../features/plan/sample';
-import type { PlanResult, PlanRow } from '../features/plan/types';
 import { PlanPage } from './PlanPage';
 
 function renderPlan(over: { live?: boolean; note?: string | null } = {}) {
-  const write = vi.fn(async (rows: PlanRow[]): Promise<PlanResult[]> => rows.map((r) => ({ rank: r.rank, action: 'created', pageId: `page-${r.rank}` })));
-  const source: PlanSource = { load: async (): Promise<PlanLoad> => ({ data: SAMPLE_PLAN_DATA, live: over.live ?? true, note: over.note ?? null }), write };
+  const source: PlanSource = { load: async (): Promise<PlanLoad> => ({ data: SAMPLE_PLAN_DATA, live: over.live ?? true, note: over.note ?? null }), write: vi.fn() };
+  const data = new MockDataSource({ latencyMs: 0 });
   render(
-    <PlanSourceProvider source={source}>
-      <MemoryRouter>
-        <PlanPage initialWeek="2026-11-16" />
-      </MemoryRouter>
-    </PlanSourceProvider>,
+    <DataProvider source={data} initialUser="imelda">
+      <PlanSourceProvider source={source}>
+        <MemoryRouter initialEntries={['/plan']}>
+          <Routes>
+            <Route path="/plan" element={<PlanPage initialWeek="2026-11-16" />} />
+            <Route path="/videos/:id/:step" element={<p>Editor open</p>} />
+          </Routes>
+        </MemoryRouter>
+      </PlanSourceProvider>
+    </DataProvider>,
   );
-  return { write };
+  return { data };
 }
 
-const hookBox = async (rank: number) => (await screen.findByRole('textbox', { name: `Hook for rank ${rank}` })) as HTMLInputElement;
+const hookButton = (rank: number) => screen.findByRole('button', { name: `Edit hook for rank ${rank}` });
+const rowOf = (rank: number) => screen.findByRole('row', { name: new RegExp(`^Rank ${rank}, `) });
+function renderPlanWith(data: MockDataSource) {
+  const source: PlanSource = { load: async (): Promise<PlanLoad> => ({ data: SAMPLE_PLAN_DATA, live: true, note: null }), write: vi.fn() };
+  render(
+    <DataProvider source={data} initialUser="imelda">
+      <PlanSourceProvider source={source}>
+        <MemoryRouter><PlanPage initialWeek="2026-11-16" /></MemoryRouter>
+      </PlanSourceProvider>
+    </DataProvider>,
+  );
+  return data;
+}
+const trials = async (data: MockDataSource) => (await data.listVideos()).filter((v) => v.trial);
 
 describe('PlanPage', () => {
   it('shows the week, four rows and a passing hook for each', async () => {
     renderPlan();
     expect(await screen.findByText('16 – 22 Nov 2026')).toBeInTheDocument();
-    for (const rank of [1, 2, 3, 4]) expect((await hookBox(rank)).value).not.toBe('');
-    expect(screen.getAllByText('Passes the rules')).toHaveLength(4);
+    // The hook text is not a column: each draft row has a hook that passes the rules (Approve is on) and an Edit hook button.
+    for (const rank of [1, 2, 3, 4]) {
+      expect(await hookButton(rank)).toBeEnabled();
+      expect(screen.getByRole('button', { name: `Approve rank ${rank}` })).toBeEnabled();
+    }
+    expect(screen.queryByText('Passes the rules')).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: /^Hook/ })).not.toBeInTheDocument();
     expect(screen.getAllByText(/^(Top|Mid|Weak)$/).length).toBeGreaterThanOrEqual(4);
     expect(document.body.textContent).not.toMatch(/Bagus|Sedeng|Kurang/);
-    expect(screen.getByRole('button', { name: 'Write to Notion' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Write to Notion' })).not.toBeInTheDocument();
+    for (const rank of [1, 2, 3, 4]) expect(screen.getByRole('button', { name: `Approve rank ${rank}` })).toBeEnabled();
+    expect(screen.getAllByText('Draft')).toHaveLength(4);
   });
 
   it('explains each card and column with an info button, so a new reader knows the terms', async () => {
     renderPlan();
-    for (const term of ['Median views', 'Median 3 s retention', 'Reels that can be picked', 'Numbers synced', 'Post time', 'Video', 'Numbers', 'Hook', 'Ranks on screen', 'Full reels']) {
+    for (const term of ['Median views', 'Median 3 s retention', 'Reels that can be picked', 'Numbers synced', 'Post time', 'Video', 'Numbers', 'Status', 'Full reels']) {
       expect(await screen.findByRole('button', { name: `What is ${term}?` }), term).toBeInTheDocument();
     }
     expect(screen.getAllByRole('button', { name: /^What is (Top|Mid|Weak)\?$/ }).length).toBe(4);
@@ -48,42 +74,58 @@ describe('PlanPage', () => {
     expect(tip.textContent).toMatch(/middle number of views/i);
   });
 
-  it('says it is sample data and blocks writing when Notion is not connected', async () => {
+  it('says it is sample data when Notion is not connected', async () => {
     renderPlan({ live: false, note: 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.' });
     expect(await screen.findByText(/Put NOTION_TOKEN/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Write to Notion' })).toBeDisabled();
   });
 
-  it('explains what is wrong with a hook and blocks writing until it is fixed', async () => {
-    renderPlan();
-    fireEvent.change(await hookBox(1), { target: { value: 'Who wins this one?' } });
-    expect(await screen.findByText(/A question loses/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Write to Notion' })).toBeDisabled();
-    fireEvent.change(await hookBox(1), { target: { value: 'Nobody backs down here.' } });
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Write to Notion' })).toBeEnabled());
+  it('approves a row: it becomes a trial reel on the Board and the row locks', async () => {
+    const { data } = renderPlan();
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve rank 1' }));
+    const row = await rowOf(1);
+    await waitFor(() => expect(row).toHaveAccessibleName('Rank 1, Approved'));
+    expect(within(row).getByText('Locked')).toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: /Generate another video/ })).not.toBeInTheDocument();
+    const [v] = await trials(data);
+    expect(v).toMatchObject({ status: 'schedule_pending', trial: { weekStart: '2026-11-16', rank: 1 } });
+    expect(v!.postAtUk).toMatch(/^2026-11-17T18:00:00/);
+    expect(screen.getByText('1 of 4 approved')).toBeInTheDocument();
   });
 
-  it('leads with the rank contrast once the grades on screen are typed in', async () => {
+  it('unlocks an approved row back to a draft', async () => {
     renderPlan();
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Ranks on screen for rank 1' }), { target: { value: 'F3 vs F3' } });
-    await waitFor(() => expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Hook for rank 1' }).value).toMatch(/^F3 vs F3\. /));
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve rank 2' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Unlock rank 2' }));
+    await waitFor(async () => expect(await rowOf(2)).toHaveAccessibleName('Rank 2, Draft'));
   });
 
-  it('offers another draft', async () => {
-    renderPlan();
-    const before = (await hookBox(2)).value;
-    fireEvent.click(await screen.findByRole('button', { name: 'Another hook for rank 2' }));
-    await waitFor(() => expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Hook for rank 2' }).value).not.toBe(before));
+  it('opens the hook in the editor, saving the row as a trial reel first', async () => {
+    const { data } = renderPlan();
+    fireEvent.click(await hookButton(3));
+    expect(await screen.findByText('Editor open')).toBeInTheDocument();
+    expect((await trials(data))[0]).toMatchObject({ status: 'hook_pending', trial: { rank: 3 } });
   });
 
-  it('swaps the video for another eligible reel and drafts a new hook', async () => {
+  it('generates another video for a draft row: the system picks the next reel that passes the rules', async () => {
     renderPlan();
-    const select = (await screen.findByRole('combobox', { name: 'Video for rank 1' })) as HTMLSelectElement;
-    const before = select.value;
-    const other = [...select.options].map((o) => o.value).find((v) => v !== before)!;
-    fireEvent.change(select, { target: { value: other } });
-    await waitFor(() => expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Video for rank 1' }).value).toBe(other));
-    expect((await hookBox(1)).value).not.toBe('');
+    const row = await rowOf(1);
+    const code = () => within(row).getAllByRole('link').map((l) => l.textContent).join(',');
+    const before = code();
+    fireEvent.click(within(row).getByRole('button', { name: 'Generate another video for rank 1' }));
+    await waitFor(() => expect(code()).not.toBe(before));
+    expect(screen.queryByRole('combobox', { name: 'Video for rank 1' })).not.toBeInTheDocument();
+  });
+
+  it('swaps the reel of a saved draft too, and keeps it saved', async () => {
+    const { data } = renderPlan();
+    fireEvent.click(await hookButton(1));
+    await screen.findByText('Editor open');
+    const [saved] = await trials(data);
+    // Back to the plan with the saved draft: swapping changes the stored trial.
+    cleanup();
+    const again = renderPlanWith(data);
+    fireEvent.click(await screen.findByRole('button', { name: 'Generate another video for rank 1' }));
+    await waitFor(async () => expect((await again.listVideos()).find((v) => v.videoId === saved!.videoId)!.trial!.reelId).not.toBe(saved!.trial!.reelId));
   });
 
   it('shows a picture of each reel in the first column, and says so when there is none', async () => {
@@ -98,66 +140,12 @@ describe('PlanPage', () => {
     expect(screen.getAllByRole('img', { name: /^Frame from reel / })).toHaveLength(3);
   });
 
-  it('jumps to the week of any date you pick', async () => {
+  it('shows only this week: no week tabs, no week navigation', async () => {
     renderPlan();
-    const date = (await screen.findByLabelText('Go to date')) as HTMLInputElement;
-    expect(date.value).toBe('2026-11-16');
-    fireEvent.change(date, { target: { value: '2026-08-05' } }); // a Wednesday
-    expect(await screen.findByText('3 – 9 Aug 2026')).toBeInTheDocument();
-    expect((screen.getByLabelText('Go to date') as HTMLInputElement).value).toBe('2026-08-03');
-  });
-
-  it('judges each week against the reels posted before it, so the medians change with the date', async () => {
-    renderPlan();
-    const card = async () => (await screen.findByTestId('tile-median-views')).textContent;
-    const now = await card();
-    expect(now).toMatch(/reels posted before this week/);
-    fireEvent.change(screen.getByLabelText('Go to date'), { target: { value: '2026-05-01' } });
-    await waitFor(async () => expect(await card()).not.toBe(now));
-  });
-
-  it('moves between weeks', async () => {
-    renderPlan();
-    fireEvent.click(await screen.findByRole('button', { name: 'Next week' }));
-    expect(await screen.findByText('23 – 29 Nov 2026')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Previous week' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Previous week' }));
-    expect(await screen.findByText('9 – 15 Nov 2026')).toBeInTheDocument();
-  });
-
-  it('asks first, then writes the four rows as Change and shows what Notion did', async () => {
-    const { write } = renderPlan();
-    fireEvent.click(await screen.findByRole('button', { name: 'Write to Notion' }));
-    expect(await screen.findByText(/This writes 4 rows/)).toBeInTheDocument();
-    expect(write).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Write 4 rows' }));
-    await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
-    const rows = write.mock.calls[0]![0];
-    expect(rows).toHaveLength(4);
-    expect(rows.map((r) => r.rank)).toEqual([1, 2, 3, 4]);
-    for (const r of rows) {
-      expect(r).toMatchObject({ type: 'Full', weekStart: '2026-11-16', rebuildActions: ['New hook'] });
-      expect(r.hookChoices.startsWith(`not tested, new (chosen) | ${r.hook}`)).toBe(true);
-      expect(r.post).toMatch(/^2026-11-(17|19|21|22)T18:00:00/);
-    }
-    const results = await screen.findByRole('table', { name: 'Notion result' });
-    expect(within(results).getAllByText('Created')).toHaveLength(4);
-  });
-
-  it('shows the engine message when the write fails and does not claim success', async () => {
-    const { write } = renderPlan();
-    write.mockRejectedValueOnce(new Error('Notion 401: API token is invalid.'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Write to Notion' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Write 4 rows' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Notion 401: API token is invalid.');
-    expect(screen.queryByRole('table', { name: 'Notion result' })).not.toBeInTheDocument();
-  });
-
-  it('lets the user back out of the confirmation', async () => {
-    const { write } = renderPlan();
-    fireEvent.click(await screen.findByRole('button', { name: 'Write to Notion' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText(/This writes 4 rows/)).not.toBeInTheDocument();
-    expect(write).not.toHaveBeenCalled();
+    expect(await screen.findByText('16 – 22 Nov 2026')).toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /week$/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Go to date')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('tile-median-views')).toHaveTextContent(/reels posted before this week/);
   });
 });

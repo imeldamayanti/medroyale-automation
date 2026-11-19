@@ -22,13 +22,19 @@ export function postTimeLines(iso: string): { date: string; times: string } {
   return { date: `${uk.weekday} ${uk.day} ${uk.month}`, times: `${uk.time} UK · ${wita.time} WITA` };
 }
 
-/** "2026-11-09" → "9 – 15 Nov 2026" (Monday to Sunday). */
+/**
+ * "2026-11-09" → "9 – 15 Nov 2026" (Monday to Sunday). A week that crosses a month or year
+ * names the start's month (and year) too: "26 Oct – 1 Nov 2026", "28 Dec 2026 – 3 Jan 2027".
+ */
 export function weekRange(weekStart: string): string {
   const a = new Date(`${weekStart}T12:00:00Z`);
   if (Number.isNaN(a.getTime())) return weekStart;
   const b = new Date(a.getTime() + 6 * 86_400_000);
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...o }).format(d);
-  return `${fmt(a, { day: 'numeric' })} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const sameYear = a.getUTCFullYear() === b.getUTCFullYear();
+  const sameMonth = sameYear && a.getUTCMonth() === b.getUTCMonth();
+  const start: Intl.DateTimeFormatOptions = sameMonth ? { day: 'numeric' } : sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
+  return `${fmt(a, start)} – ${fmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
 function londonParts(d: Date) {

@@ -1,5 +1,6 @@
 import { advance, analysisToEdl, finishAnalysis, revise, screenHooks, type Analysis, type HookSuggestion, type Reel, type StyleId, type UserId, type Video, type VideoPatch, type VideoStatus, type Week } from '@mr/contracts';
-import type { DataSource } from './DataSource';
+import type { DataSource, TrialInput } from './DataSource';
+import { retarget, trialHooks, trialVideo } from './trial';
 import { parsePlayers } from '../lib/players';
 import { seedHookSuggestions, seedPostedHooks, seedReels, seedVideos, seedWeeks } from './seed';
 
@@ -78,6 +79,18 @@ export class MockDataSource implements DataSource {
       transcript,
       durationS: v.durationS ?? analysis.trimOut,
     }));
+  }
+
+  createTrialVideo(input: TrialInput & { by: UserId }) {
+    const v = trialVideo(`t-${Date.now().toString(36)}-${++this.counter}`, new Date().toISOString(), input);
+    this.videos.set(v.videoId, v);
+    this.hooks.push(...trialHooks(v.videoId, input.hooks));
+    return this.wait(v);
+  }
+
+  retargetTrial(id: string, input: TrialInput) {
+    this.hooks = [...this.hooks.filter((h) => h.videoId !== id), ...trialHooks(id, input.hooks)];
+    return this.transition(id, (v) => retarget(v, input));
   }
 
   continueByHand(id: string) {

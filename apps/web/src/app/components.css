@@ -145,6 +145,17 @@ button.sum:hover { border-color: var(--n300); }
 .main { flex: 1; min-width: 0; padding: 28px 40px 56px; }
 .main-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .hdr { display: flex; flex-direction: column; gap: 16px; }
+.hdr-slot:empty { display: none; }
+/* A page filled the header slot: pin the whole header to the top while the page scrolls. */
+.hdr:has(.hdr-slot:not(:empty)) { position: sticky; top: 0; z-index: 20; background: var(--n25); margin-top: -28px; padding: 28px 0 16px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) { .hdr:has(.hdr-slot:not(:empty)) { margin-top: -20px; padding-top: 20px; } }
+.refresh-err { color: var(--bad-ink); }
+.sync-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sync-row > p { margin: 0; }
+.mpill-select { position: relative; cursor: pointer; }
+.mpill-select:hover { background: var(--b100); }
+.mpill-select:focus-within { outline: 2px solid var(--b500); outline-offset: 2px; }
+.mpill-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
 .hdr .disp { font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.03em; }
 .crumb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .page-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -259,15 +270,29 @@ button.sum:hover { border-color: var(--n300); }
 .rail .side-top .collapse { position: static; color: var(--n800); }
 .rail .side-top .collapse:hover:not(:disabled) { background: var(--n100); }
 
-/* Weekly plan */
-.plan-table td { vertical-align: top; }
-.plan-table .plan-hook { min-width: 230px; }
-.plan-table select.plan-video { width: 100%; min-width: 150px; max-width: 220px; }
-.plan-hook-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 6px; }
+/* Weekly plan: fixed columns and one row height, so every row lines up */
+.plan-table { table-layout: fixed; min-width: 1060px; }
+.plan-table col.c-preview { width: 92px; }
+.plan-table col.c-post { width: 148px; }
+.plan-table col.c-video { width: 250px; }
+.plan-table col.c-numbers { width: 176px; }
+.plan-table col.c-status { width: 188px; }
+.plan-table th { white-space: nowrap; vertical-align: middle; }
+.plan-table td { vertical-align: top; padding: 16px 20px; height: 176px; }
+.plan-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.plan-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 40px; line-height: 20px; }
+.plan-code { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-actions .btn, .plan-actions a.small { width: 100%; }
+.plan-actions a.small { display: block; text-align: center; }
+.plan-hook-open { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; height: 96px; padding: 10px 12px; text-align: left; font: inherit; font-size: 14px; line-height: 20px; color: var(--n900); background: var(--n0); border: 1px solid var(--n300); border-radius: var(--r-ctl); box-shadow: var(--sh-sm); cursor: pointer; }
+.plan-hook-open:hover:not(:disabled) { border-color: var(--n500); }
+.plan-hook-open:focus-visible { outline: 2px solid var(--b600); outline-offset: 2px; }
+.plan-hook-open .q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.plan-hook-open svg { flex: none; color: var(--n500); margin-top: 2px; }
+.plan-hook-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 8px; }
 .hint-ok { color: var(--ok-ink); }
 .hint-bad { color: var(--bad-ink); }
 .bad-ink { color: var(--bad-ink); }
-.plan-table .plan-hook textarea { resize: none; min-height: 76px; flex: 1; min-width: 130px; }
 
 /* Info tips: a small (i) that explains a term in plain English */
 .tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; text-transform: none; letter-spacing: 0; }
@@ -279,8 +304,9 @@ button.sum:hover { border-color: var(--n300); }
 .tip.open .tip-pop, .tip:hover .tip-pop, .tip:focus-within .tip-pop { display: block; }
 .tip-term { display: block; font-weight: 600; margin-bottom: 2px; }
 .sum-top .tip { margin-left: 0; }
-.field.plan-date { width: 168px; }
 .thumb, .thumb-none { width: 54px; height: 96px; border-radius: 8px; display: block; }
 .thumb { object-fit: cover; background: var(--n200); }
 .thumb-none { display: flex; align-items: center; justify-content: center; text-align: center; border: 1px dashed var(--line); color: var(--n600); font-size: 11px; line-height: 14px; padding: 4px; }
-.plan-table th { white-space: normal; vertical-align: bottom; }
+
+/* Weekly plan rows: an approved row is locked and dimmed except its actions. */
+.plan-locked > td:not(:last-child) { opacity: 0.6; }

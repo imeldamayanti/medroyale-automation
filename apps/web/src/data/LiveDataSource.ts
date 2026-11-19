@@ -7,7 +7,8 @@ import { matchAssignments, median, retention3s, weekStartOf } from '../features/
 import type { PlanData } from '../features/plan/types';
 import { parsePlayers } from '../lib/players';
 import { isoToUkWall, ukWallToIso } from '../lib/time';
-import type { DataSource } from './DataSource';
+import type { DataSource, TrialInput } from './DataSource';
+import { retarget, trialHooks, trialVideo } from './trial';
 
 /** One video record and its hook suggestions: what the engine's store keeps per video. */
 export type StoredVideo = { video: Video; hooks: HookSuggestion[] };
@@ -101,6 +102,10 @@ export class LiveDataSource implements DataSource {
     return this.planPromise;
   }
 
+  refreshNumbers(): void {
+    this.planPromise = undefined;
+  }
+
   private hooksFor = (id: string) => this.hooks.filter((h) => h.videoId === id);
 
   async listVideos() {
@@ -161,6 +166,20 @@ export class LiveDataSource implements DataSource {
       }),
       hooks,
     );
+  }
+
+  async createTrialVideo(input: TrialInput & { by: UserId }) {
+    const videoId = `t-${this.now().getTime().toString(36)}-${++this.counter}`;
+    const v = trialVideo(videoId, this.now().toISOString(), input);
+    const hooks = trialHooks(videoId, input.hooks);
+    await this.backend.saveVideo({ video: v, hooks });
+    this.videos.set(videoId, v);
+    this.hooks = [...this.hooks, ...hooks];
+    return clone(v);
+  }
+
+  retargetTrial(id: string, input: TrialInput) {
+    return this.commit(id, (v) => retarget(v, input), trialHooks(id, input.hooks));
   }
 
   continueByHand(id: string) {

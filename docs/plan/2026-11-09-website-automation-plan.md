@@ -2,6 +2,13 @@
 
 Ditulis 2026-11-09 dari sesi tanya-jawab dengan Imelda. Status: **draft, belum di-approve Imelda.**
 
+**Revisi 2026-11-15** (setelah Imelda nyoba edit video asli dan hasilnya masih jelek: potongan, caption salah dan delay, style, dan konteks nggak kesimpan). Prinsip baru: **kode yang pegang fakta (waktu, teks soal, potongan), Claude cuma menilai, dan memori numpuk antar video.** Yang berubah:
+- Langkah 2 dan 5 (bagian 4): timestamp per kata, aturan potong, bank soal.
+- Bagian 4b: subtitle di tengah dan rendah, safe zone Instagram (ngikut keputusan Imelda 2026-11-10; sebelumnya di sisi speaker).
+- Bagian 6 dan 6b: tab dan folder memori baru.
+- Bagian 7: waktu EDL dihitung kode, golden test diperluas ke semua state.
+- Bagian 9 #17–#19 dan tiket T24–T28 baru.
+
 Terkait: `automation/docs/prd-ideation-web.md` (20 Okt). Itu web tanya-jawab soal data, belum dibangun, dan bisa jadi fitur versi 2 di web ini. Folder `automation/` nggak diubah sama plan ini.
 
 Web internal buat video 1v1 "Medic vs medics": Imelda atau Aamir drop video mentah. AI kasih saran hook dan ngedit pakai template HyperFrames, mereka approve. Habis itu reel terjadwal dan diposting otomatis ke @medroyaleuk sebagai trial reel. Hasilnya balik ke Google Sheet buat rekap mingguan. Semua jalan di server gratis, jadi tetap bisa dipakai walaupun Imelda lagi offline atau udah keluar.
@@ -71,10 +78,16 @@ Kalau ada error, status jadi `failed` dengan alasannya di `error`. Tiap layar ap
 
 **Detail tiap langkah**
 1. **Drop video + style.** Upload dari browser langsung ke Google Drive kantor folder `_draft/` (resumable upload, jadi file besar aman). Isi: episode/pemain (opsional), pilih Style Biru/Hitam.
-2. **AI nonton.** Job bikin transkrip (pakai `transcribe` bawaan HyperFrames atau Whisper) dan ngambil frame tiap N detik. Claude baca transkrip + frame, hasilnya ringkasan konteks: siapa vs siapa, pangkatnya, momen-momen penting dengan timestamp.
+2. **AI nonton.** Urutannya (kode dulu, Claude belakangan):
+   1. Job nyusun paket konteks dari memori (bagian 6b): roster, glosarium istilah medis, ringkasan episode terakhir.
+   2. Transkrip dengan **timestamp per kata** (Whisper word-level atau forced alignment), dengan glosarium sebagai prompt awal. Hasilnya dibersihin (kata isian, istilah yang salah dengar dikoreksi pakai glosarium).
+   3. Kalau ada bank soal (Pertimbangan #17): soal yang dibacain dicocokin ke bank, teks soal dan kunci jawaban diambil dari bank.
+   4. Frame tiap N detik buat konteks visual.
+   5. Claude baca semuanya dan cuma ngasih penilaian: ringkasan konteks (siapa vs siapa, pangkat, momen penting), ucapan mana yang jawaban, label speaker, dan tanda kata yang mencurigakan. Claude **nggak** nulis waktu.
 3. **Saran hook.** Claude kasih 3 hook. Bahannya: aturan di `hook-analysis.md` (pangkat lawan pangkat + pernyataan teaser, maksimal 8 kata, tanpa pertanyaan medis, tanpa spoiler), data retensi di tab `Reels`, dan konteks video. Tiap kartu nunjukin alasannya ("mirip pola 'F2 vs Registrar', retensi 3s 64%"). Angka di kartu dihitung kode, bukan ditulis model. User bisa ketik hook sendiri. Semua hook dicek dulu terhadap hook yang udah pernah diposting.
 4. **Frame pertama.** Render still 1080×1920 di detik 0.5: hook + style + frame video. Approve atau revisi (ganti hook atau warna).
-5. **Edit live.** Claude bikin *edit decision list* (EDL, JSON) langkah demi langkah: trim awal dan akhir, buang bagian kosong/loading, kotak hook 0–3.5 detik, nama pemain, skor, caption per ucapan dengan tanda benar/salah, dan efek suaranya (bagian 4b). Tiap langkah langsung kelihatan di player 9:16 di browser. Koreksi bisa lewat kotak teks ("mulai dari detik 10", "hook lebih pendek") atau geser handle trim. Tombol "Advanced" buka HyperFrames Studio.
+5. **Edit live.** Kode ngitung titik potong dan semua waktu (aturan di bawah), Claude ngisi bagian yang butuh penilaian, lalu *edit decision list* (EDL, JSON) ditulis langkah demi langkah: trim awal dan akhir, buang jeda dan bagian kosong/loading, kotak hook 0–3.5 detik, nama pemain, skor, caption per ucapan dengan tanda benar/salah, dan efek suaranya (bagian 4b). Tiap langkah langsung kelihatan di player 9:16 di browser. Koreksi bisa lewat kotak teks ("mulai dari detik 10", "hook lebih pendek") atau geser handle trim. Tombol "Advanced" buka HyperFrames Studio.
+   - **Aturan potong** (usulan awal, Imelda yang menentukan angka akhirnya): mulai 0.3 s sebelum soal 1; buang jeda lebih dari 1.2 s; akhir 1 s setelah skor akhir; titik potong dipaksa jatuh di celah antar kata atau di hening, nggak pernah di tengah kata. Semua dihitung dari timestamp per kata dan deteksi hening, bukan dari tebakan Claude.
 6. **Jadwal.** AI usul tanggal dan jam (UK; default 18:00 atau dari `online_followers`), caption, dan mode trial reel. Approve.
 7. **Render final.** HyperFrames render pakai EDL. Audio di-encode ulang ≤128 kbps (batas API Instagram). Hasilnya di-upload ke folder final di Drive kantor, terus draft-nya dihapus.
 8. **Posting.** Job jalan tiap jam, posting baris yang statusnya `ready` dan jamnya udah lewat, pakai Instagram Content Publishing API dengan `trial_params`. Hasil `ig_media_id` dan `permalink` ditulis ke Sheet.
@@ -87,12 +100,12 @@ Kalau ada error, status jadi `failed` dengan alasannya di `error`. Tiap layar ap
 | Hook | Kotak hook 0–3.5 detik (langkah 3–4). |
 | Nama pemain | Nama kedua pemain kelihatan, kiri dan kanan sesuai posisi mereka di video. |
 | Skor | Skor berjalan, nambah tiap jawaban benar. |
-| Caption | Tulisan ucapan pemain, ditaruh **di sisi pemain yang ngomong** (kiri/kanan), ikut reel referensi (keputusan Imelda 2026-11-09). |
+| Caption | Tulisan ucapan pemain, **di tengah dan rendah** (soal sekitar 68% tinggi layar, ucapan sekitar 80%), bukan di sisi pemain (keputusan Imelda 2026-11-10, ngegantiin aturan 2026-11-09). Kotak nama, skor, dan hook harus di dalam safe zone Instagram: 250 px atas, 420 px bawah, 70 px kiri, 55 px kanan sampai y = 1110 px lalu 193 px. |
 | Jawaban | Kata jawaban di caption dikasih warna. **Benar = hijau** + bunyi "ting". **Salah = merah** + bunyi salah. Contoh: jawabannya "Anthropic", kata "Anthropic" berubah hijau. |
-| Posisi jawaban | Jawaban **benar** tampil hijau **di tengah**. Jawaban salah tetap merah di sisi pemain yang ngomong. (Mengganti aturan lama: dulu caption di tengah dan jawaban benar yang pindah ke sisi pemain.) |
+| Posisi jawaban | Semua subtitle di tengah. Jawaban **benar** hijau `#00F820`, **salah** merah, di posisi yang sama. Soal diberi nomor. (Mengganti dua aturan lama: 2026-11-09 jawaban benar di tengah dan salah di sisi pemain.) |
 | Style | Dua style utama: **Biru** (reel DVV3D81DHUB) dan **Hitam** (reel DV1bJFyjDOt). Ukuran lengkap di `web-editor/styles/STYLE-SPEC.md`. |
 
-Yang harus dideteksi otomatis: siapa yang ngomong (kiri/kanan), mana yang jawaban, dan jawabannya benar atau salah (Pertimbangan #13–#14). Semua hasil deteksi bisa dikoreksi user di layar edit live sebelum approve.
+Yang harus dideteksi otomatis: siapa yang ngomong (kiri/kanan), mana yang jawaban, dan jawabannya benar atau salah (Pertimbangan #13–#14). Kalau soalnya ada di bank soal (Pertimbangan #17), teks soal dan kunci jawaban diambil dari bank, bukan dari transkrip. Semua hasil deteksi bisa dikoreksi user di layar edit live sebelum approve.
 
 ## 5. Arsitektur (DIKUNCI, keputusan Q19)
 
@@ -139,17 +152,37 @@ Konsekuensinya: kalau Imelda keluar, sistem tetap jalan selama akun-akun Imelda 
 | `Reels` | (pengganti Notion `IG Sources`) ig_media_id, permalink, caption, published_at, views, reach, avg_watch_time_s, skip_rate, retention_3s (= 100 − skip_rate), likes, comments, shares, saved, duration_s, hook_text, metrics_updated_at |
 | `Weeks` | week_start, posts, total_views, median_retention_3s, best_hook, notes (formula/rollup dari `Videos` + `Reels`) |
 | `Users` | email, name |
+| `Players` | player_id, name, rank, aliases, first_seen_video_id (memori, bagian 6b) |
+| `Glossary` | term_wrong, term_right, source (auto/user), count, last_seen (memori) |
+| `Corrections` | video_id, caption_id, field, from, to, by, created_at (memori) |
+| `Episodes` | episode, summary, video_ids, recurring_players (memori) |
+| `QuestionBank` | question_id, text, answer_key, aliases, topic (diisi dari export Aamir) |
 
 Notion `IG Sources` dan riwayat hook di `Assignments (1)` dipindah sekali ke `Reels`/`Videos`. Format waktu: ISO 8601 (`2026-11-10T18:00:00+00:00`). Jam posting disimpan dalam zona Europe/London.
+
+## 6b. Memori (biar nggak baca dari nol tiap video)
+
+Masalah sekarang: tiap video baru, AI mulai dari nol. Cache cuma jalan buat video yang byte-nya sama persis.
+
+Isi memori:
+1. **Roster:** pemain dan host, pangkat, alias nama. Jadi default di langkah 1 dan bantu nebak siapa vs siapa.
+2. **Glosarium istilah medis:** pasangan "salah dengar → benar". Dipakai dua kali: jadi prompt awal Whisper, dan jadi koreksi otomatis setelah transkrip.
+3. **Ringkasan episode:** tiap video yang selesai nyimpen ringkasan konteks, pemain, dan hook yang dipakai.
+4. **Log koreksi:** tiap koreksi user di layar edit (teks caption, speaker, benar/salah, trim) dicatat. Koreksi teks yang berulang naik jadi entri glosarium.
+5. **Bank soal** (Pertimbangan #17).
+
+Cara kerja: sebelum `analyze`, kode nyusun paket konteks kecil dari memori (roster yang relevan, glosarium, 3 episode terakhir) dan memasangnya di awal prompt sebagai prefix tetap, biar bisa di-cache. Model nggak boleh nambah entri memori sendiri. Entri cuma datang dari koreksi user atau import. Tahap lokal: `web-editor/.data/memory/*.json`. Nanti pindah ke tab Sheet di bagian 6.
+
+Batas: memori nggak pernah ngubah angka retensi atau views (tetap dihitung kode dari `Reels`).
 
 ## 7. Sistem style (biar konsisten)
 
 - **Satu style = satu template HyperFrames yang dikunci.** Font, ukuran, berat, posisi kotak hook, lebar, radius, palet warna, durasi dan fade animasi, posisi subtitle, dan end card semuanya ditulis sebagai *locked tokens* di template. Bukan dibuat AI.
-- **AI cuma ngisi slot.** Output Claude = EDL JSON yang divalidasi pakai schema: `trim_in`, `trim_out`, `cuts[]`, `hook {text, color_index}`, `players {left, right}`, `captions[] {start, end, text, speaker: left|right, answer {text, verdict: correct|wrong} | null}`, `score_events[] {t, side}`, `sfx[] {t, kind: correct|wrong}`. Field di luar schema atau nilai di luar daftar (misal warna bukan dari palet) ditolak, dan AI diminta ulang.
+- **AI cuma ngisi slot.** Output Claude = EDL JSON yang divalidasi pakai schema: `trim_in`, `trim_out`, `cuts[]`, `hook {text, color_index}`, `players {left, right}`, `captions[] {start, end, text, speaker: left|right, answer {text, verdict: correct|wrong} | null}`, `score_events[] {t, side}`, `sfx[] {t, kind: correct|wrong}`. Field di luar schema atau nilai di luar daftar (misal warna bukan dari palet) ditolak, dan AI diminta ulang. **Waktu nggak ditulis Claude:** `trim_in`, `trim_out`, `cuts[]`, `captions[].start/end`, `score_events[].t`, dan `sfx[].t` dihitung kode dari timestamp per kata (langkah 2) dan aturan potong (langkah 5). Claude cuma milih ucapan mana yang jadi caption, plus label speaker dan verdict-nya.
 - **Knob yang bisa diubah user** (gaya referensi UI): warna hook dari palet style, subtitle on/off + posisi dari preset, ukuran subtitle dalam rentang. Musik dan SFX nyusul di versi 2.
 - **Style Biru** dan **Style Hitam** = dua style utama, dibikin dari contoh video yang Imelda kirim. Contoh dipakai sekali buat bikin template, bukan dipelajari AI tiap kali jalan. Tiap style ngatur: kotak hook, label nama, skor, caption, warna benar/salah, dan efek suara.
 - **Acuan kotak hook** = format trial reel sekarang. Sumber: `legacy-scripts/hookbox.py`, `render_reels.py`, `covers.py`, dan komposisi `automation/work/<code>/hf/index.html`. Kotak di atas, palet kuning #FFD60A, cyan #64D2FF, oranye #FF9F0A, biru #0A84FF, font berat Black. Dipakai sebagai titik awal, kecuali contoh video bilang lain.
-- **Golden test:** tiap perubahan template harus render sampel tetap, terus frame di 0.5 detik dan 3 detik dibandingin sama gambar acuan.
+- **Golden test:** tiap perubahan template harus render sampel tetap, terus dibandingin sama gambar acuan di semua state: hook (0.5 dan 3 detik), soal, ucapan, jawaban benar, jawaban salah, dan skor naik. Tes safe zone (`safeZone.test.ts`) tetap jalan. Ada juga halaman side-by-side (frame reel referensi vs frame kita di detik yang sama) supaya bedanya kelihatan mata, bukan cuma tes (T28).
 
 ## 8. Layar UI
 
@@ -202,12 +235,20 @@ Arah visual dari referensi `docs/reference/ui-style-panel.webp`: latar krem, hea
     - contoh video Style Biru dan Style Hitam;
     - 1 video mentah + hasil edit jadinya (buat ngecek rasio, panjang, dan suara);
     - folder Drive kantor yang dipakai.
+17. **Bank soal.** Soal-soal 1v1 sudah ada di question bank MedRoyale. Kalau ada export-nya (format belum diketahui), teks soal dan kunci jawaban diambil dari sana. Whisper cuma perlu tahu soal mana yang lagi dibacain (fuzzy match), dan benar/salah dibandingin sama kunci, bukan ditebak. Ini nutup caption yang salah dan verdict yang goyang antar run, dan ngejawab keraguan Aamir soal AI yang salah dengar istilah medis. Belum ada: minta export ke Aamir (T27). Tanpa bank, sistem jatuh ke glosarium dari koreksi (bagian 6b), yang lebih lemah.
+18. **Fakta dari run asli (2026-11-10 dan sesudahnya).**
+    - Whisper `small.en` salah dengar istilah medis (24–29 koreksi per video, dibenerin Claude).
+    - Speaker dan benar/salah beda antar run untuk video yang sama.
+    - Frame tiap ~6 detik terlalu kasar buat nentuin potongan.
+    - Imelda nyoba edit video asli dan hasilnya masih jelek di potongan, caption (salah dan delay), style, dan konteks yang nggak kesimpan.
+    - Dugaan penyebab delay (belum diukur): Claude nulis `start`/`end` dari segmen kasar, atau ada offset `trim_in` antara preview dan render. Diukur di T24 dan T25.
+19. **Tanpa angka, kita muter-muter di "masih jelek".** Perlu gold set: 3 video mentah plus hasil edit manual (T24), terus 4 angka per video: error timing caption (ms), jumlah kata medis yang salah, % potongan yang dekat potongan manual, % speaker dan verdict yang benar. Target angka diputuskan Imelda setelah lihat baseline.
 
 ## 10. Diserahkan ke builder
 
 - Framework UI (usul: Vite + React + TypeScript), library komponen, dan cara state management.
 - Format persis EDL (selama ngikut aturan di bagian 7).
-- Pilihan Whisper vs `transcribe` HyperFrames, jarak pengambilan frame, dan cara deteksi speaker (selama lolos T23).
+- Pilihan Whisper vs `transcribe` HyperFrames dan cara alignment per kata (selama angka T24 membaik), jarak pengambilan frame buat konteks visual, dan cara deteksi speaker (selama lolos T23). Aturan potong ada di langkah 5, bukan diserahkan ke builder.
 - Cara polling atau streaming langkah edit ke browser.
 
 ---
@@ -216,31 +257,38 @@ Arah visual dari referensi `docs/reference/ui-style-panel.webp`: latar krem, hea
 
 Urutan: fondasi dan UI duluan pakai data palsu, biar Imelda langsung punya visualnya. Tiket yang "Paralel" boleh dikerjain bareng.
 
-| # | Tiket | Fase | Tergantung | Paralel |
-| --- | --- | --- | --- | --- |
-| T01 | Setup repo + struktur folder | 0 Fondasi | – | ya |
-| **T02** | **Prototype UI klik-klikan (data palsu)** | 0 Fondasi | – | ya, **duluan** |
-| T03 | Spike: player HyperFrames di browser + patch live | 0 Fondasi | – | ya |
-| T04 | Spike: Claude di GitHub Actions dengan token Team | 0 Fondasi | T01 | ya |
-| T05 | Spike: waktu render full game di GitHub Actions | 0 Fondasi | T01 | ya |
-| T06 | Template Style Biru (locked tokens + knobs) | 1 Style | T03, contoh video | ya |
-| T07 | Template Style Hitam | 1 Style | T06, contoh video | – |
-| T08 | Schema EDL + validator + golden test | 1 Style | T06 | – |
-| T09 | Google Cloud + service account + bikin tab Sheet + folder Drive | 2 Data | link sheet | ya |
-| T10 | Migrasi Notion → Sheet | 2 Data | T09 | – |
-| T11 | Job `sync` harian (port `sync_sources.py` → Sheet) | 2 Data | T09 | – |
-| T12 | Worker API: login allowlist, Sheet, upload Drive, picu job | 2 Data | T01, T09 | – |
-| T13 | Layar upload + pilih style (asli) | 3 Alur | T02, T12 | – |
-| T14 | Job `analyze`: transkrip + speaker + jawaban + konteks + saran hook | 3 Alur | T04, T11, T12, T23 | – |
-| T15 | Layar hook + render frame pertama + approve | 3 Alur | T14, T06 | – |
-| T16 | Job `edit` + edit live di browser + revisi | 3 Alur | T03, T08, T15 | – |
-| T17 | Layar jadwal: usulan tanggal/jam + caption + approve | 3 Alur | T16 | – |
-| T18 | Job `render` final → Drive + hapus draft | 3 Alur | T05, T08 | – |
-| T19 | Keputusan bareng Aamir soal dua poster | 4 Posting | – | ya |
-| T20 | Job `post` tiap jam + trial reel + tulis balik ke Sheet | 4 Posting | T18, T19 | – |
-| T21 | Halaman rekap minggu + tab `Weeks` | 5 Rekap | T11, T20 | – |
-| T22 | Saran hook pakai hasil terbaru (loop balik) | 5 Rekap | T21 | – |
-| T23 | Spike: deteksi speaker kiri/kanan + jawaban benar/salah | 0 Fondasi | 1 video mentah dari Imelda | ya |
+Status per 2026-11-17 (dicek ke kode, commit, dan tes di `feat/persist-videos`; yang nggak bisa dibuktiin dari kode ditulis 'belum dicek'):
+
+| # | Tiket | Fase | Tergantung | Paralel | Status |
+| --- | --- | --- | --- | --- | --- |
+| T01 | Setup repo + struktur folder | 0 Fondasi | – | ya | Selesai (folder: `apps/web`, `apps/engine`, `packages/`) |
+| **T02** | **Prototype UI klik-klikan (data palsu)** | 0 Fondasi | – | ya, **duluan** | Selesai |
+| T03 | Spike: player HyperFrames di browser + patch live | 0 Fondasi | – | ya | Sebagian (preview live pakai komponen Overlay React; catatan embed Studio belum) |
+| T04 | Spike: Claude di GitHub Actions dengan token Team | 0 Fondasi | T01 | ya | Diganti (Claude jalan lewat CLI lokal di engine, bukan GitHub Actions) |
+| T05 | Spike: waktu render full game di GitHub Actions | 0 Fondasi | T01 | ya | Diganti (render di Mac: contoh 134 dtk ±110 dtk) |
+| T06 | Template Style Biru (locked tokens + knobs) | 1 Style | T03, contoh video | ya | Selesai di kode (approve Imelda belum dicek) |
+| T07 | Template Style Hitam | 1 Style | T06, contoh video | – | Selesai di kode (approve Imelda belum dicek) |
+| T08 | Schema EDL + validator + golden test | 1 Style | T06 | – | Sebagian (schema + validator ada; golden test frame belum) |
+| T09 | Google Cloud + service account + bikin tab Sheet + folder Drive | 2 Data | link sheet | ya | Selesai (login OAuth akun kantor, bukan service account) |
+| T10 | Migrasi Notion → Sheet | 2 Data | T09 | – | Belum |
+| T11 | Job `sync` harian (port `sync_sources.py` → Sheet) | 2 Data | T09 | – | Belum |
+| T12 | Worker API: login allowlist, Sheet, upload Drive, picu job | 2 Data | T01, T09 | – | Sebagian (engine lokal: simpan ke Sheet + upload Drive; login allowlist belum, login masih palsu) |
+| T13 | Layar upload + pilih style (asli) | 3 Alur | T02, T12 | – | Selesai |
+| T14 | Job `analyze`: transkrip + speaker + jawaban + konteks + saran hook | 3 Alur | T04, T11, T12, T23, T25, T26 | – | Selesai (belum pakai T25/T26) |
+| T15 | Layar hook + render frame pertama + approve | 3 Alur | T14, T06 | – | Sebagian (frame pertama = preview Overlay detik 0.5, bukan render still) |
+| T16 | Job `edit` + edit live di browser + revisi | 3 Alur | T03, T08, T15 | – | Selesai (revisi lewat teks pakai Claude) |
+| T17 | Layar jadwal: usulan tanggal/jam + caption + approve | 3 Alur | T16 | – | Selesai |
+| T18 | Job `render` final → Drive + hapus draft | 3 Alur | T05, T08 | – | Sebagian (Export MP4 + Send to Drive manual jalan, termasuk trial reel; status `ready` dan hapus draft belum) |
+| T19 | Keputusan bareng Aamir soal dua poster | 4 Posting | – | ya | Belum |
+| T20 | Job `post` tiap jam + trial reel + tulis balik ke Sheet | 4 Posting | T18, T19 | – | Belum |
+| T21 | Halaman rekap minggu + tab `Weeks` | 5 Rekap | T11, T20 | – | Sebagian (layar Recap ada; tab `Weeks` dari Sheet belum dicek) |
+| T22 | Saran hook pakai hasil terbaru (loop balik) | 5 Rekap | T21 | – | Belum |
+| T23 | Spike: deteksi speaker kiri/kanan + jawaban benar/salah | 0 Fondasi | 1 video mentah dari Imelda | ya | Sebagian (Claude nentuin speaker; akurasi belum dicatat) |
+| **T24** | **Gold set + metrik kualitas (baseline)** | 0 Fondasi | 3 video mentah + hasil edit manual | ya, **duluan** | Belum |
+| T25 | Timestamp per kata + aturan potong + cek offset preview vs render | 0 Fondasi | T24 | – | Belum |
+| T26 | Memori: roster, glosarium, ringkasan episode, log koreksi | 2 Data | T24 | ya | Belum |
+| T27 | Bank soal: import + fuzzy match + kunci jawaban | 2 Data | export dari Aamir, T25 | – | Belum |
+| T28 | Golden test semua state + halaman banding style | 1 Style | T08 | ya | Belum |
 
 ### T01 · Setup repo
 - **Tujuan:** `website-automation/` jadi repo git sendiri, bukan bagian dari git di folder home. Repo private di GitHub akun Imelda.
@@ -255,7 +303,7 @@ Urutan: fondasi dan UI duluan pakai data palsu, biar Imelda langsung punya visua
 - **Tujuan:** Imelda dan Aamir bisa klik semua layar di bagian 8 pakai data palsu sebelum backend ada.
 - **Selesai kalau:**
   - Login (palsu), board, wizard video a–e, kalender, dan rekap bisa diklik.
-  - Player 9:16 muter video contoh lokal, lengkap sama mock nama pemain, skor, dan caption (jawaban benar hijau di sisi pemain, salah merah).
+  - Player 9:16 muter video contoh lokal, lengkap sama mock nama pemain, skor, dan caption (caption di tengah, jawaban benar hijau, salah merah).
   - Arah visual ngikut referensi.
   - Bisa dibuka di browser (lokal, dan opsional di Cloudflare Pages).
 - **Catatan:** komponen dibikin biar bisa dipakai lagi di T13–T17. Data palsu diambil dari `plan-nov09` (hook, caption, retensi asli).
@@ -277,7 +325,7 @@ Urutan: fondasi dan UI duluan pakai data palsu, biar Imelda langsung punya visua
 - **Selesai kalau:** waktu render dan perkiraan menit/bulan buat 4–6 video/minggu udah dicatat.
 
 ### T06 · Template Style Biru
-- **Tujuan:** template HyperFrames dari contoh video biru, dengan locked tokens + daftar knob. Isinya: kotak hook, label nama kiri/kanan, skor, caption tengah, jawaban hijau/merah yang pindah ke sisi speaker, dan bunyi benar/salah.
+- **Tujuan:** template HyperFrames dari contoh video biru, dengan locked tokens + daftar knob. Isinya: kotak hook, label nama kiri/kanan, skor, caption tengah dan rendah, jawaban hijau/merah di posisi yang sama, semuanya di dalam safe zone, dan bunyi benar/salah.
 - **Selesai kalau:**
   - Render sampel pakai EDL palsu mirip contoh video.
   - Imelda approve.
@@ -288,7 +336,7 @@ Urutan: fondasi dan UI duluan pakai data palsu, biar Imelda langsung punya visua
 - **Selesai kalau:** Imelda approve render sampelnya.
 
 ### T08 · Schema EDL + golden test
-- **Tujuan:** schema JSON EDL, validator, dan tes yang ngebandingin frame 0.5 detik dan 3 detik per style.
+- **Tujuan:** schema JSON EDL, validator, dan tes yang ngebandingin frame 0.5 detik dan 3 detik per style (diperluas ke semua state di T28).
 - **Selesai kalau:** EDL dengan warna di luar palet atau field asing ditolak, dan golden test jalan di CI.
 
 ### T09 · Google Cloud + Sheet + Drive
@@ -360,3 +408,47 @@ Urutan: fondasi dan UI duluan pakai data palsu, biar Imelda langsung punya visua
   - Akurasi tiap deteksi dicatat, dibandingin sama hasil edit jadinya.
   - Cara yang dipilih udah ditulis.
   - Kalau akurasi di bawah ~90%, alur koreksi manual di layar edit live jadi wajib.
+- **Status 2026-11-15:** engine lokal sudah jalan, tapi speaker dan verdict masih goyang antar run (video yang sama, dua run, verdict kebalik). T23 belum lulus, dan angkanya diukur ulang lewat T24.
+
+### T24 · Gold set + metrik (duluan)
+- **Tujuan:** punya angka buat tahu perubahan bikin hasil lebih bagus atau nggak, bukan cuma "kayaknya".
+- **Selesai kalau:**
+  - Ada 3 video mentah plus caption dan potongan hasil manual (dari Imelda atau Aamir; ini juga nutup permintaan di Pertimbangan #16).
+  - Satu perintah (`pnpm eval`) ngeluarin 4 angka per video: median error timing caption (ms), jumlah kata medis yang salah, % potongan yang jatuh dalam ±0.5 s dari potongan manual (usulan), % speaker dan verdict yang benar.
+  - Baseline dari engine sekarang dicatat di `docs/`.
+- **Catatan:** target angka diputuskan Imelda setelah lihat baseline. Video gold set nggak masuk git.
+
+### T25 · Timestamp per kata + aturan potong
+- **Tujuan:** waktu caption dan potongan dihitung kode, bukan ditulis Claude.
+- **Selesai kalau:**
+  - Transkrip punya timestamp per kata (Whisper word-level atau forced alignment), dengan glosarium (T26) jadi prompt awal kalau sudah ada.
+  - `captions[].start/end`, `trim_in/out`, dan `cuts[]` dihitung dari timestamp itu. Claude cuma milih ucapan dan label.
+  - Aturan potong di langkah 5 jalan: mulai 0.3 s sebelum soal 1, buang jeda lebih dari 1.2 s, akhir 1 s setelah skor akhir, titik potong jatuh di celah antar kata atau hening.
+  - Offset antara preview browser dan hasil render diukur dan dicatat, dan dibenerin kalau ada.
+  - Angka timing dan potongan di T24 lebih baik dari baseline.
+
+### T26 · Memori
+- **Tujuan:** video kedua dan seterusnya nggak mulai dari nol (bagian 6b).
+- **Selesai kalau:**
+  - Roster, glosarium, ringkasan episode, dan log koreksi tersimpan (lokal dulu di `.data/memory/`, tab Sheet nanti).
+  - Koreksi caption di layar edit otomatis masuk log, dan koreksi teks yang berulang masuk glosarium.
+  - `analyze` nyusun paket konteks dari memori sebagai prefix prompt yang tetap, dan glosarium dipakai buat Whisper dan koreksi setelah transkrip.
+  - Video kedua dengan pemain yang sama nggak nanya ulang roster, dan kata medis yang udah pernah dikoreksi nggak salah lagi.
+- **Catatan:** model nggak boleh nulis ke memori sendiri.
+
+### T27 · Bank soal
+- **Tujuan:** teks soal dan kunci jawaban dari sumber asli, bukan dari transkrip (Pertimbangan #17).
+- **Selesai kalau:**
+  - Export bank soal dari Aamir (formatnya dicatat) bisa di-import ke `QuestionBank`.
+  - Soal yang dibacain di video dicocokin (fuzzy) ke bank, dan teks caption soal diambil dari bank.
+  - Benar/salah dibandingin sama kunci. Kalau soal nggak ketemu di bank, jatuh ke deteksi lama dan ditandai "belum yakin" di layar edit.
+  - Angka kata medis dan verdict di T24 lebih baik dari baseline.
+- **Tergantung:** Aamir kirim export. Sampai itu ada, T26 jadi jaring pengaman.
+
+### T28 · Golden test semua state + halaman banding style
+- **Tujuan:** style yang jelek ketahuan oleh tes dan mata, bukan cuma pas Imelda nonton hasil jadi.
+- **Selesai kalau:**
+  - Golden test (T08) nyakup state: hook (0.5 dan 3 detik), soal, ucapan, jawaban benar, jawaban salah, dan skor naik.
+  - Ada halaman side-by-side: frame reel referensi vs frame kita di detik yang sama, per style.
+  - Tiap beda yang ditunjuk Imelda dari halaman itu jadi test baru.
+- **Catatan:** toleransi piksel diputusin waktu dikerjain. Tes safe zone yang sudah ada tetap jalan.

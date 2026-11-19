@@ -4,6 +4,7 @@ import { Banner, Button, Card, CardHeader, Chip, Icon, StatusChip, Switch } from
 import { useData } from '../../data/DataProvider';
 import { PhonePreview } from '../preview/PhonePreview';
 import { STYLE_TOKENS } from '../preview/styles';
+import { RealStill } from './RealStill';
 import { PLAYER_W, type StepProps } from './types';
 import { useApprove } from './useApprove';
 
@@ -20,13 +21,20 @@ export function FirstFrameStep({ video, readOnly, onDone, onChange }: StepProps)
   const { left, right } = edl.players;
 
   const revise = async () => onChange(await data.revise(video.videoId, 'hook'));
+  const preview = <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} width={PLAYER_W} />;
 
   return (
     <div className="wiz">
       <Card className="pcard">
-        <PhonePreview src={video.src} poster={video.poster} edl={edl} styleId={video.styleId} time={firstFrameTime(edl)} showSafeZone={safe} width={PLAYER_W} />
+        {safe ? (
+          preview
+        ) : (
+          <div style={{ width: PLAYER_W }}>
+            <RealStill engineId={video.engineId} edl={edl} styleId={video.styleId} fallback={preview} />
+          </div>
+        )}
         <div className="row sb" style={{ width: '100%' }}>
-          <span className="label">Still at 0.5 s · 1080 × 1920</span>
+          <span className="label">{safe ? 'Live preview with the safe zone' : 'Rendered still at 0.5 s · 1080 × 1920'}</span>
           <StatusChip tone="info" icon="eye">First frame</StatusChip>
         </div>
       </Card>

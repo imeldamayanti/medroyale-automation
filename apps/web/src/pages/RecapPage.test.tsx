@@ -14,7 +14,8 @@ describe('RecapPage', () => {
 
   it('lists only the reels posted in the selected week, sorted by views', async () => {
     renderWithData(<RecapPage />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Week of 2026-11-02' }));
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Week' }), { target: { value: '2026-11-02' } });
     const rows = within(await screen.findByRole('table')).getAllByRole('row');
     expect(rows).toHaveLength(3); // header + the 4 Nov and 6 Nov reels
     expect(rows[1]).toHaveTextContent('Sandy vs Wood');

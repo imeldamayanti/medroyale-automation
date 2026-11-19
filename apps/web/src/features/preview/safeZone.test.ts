@@ -15,9 +15,22 @@ describe('SAFE_ZONE', () => {
   });
 });
 
+/** Subtitles are centred and may sit under Instagram's UI (Imelda, 2026-11-10); everything else stays inside. */
+const SUBTITLES = ['question', 'speech'];
+
+describe.each(['blue', 'black'] as const)('%s style subtitles', (id) => {
+  for (const box of overlayBoxes(STYLE_TOKENS[id]).filter((b) => SUBTITLES.includes(b.name))) {
+    it(`${box.name} is centred and inside the frame`, () => {
+      expect(box.left + box.right).toBeCloseTo(100, 5);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.bottom).toBeLessThanOrEqual(100);
+    });
+  }
+});
+
 describe.each(['blue', 'black'] as const)('%s style stays inside the safe zone', (id) => {
   const z = SAFE_ZONE;
-  for (const box of overlayBoxes(STYLE_TOKENS[id])) {
+  for (const box of overlayBoxes(STYLE_TOKENS[id]).filter((b) => !SUBTITLES.includes(b.name))) {
     it(`${box.name} (top ${box.top.toFixed(1)}–${box.bottom.toFixed(1)}%, x ${box.left.toFixed(1)}–${box.right.toFixed(1)}%)`, () => {
       expect(box.top).toBeGreaterThanOrEqual(z.top);
       expect(box.bottom).toBeLessThanOrEqual(100 - z.bottom);

@@ -19,6 +19,15 @@ export function useCrumbTitle(title: string | null | undefined) {
   }, [title, set]);
 }
 
+/**
+ * A page can portal its own head row (title + picker) into the app header. The header turns
+ * sticky when the slot is filled, so that row stays on screen while the page scrolls.
+ */
+const HeaderSlotCtx = createContext<HTMLElement | null>(null);
+export function useHeaderSlot(): HTMLElement | null {
+  return useContext(HeaderSlotCtx);
+}
+
 function greeting(d = new Date()): string {
   const h = d.getHours();
   return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -59,6 +68,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [title, setTitle] = useState<string | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const toggle = () =>
     setCollapsed((c) => {
       try {
@@ -125,10 +135,13 @@ export function Layout() {
               <Breadcrumb items={crumbsFor(pathname, title)} />
               <AvatarStack names={['Imelda', 'Aamir']} size={40} label="Team" />
             </div>
+            <div className="hdr-slot" ref={setSlot} />
           </header>
           <main>
             <CrumbTitleCtx.Provider value={setTitle}>
-              <Outlet />
+              <HeaderSlotCtx.Provider value={slot}>
+                <Outlet />
+              </HeaderSlotCtx.Provider>
             </CrumbTitleCtx.Provider>
           </main>
         </div>

@@ -142,6 +142,15 @@ describe('createGoogleApi', () => {
     expect(q).toBe("'FOLDER' in parents and name = 'Dr O\\'Brien.json' and trashed = false");
   });
 
+  it('moves a file to the Drive trash (it can still be restored), never deleting it for good', async () => {
+    const { api: g, calls } = api({ 'PATCH https://www.googleapis.com/drive/v3/files/RAW-1': { id: 'RAW-1', trashed: true } });
+    await g.drive.trash('RAW-1');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ method: 'PATCH' });
+    expect(calls[0]!.url).toBe('https://www.googleapis.com/drive/v3/files/RAW-1?supportsAllDrives=true');
+    expect(JSON.parse(calls[0]!.body)).toEqual({ trashed: true });
+  });
+
   it('reuses a folder that exists and creates one that does not', async () => {
     const existing = api({ 'drive/v3/files?': { files: [{ id: 'F1', name: '_data' }] } });
     expect(await existing.api.drive.ensureFolder('ROOT', '_data')).toBe('F1');

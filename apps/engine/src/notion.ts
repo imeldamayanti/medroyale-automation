@@ -190,6 +190,20 @@ export function createNotion(o: NotionOptions) {
     async listAssignments(): Promise<Assignment[]> {
       return (await queryAll(o.assignmentsDb)).map(mapAssignment);
     },
+    /** IG Sources rows by ig_media_id, so a sync updates a reel's row instead of adding a second one. */
+    async sourceIndex(): Promise<Map<string, { pageId: string; hasDuration: boolean }>> {
+      const out = new Map<string, { pageId: string; hasDuration: boolean }>();
+      for (const page of await queryAll(o.sourcesDb)) {
+        const id = plain(page.properties.ig_media_id, 'rich_text');
+        if (id) out.set(id, { pageId: page.id, hasDuration: num(page.properties.duration_s) !== null });
+      }
+      return out;
+    },
+    /** Writes one IG Sources row: updates pageId, or adds a new row when pageId is null. */
+    async saveSource(pageId: string | null, properties: Props): Promise<void> {
+      if (pageId) await request(`/pages/${pageId}`, 'PATCH', { properties });
+      else await request('/pages', 'POST', { parent: { database_id: o.sourcesDb }, properties });
+    },
     /** One row per Week Start + Rank: free → create, an existing Change row → update, any other phase → leave alone. */
     async writePlan(rows: PlanRow[]): Promise<PlanResult[]> {
       const out: PlanResult[] = [];

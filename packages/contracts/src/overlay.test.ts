@@ -7,18 +7,18 @@ describe('overlayAt', () => {
     expect(overlayAt(fixtureEdl, 2).hookVisible).toBe(true);
     expect(overlayAt(fixtureEdl, 3.5).hookVisible).toBe(false);
   });
-  it('counts score events up to t and centres a correct answer (reference reels)', () => {
+  it('counts score events up to t and shows a correct answer centred', () => {
     const o = overlayAt(fixtureEdl, 13);
     expect(o.score).toEqual({ left: 1, right: 0 });
     expect(o.caption?.answer?.text).toBe('Lithium');
     expect(o.placement).toBe('center');
   });
-  it('puts a wrong answer on the speaker side', () => {
-    expect(overlayAt(fixtureEdl, 21).placement).toBe('right');
+  it('centres a wrong answer too (all subtitles are centred, Imelda 2026-11-10)', () => {
+    expect(overlayAt(fixtureEdl, 21).placement).toBe('center');
   });
-  it('puts plain speech on the speaker side', () => {
+  it('centres plain speech whoever speaks', () => {
     const edl = { ...fixtureEdl, captions: [{ start: 0, end: 2, text: 'first letter', speaker: 'left' as const, answer: null }] };
-    expect(overlayAt(edl, 1).placement).toBe('left');
+    expect(overlayAt(edl, 1).placement).toBe('center');
   });
   it('has no caption between lines', () => {
     const o = overlayAt(fixtureEdl, 16);

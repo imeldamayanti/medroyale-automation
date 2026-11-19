@@ -1,6 +1,6 @@
 import type { Video } from '@mr/contracts';
 import { describe, expect, it, vi } from 'vitest';
-import { createRawUploader, safeName, type RawDeps } from './rawUpload';
+import { approvedForExport, createRawUploader, safeName, type RawDeps } from './rawUpload';
 import type { StoredVideo, VideoStore } from './store';
 
 const video = (id: string, over: Partial<Video> = {}): Video => ({
@@ -26,6 +26,25 @@ function setup(over: Partial<RawDeps> = {}, videos: Video[] = [video('v-1')]) {
   const uploader = createRawUploader({ api, store, draftFolderId: async () => 'DRAFT', findRaw: async (engineId) => ({ path: `/data/${engineId}/raw.mov`, size: 1000 }), readBytes: async (_p, s, e) => new Uint8Array(e - s), ...over });
   return { uploader, items, api, calls };
 }
+
+describe('approvedForExport', () => {
+  const list = [
+    { video: video('v-1', { status: 'scheduled' }), hooks: [] },
+    { video: video('v-2', { status: 'editing' }), hooks: [] },
+    { video: video('t-3', { status: 'scheduled', engineId: undefined, trial: { weekStart: '2026-11-16', rank: 1, reelId: '1', reelCode: 'ABCDEFG', tier: 'Top', why: '' } }), hooks: [] },
+  ];
+
+  it('finds the approved video an export belongs to, by engine id or (trial reels) by its own id', () => {
+    expect(approvedForExport(list, 'eng-v-1')).toBe('v-1');
+    expect(approvedForExport(list, 't-3')).toBe('t-3');
+    expect(approvedForExport([{ video: video('v-4', { status: 'ready' }) }], 'eng-v-4')).toBe('v-4');
+  });
+
+  it('ignores exports of videos that are not scheduled yet, and unknown ids', () => {
+    expect(approvedForExport(list, 'eng-v-2')).toBeNull();
+    expect(approvedForExport(list, 'nope')).toBeNull();
+  });
+});
 
 describe('safeName', () => {
   it('drops characters Drive and file systems dislike, and keeps names short', () => {
@@ -131,6 +150,43 @@ describe('createRawUploader for edited videos', () => {
     expect(items.get('v-1')!.video).toMatchObject({ finalDriveId: 'DRIVE-1' });
     expect(items.get('v-1')!.video.rawDriveId).toBeUndefined();
     expect(uploader.status()).toEqual([{ videoId: 'v-1', kind: 'edited', state: 'done', sentBytes: 500, totalBytes: 500 }]);
+  });
+
+  it('makes an approved (scheduled) video ready once its export is on Drive', async () => {
+    const { uploader, items } = edited({}, [video('v-1', { status: 'scheduled' })]);
+    uploader.enqueue('v-1');
+    await uploader.flush();
+    expect(items.get('v-1')!.video).toMatchObject({ finalDriveId: 'DRIVE-1', status: 'ready' });
+  });
+
+  it('moves the raw draft to the Drive trash once the video is ready, and keeps it before that', async () => {
+    const trash = vi.fn(async () => undefined);
+    const ready = edited({ api: { find: vi.fn(async () => null), resumableUpload: vi.fn(async () => 'FINAL-1'), trash } }, [video('v-1', { status: 'scheduled', rawDriveId: 'RAW-1' })]);
+    ready.uploader.enqueue('v-1');
+    await ready.uploader.flush();
+    expect(trash).toHaveBeenCalledWith('RAW-1');
+    expect(ready.items.get('v-1')!.video).toMatchObject({ status: 'ready', finalDriveId: 'FINAL-1', rawDriveId: 'RAW-1' });
+
+    const notYet = vi.fn(async () => undefined);
+    const editing = edited({ api: { find: vi.fn(async () => null), resumableUpload: vi.fn(async () => 'FINAL-2'), trash: notYet } }, [video('v-2', { status: 'editing', rawDriveId: 'RAW-2' })]);
+    editing.uploader.enqueue('v-2');
+    await editing.uploader.flush();
+    expect(notYet).not.toHaveBeenCalled();
+  });
+
+  it('still marks the video ready when the draft cannot be trashed', async () => {
+    const { uploader, items } = edited({ api: { find: vi.fn(async () => null), resumableUpload: vi.fn(async () => 'FINAL-1'), trash: vi.fn(async () => { throw new Error('Google 403'); }) } }, [video('v-1', { status: 'scheduled', rawDriveId: 'RAW-1' })]);
+    uploader.enqueue('v-1');
+    await uploader.flush();
+    expect(items.get('v-1')!.video.status).toBe('ready');
+    expect(uploader.status()[0]!.state).toBe('done');
+  });
+
+  it('does not change the status of a video that is not approved yet', async () => {
+    const { uploader, items } = edited({}, [video('v-1', { status: 'editing' })]);
+    uploader.enqueue('v-1');
+    await uploader.flush();
+    expect(items.get('v-1')!.video).toMatchObject({ finalDriveId: 'DRIVE-1', status: 'editing' });
   });
 
   it('skips a video that has not been exported yet', async () => {

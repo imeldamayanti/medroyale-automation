@@ -27,8 +27,7 @@ Every element sits inside this zone. `safeZone.test.ts` checks each element's la
 
 - The hook box moved from 8% to 13.6% from the top.
 - The names are centred at 28/72% (Blue) and 29/71% (Black), max 40% wide.
-- The question sits at 58.2%, inset 7.5% left and 19% right.
-- The speech sits at 71.4% (Blue) or 69.5% (Black), centred at x 28% / 61% with a 38% width. The right-hand caption stays left of the buttons.
+- Names: see above. **Subtitles are the exception (Imelda, 2026-11-10):** the question and the speech are centred on the frame and may sit under Instagram's UI. They are 10 points lower than the first version: question at 68.2% (both styles, 8% inset each side), speech at 81.4% (Blue) or 79.5% (Black), 84% wide. `safeZone.test.ts` only checks that they are centred and inside the frame.
 
 The editor's "Instagram safe zone" toggle shades the covered areas.
 
@@ -36,10 +35,10 @@ The editor's "Instagram safe zone" toggle shades the covered areas.
 
 | Element | Rule |
 | --- | --- |
-| Text | White, Montserrat, outline drawn outside the letters (CapCut "stroke") |
-| Speech | Spoken lines, including wrong or unjudged answers, sit on the speaker's side: Blue x 25% / 77%, top 74.5%; Black x 28% / 72%, top 72.5% |
-| Correct answer | Green `#00F820`, same outline as the style, **centred** ("Atropine", "JAK2", "Clozapine") |
-| Wrong answer | Red `#FF453A` on the speaker's side. Imelda's rule; the references show no red |
+| Text | White, Montserrat, round outline drawn outside the letters (CapCut "stroke"). Drawn as a ring of 24 text shadows (`outlineShadow`), because a CSS text stroke grows sharp spikes on corners like the "3" and "R" |
+| Speech | **Every spoken line is centred** (Imelda, 2026-11-10), whoever speaks. The speaker is still stored per caption and editable |
+| Correct answer | Green `#00F820`, same outline as the style ("Atropine", "JAK2", "Clozapine") |
+| Wrong answer | Red `#FF453A`. Imelda's rule; the references show no red |
 | Question | Numbered ("1. …"), centred, lower third |
 | Score | Under each player's name, counts up on a correct answer |
 | Long names | Font shrinks to fit (`fitSize`) instead of leaving the frame |
@@ -71,6 +70,6 @@ The editor's "Instagram safe zone" toggle shades the covered areas.
 
 ## Seen in the references, not in the rules yet (for Imelda)
 
-1. **Where speech sits: decided 2026-11-09 (Imelda: "ikut referensi").** Speech goes on the speaker's side and a correct answer is centred in green, as in both reels. This replaces the earlier rule, where captions sat centred and only a correct answer moved to the speaker.
+1. **Where speech sits: decided 2026-11-10 (Imelda).** Everything is centred, replacing the 2026-11-09 "follow the reference" rule (speech on the speaker's side, correct answer centred).
 2. **Emphasis.** Big, sometimes rotated speech ("Not Lithium????", "carbamazepine???", "Three?") and reaction meme inserts (Mr Bean, SpongeBob). These are v2 material.
 3. **Names before the score.** The Blue intro tags the players ("@franceska.x", "F1") before the names appear.

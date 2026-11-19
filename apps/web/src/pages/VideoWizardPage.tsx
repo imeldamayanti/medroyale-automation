@@ -1,4 +1,4 @@
-import { stepForStatus, WIZARD_STEPS, type Video, type WizardStep } from '@mr/contracts';
+import { stepForStatus, stepsFor, WIZARD_STEPS, type Video, type WizardStep } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../components/ui';
@@ -33,14 +33,16 @@ export function VideoWizardPage() {
   if (video === null) return <p>Video not found. <Link to="/">Back to board</Link></p>;
 
   const current = stepForStatus(video.status);
-  const reached = current === 'done' ? WIZARD_STEPS.length - 1 : WIZARD_STEPS.indexOf(current);
+  // A trial reel (Weekly plan) only has the hook and the schedule.
+  const steps = stepsFor(video);
+  const reached = current === 'done' ? steps.length - 1 : steps.indexOf(current);
   const target = current === 'done' ? 'schedule' : current;
   // Still uploading/analysing: the only screen is the AI progress (step "upload").
   if (current === 'upload' && step !== 'upload') return <Navigate to={`/videos/${id}/upload`} replace />;
-  if (!isStep(step) || (step === 'upload' && current !== 'upload') || WIZARD_STEPS.indexOf(step) > reached) {
+  if (!isStep(step) || !steps.includes(step) || (step === 'upload' && current !== 'upload') || steps.indexOf(step) > reached) {
     return <Navigate to={`/videos/${id}/${target}`} replace />;
   }
-  const readOnly = current === 'done' || WIZARD_STEPS.indexOf(step) < reached;
+  const readOnly = current === 'done' || steps.indexOf(step) < reached;
 
   const onDone = (v: Video) => {
     setVideo(v);
@@ -57,7 +59,7 @@ export function VideoWizardPage() {
   return (
     <div className="stack" style={{ gap: 24 }}>
       <h1 className="sr-only">{video.episode} <StatusPill status={video.status} /></h1>
-      <StepNav videoId={id} current={current} active={step} />
+      <StepNav videoId={id} current={current} active={step} steps={steps} />
       {step === 'upload' && <AnalyzingStep key={`up-${video.status}`} {...props} />}
       {step === 'hook' && <HookStep key={`hook-${video.status}`} {...props} />}
       {step === 'first-frame' && <FirstFrameStep key={`ff-${video.status}`} {...props} />}

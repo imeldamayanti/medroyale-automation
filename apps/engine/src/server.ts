@@ -5,12 +5,16 @@ import http from 'node:http';
 import path from 'node:path';
 import { pipeline as pump } from 'node:stream/promises';
 import { AUTOMATION_WORK_DIR, DATA_DIR, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_FOLDER_URL, GOOGLE_SHEET_URL, GOOGLE_TOKEN_FILE, IG_ACCESS_TOKEN, NOTION_ASSIGNMENTS_DB, NOTION_SOURCES_DB, NOTION_TOKEN, PORT } from './config';
+import { EdlSchema, StyleIdSchema } from '@mr/contracts';
+import { exportFile, exportReel, exportTrial, readExportStatus, renderStill, stillFile } from './export';
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
+import { createIgSync } from './igSync';
+import { HookRewriteSchema, rewriteHooks } from './hookWriter';
 import { createGoogleApi } from './googleApi';
 import { createGoogleStore, createMirroredStore, folderIdFromUrl, sheetIdFromUrl } from './googleStore';
-import { createRawUploader } from './rawUpload';
+import { approvedForExport, createRawUploader } from './rawUpload';
 import { reviseEdl, ReviseSchema } from './revise';
 import { createFileStore, keepDriveIds, StoredVideoSchema } from './store';
 import { getThumb } from './thumbs';
@@ -92,12 +96,23 @@ const editedUploader = googleApi && googleStore
       store,
       draftFolderId: () => googleStore.editedFolderId(),
       findRaw: findExport,
+      // A trial reel has no upload on the engine: its export sits under its own video id.
+      fileKey: (v) => v.engineId ?? (v.trial ? v.videoId : undefined),
       readBytes,
     })
   : null;
 
+/** Plan step 7: the final MP4 of an approved video goes to Drive by itself; the upload then marks it ready (markReady). */
+const sendIfApproved = async (exportId: string): Promise<void> => {
+  const videoId = approvedForExport(await store.list(), exportId);
+  if (videoId && editedUploader) editedUploader.enqueue(videoId);
+};
+
 /** Weekly plan source (temporary Notion). The token stays in this process and is never logged or returned. */
 const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
+/** "Refresh from Instagram": Instagram numbers → Notion IG Sources. Needs both tokens. */
+const igSync = notion && IG_ACCESS_TOKEN ? createIgSync({ token: IG_ACCESS_TOKEN, notion }) : null;
+const NO_IG_SYNC = 'Refresh needs IG_ACCESS_TOKEN and NOTION_TOKEN in web-editor/.env. Add them and restart the engine.';
 const NOT_CONNECTED = 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.';
 
 const server = http.createServer(async (req, res) => {
@@ -140,8 +155,9 @@ const server = http.createServer(async (req, res) => {
         const videoId = String((await readJson(req)).videoId ?? '');
         const stored = await store.get(videoId).catch(() => null);
         if (!editedUploader || !googleStore) return json(res, 503, { error: 'The Google Sheet and Drive folder are not linked yet (see the Google card on the Board).' });
-        if (!stored?.video.engineId) return json(res, 404, { error: 'This video has no upload on the engine' });
-        if (!(await findExport(stored.video.engineId))) return json(res, 409, { error: 'Export the MP4 first, then send it to Drive.' });
+        const exportId = stored?.video.engineId ?? (stored?.video.trial ? videoId : undefined);
+        if (!exportId) return json(res, 404, { error: 'This video has no upload on the engine' });
+        if (!(await findExport(exportId))) return json(res, 409, { error: 'Export the MP4 first, then send it to Drive.' });
         editedUploader.enqueue(videoId);
         await editedUploader.flush();
         const failed = editedUploader.status().find((u) => u.videoId === videoId && u.state === 'failed');
@@ -192,6 +208,18 @@ const server = http.createServer(async (req, res) => {
       if (!rows.success) return json(res, 400, { error: 'Need 1 to 8 valid plan rows' });
       return json(res, 200, { results: await notion.writePlan(rows.data) });
     }
+    // GET status / POST start: Instagram numbers → Notion IG Sources, in the background (about 1-2 minutes)
+    if (url.pathname === '/api/instagram/sync' && (req.method === 'GET' || req.method === 'POST')) {
+      if (!igSync) return json(res, req.method === 'GET' ? 200 : 503, req.method === 'GET' ? { state: 'unavailable', error: NO_IG_SYNC } : { error: NO_IG_SYNC });
+      return json(res, 200, req.method === 'POST' ? igSync.start() : igSync.status());
+    }
+
+    // POST /api/hooks/rewrite { context, current?, instruction?, used?, n? } → { hooks: [{ text, reason }] } (Claude, ~10-30 s)
+    if (req.method === 'POST' && url.pathname === '/api/hooks/rewrite') {
+      const body = HookRewriteSchema.safeParse(await readJson(req));
+      if (!body.success) return json(res, 400, { error: 'Need the reel context, and at most 5 hooks' });
+      return json(res, 200, { hooks: await rewriteHooks(body.data) });
+    }
 
     // POST /api/revise { edl, instruction, durationS } → { edl, note } (Claude, ~10-30 s). "Ask for a change" on the edit step.
     if (req.method === 'POST' && url.pathname === '/api/revise') {
@@ -218,6 +246,88 @@ const server = http.createServer(async (req, res) => {
         : [];
       void enqueueAnalysis(parts[2]!, { episode: String(body.episode ?? ''), postedHooks: Array.isArray(body.postedHooks) ? body.postedHooks.map(String) : [], pastHooks, fresh: body.fresh === true });
       return json(res, 202, { queued: true });
+    }
+
+    // POST /api/videos/:id/export  { edl, styleId }  → renders the edit to an MP4 in the background
+    if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'export' && ID.test(parts[2] ?? '')) {
+      const body = await readJson(req);
+      const edl = EdlSchema.safeParse(body.edl);
+      const style = StyleIdSchema.safeParse(body.styleId);
+      if (!edl.success || !style.success) return json(res, 400, { error: 'Need a valid edl and styleId' });
+      exportReel(parts[2]!, edl.data, style.data)
+        .then(() => sendIfApproved(parts[2]!))
+        .catch((e) => console.log(`export ${parts[2]} failed: ${e instanceof Error ? e.message : e}`));
+      return json(res, 202, { queued: true });
+    }
+
+    // POST /api/videos/:id/still { edl, styleId } → { url } once the first frame (0.5 s, 1080×1920 PNG) is made, about 5 s.
+    if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'still' && ID.test(parts[2] ?? '')) {
+      const body = await readJson(req);
+      const edl = EdlSchema.safeParse(body.edl);
+      const style = StyleIdSchema.safeParse(body.styleId);
+      if (!edl.success || !style.success) return json(res, 400, { error: 'Need a valid edl and styleId' });
+      try {
+        await renderStill(parts[2]!, edl.data, style.data);
+        return json(res, 200, { url: `/api/videos/${parts[2]}/still?v=${Date.now()}` });
+      } catch (e) {
+        return json(res, 500, { error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    // GET /api/videos/:id/still → the PNG (under /api so the web dev proxy already passes it)
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'still' && ID.test(parts[2] ?? '')) {
+      const png = await readFile(stillFile(parts[2]!)).catch(() => null);
+      if (!png) return json(res, 404, { error: 'No first frame yet' });
+      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
+      return void res.end(png);
+    }
+
+    // POST /api/videos/:id/export-trial  { reelCode, hookText, rank, styleId }  → renders a trial reel (the reel already on Instagram + the new hook)
+    // in the background. :id is the video's own id; status and download work as for any export.
+    if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'export-trial' && ID.test(parts[2] ?? '')) {
+      const body = await readJson(req);
+      const style = StyleIdSchema.safeParse(body.styleId);
+      const reelCode = String(body.reelCode ?? '');
+      const hookText = String(body.hookText ?? '').trim();
+      const rank = Number(body.rank);
+      // Optional: where the hook box sits (% of the frame), to cover the title baked into the reel.
+      const hookBox = body.hookTop === undefined && body.hookHeight === undefined && body.hookSize === undefined ? undefined : { top: Number(body.hookTop), height: Number(body.hookHeight), size: Number(body.hookSize) };
+      const boxOk = !hookBox || (hookBox.top >= 0 && hookBox.top <= 90 && hookBox.height > 0 && hookBox.height <= 90 && hookBox.size >= 2 && hookBox.size <= 20);
+      if (!style.success || !/^[A-Za-z0-9_-]{6,40}$/.test(reelCode) || !hookText || hookText.length > 200 || !Number.isInteger(rank) || rank < 1 || rank > 8 || !boxOk) {
+        return json(res, 400, { error: 'Need reelCode, hookText (up to 200 characters), rank 1 to 8, styleId, and hookTop/hookHeight (0 to 90) with hookSize (2 to 20) if given' });
+      }
+      // The reel's ig_media_id comes from the saved record, so a reel missing from automation/work can be downloaded from Instagram.
+      const reelId = (await store.get(parts[2]!).catch(() => null))?.video.trial?.reelId;
+      exportTrial(parts[2]!, { workDir: AUTOMATION_WORK_DIR, reelCode, hookText, rank, styleId: style.data, hookBox, reelId, cacheDir: path.join(DATA_DIR, 'sources'), igToken: IG_ACCESS_TOKEN })
+        .then(() => sendIfApproved(parts[2]!))
+        .catch(async (e) => {
+        const error = e instanceof Error ? e.message : String(e);
+        console.log(`export ${parts[2]} failed: ${error}`);
+        // Problems found before the render starts (no source file, busy) leave no status behind: record them so the page can show why.
+        if ((await readExportStatus(parts[2]!))?.state !== 'rendering') {
+          await mkdir(videoDir(parts[2]!) + '/export', { recursive: true });
+          await writeFile(path.join(videoDir(parts[2]!), 'export', 'status.json'), JSON.stringify({ state: 'failed', step: 'Failed', error, updatedAt: new Date().toISOString() }));
+        }
+      });
+      return json(res, 202, { queued: true });
+    }
+
+    // GET /api/videos/:id/export  → { state, step, ... } ; GET /export/:id  → the MP4
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'videos' && parts[3] === 'export' && ID.test(parts[2] ?? '')) {
+      const s = await readExportStatus(parts[2]!);
+      return s ? json(res, 200, s) : json(res, 404, { error: 'Not exported yet' });
+    }
+    if (req.method === 'GET' && parts[0] === 'export' && ID.test(parts[1] ?? '')) {
+      const file = exportFile(parts[1]!);
+      const info = await stat(file).catch(() => null);
+      if (!info) return json(res, 404, { error: 'Not exported yet' });
+      // Range support, so the page can play the rendered reel in a <video> and seek in it.
+      const range = parseRange(req.headers.range, info.size);
+      if (range) {
+        res.writeHead(206, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-range': `bytes ${range.start}-${range.end}/${info.size}`, 'content-length': range.end - range.start + 1 });
+        return void createReadStream(file, range).pipe(res);
+      }
+      res.writeHead(200, { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-length': info.size, 'content-disposition': `attachment; filename="medroyale-reel-${parts[1]}.mp4"` });
+      return void createReadStream(file).pipe(res);
     }
 
     // GET /api/videos/:id/status

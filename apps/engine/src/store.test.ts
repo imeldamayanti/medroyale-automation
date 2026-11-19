@@ -79,6 +79,18 @@ describe('keepDriveIds', () => {
     expect(keepDriveIds(fromWeb, previous).video).toMatchObject({ hookText: 'New hook.', rawDriveId: 'RAW', finalDriveId: 'FINAL' });
   });
 
+  it('keeps a ready video ready when the web app saves its older "scheduled" copy', () => {
+    const previous = stored('v-1', at, { status: 'ready', finalDriveId: 'FINAL' });
+    const fromWeb = stored('v-1', at, { status: 'scheduled', caption: 'Edited caption' });
+    expect(keepDriveIds(fromWeb, previous).video).toMatchObject({ status: 'ready', finalDriveId: 'FINAL', caption: 'Edited caption' });
+  });
+
+  it('never makes a video ready by itself: only a fresh upload of the final MP4 does that', () => {
+    const previous = stored('v-1', at, { status: 'schedule_pending', finalDriveId: 'OLD-EXPORT' });
+    const approved = stored('v-1', at, { status: 'scheduled' });
+    expect(keepDriveIds(approved, previous).video.status).toBe('scheduled');
+  });
+
   it('lets an id the save carries win', () => {
     const previous = stored('v-1', at, { finalDriveId: 'OLD' });
     expect(keepDriveIds(stored('v-1', at, { finalDriveId: 'NEW' }), previous).video.finalDriveId).toBe('NEW');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, stepForStatus, type Video } from './video';
+import { advance, markReady, stepForStatus, stepsFor, VideoSchema, WIZARD_STEPS, type Video } from './video';
 
 const base: Video = {
   videoId: 'v1',
@@ -22,6 +22,18 @@ describe('stepForStatus', () => {
     expect(stepForStatus('edit_pending')).toBe('edit');
     expect(stepForStatus('schedule_pending')).toBe('schedule');
     expect(stepForStatus('posted')).toBe('done');
+  });
+});
+
+describe('markReady', () => {
+  it('makes a scheduled video ready once its final MP4 is on Drive', () => {
+    expect(markReady({ ...base, status: 'scheduled', finalDriveId: 'D1' }).status).toBe('ready');
+  });
+
+  it('leaves a scheduled video without a final file, and any other status, as it is', () => {
+    expect(markReady({ ...base, status: 'scheduled' }).status).toBe('scheduled');
+    expect(markReady({ ...base, status: 'editing', finalDriveId: 'D1' }).status).toBe('editing');
+    expect(markReady({ ...base, status: 'posted', finalDriveId: 'D1' }).status).toBe('posted');
   });
 });
 
@@ -62,5 +74,22 @@ describe('revise', () => {
   });
   it('refuses to revise a scheduled video', () => {
     expect(() => revise({ ...base, status: 'scheduled' }, 'hook')).toThrow();
+  });
+});
+
+describe('trial reels (a reused Full reel: only the hook changes)', () => {
+  const trial: Video = { ...base, trial: { weekStart: '2026-11-16', rank: 1, reelId: 'ig1', reelCode: 'ABC', tier: 'Top', why: 'Top.' } };
+  it('skip first frame and edit: hook approval goes straight to schedule', () => {
+    expect(advance(trial, 'imelda').status).toBe('schedule_pending');
+  });
+  it('only have the hook and schedule steps', () => {
+    expect(stepsFor(trial)).toEqual(['hook', 'schedule']);
+    expect(stepsFor(base)).toEqual(WIZARD_STEPS);
+  });
+  it('can be sent back to the hook after approval', () => {
+    expect(revise({ ...trial, status: 'schedule_pending' }, 'hook').status).toBe('hook_pending');
+  });
+  it('survive the schema', () => {
+    expect(VideoSchema.parse(trial).trial?.reelCode).toBe('ABC');
   });
 });

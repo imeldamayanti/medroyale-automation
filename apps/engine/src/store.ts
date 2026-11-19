@@ -20,6 +20,9 @@ export function keepDriveIds(incoming: StoredVideo, previous: StoredVideo | null
   const video = { ...incoming.video };
   video.rawDriveId ??= previous.video.rawDriveId;
   video.finalDriveId ??= previous.video.finalDriveId;
+  // `ready` is set by the engine when the final MP4 is uploaded (markReady): an older "scheduled" copy from the web must not undo
+  // it. A save never makes a video ready by itself, since its finalDriveId may be an export from before the approval.
+  if (previous.video.status === 'ready' && video.status === 'scheduled') video.status = 'ready';
   return { ...incoming, video };
 }
 

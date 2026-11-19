@@ -1,6 +1,8 @@
 import type { Reel, Week } from '@mr/contracts';
 import { useEffect, useState } from 'react';
-import { Card, EmptyState, Icon, SummaryCard, Tabs } from '../components/ui';
+import { createPortal } from 'react-dom';
+import { useHeaderSlot } from '../components/Layout';
+import { Card, EmptyState, Icon, SummaryCard } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { compact } from '../lib/format';
 import { formatPostTime, isoToUkWall, weekRange } from '../lib/time';
@@ -17,6 +19,7 @@ export function RecapPage() {
   const [weeks, setWeeks] = useState<Week[]>([]);
   const [reels, setReels] = useState<Reel[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  const slot = useHeaderSlot();
 
   useEffect(() => {
     data.listWeeks().then((w) => {
@@ -29,16 +32,28 @@ export function RecapPage() {
 
   const week = weeks.find((w) => w.weekStart === sel);
   const weekReels = reels && week ? reels.filter((r) => inWeek(r.publishedAt, week.weekStart)) : null;
+  // One week shows at a time; the blue pill is the picker for the others.
+  const head = (
+    <div className="page-head">
+      <h2>Week recap</h2>
+      {week && (
+        <label className="mpill mpill-select">
+          <Icon name="calendar" size={18} />
+          {weekRange(week.weekStart)}
+          <Icon name="chevron-down" size={16} />
+          <select aria-label="Week" value={week.weekStart} onChange={(e) => setSel(e.target.value)}>
+            {weeks.map((w) => <option key={w.weekStart} value={w.weekStart}>{weekRange(w.weekStart)}</option>)}
+          </select>
+        </label>
+      )}
+      <span className="sp" />
+      <span className="small muted">Views and retention come from Instagram.</span>
+    </div>
+  );
   return (
     <div className="stack" style={{ gap: 24 }}>
       <h1 className="sr-only">Weekly recap</h1>
-      <div className="page-head">
-        <h2>Week recap</h2>
-        {week && <span className="mpill"><Icon name="calendar" size={18} />{weekRange(week.weekStart)}</span>}
-        <span className="sp" />
-        <span className="small muted">Views and retention come from Instagram.</span>
-      </div>
-      {weeks.length > 0 && <Tabs label="Weeks" value={sel} onChange={setSel} items={weeks.map((w) => ({ id: w.weekStart, label: `Week of ${w.weekStart}` }))} />}
+      {slot ? createPortal(head, slot) : head}
       {week && (
         <div className="grid-4">
           <SummaryCard data-testid="tile-posts" icon="video" label="Posts" value={week.posts} unit={week.posts === 1 ? 'reel' : 'reels'} />
