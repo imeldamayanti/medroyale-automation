@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, matchAssignments, median, pickWeek, retention3s, slotPost, weekStartOf } from './plan';
+import { addDays, extraSlot, matchAssignments, median, pickExtra, pickWeek, retention3s, slotPost, weekStartOf } from './plan';
 import type { Assignment, PlanData, SourceReel } from './types';
 
 const reel = (code: string, views: number, skip: number | null, over: Partial<SourceReel> = {}): SourceReel => ({
@@ -120,6 +120,46 @@ describe('one video, many reels', () => {
   it('does not mistake a short code for a word in the notes', () => {
     const row = asg('', 'Done', '2026-11-09', '2026-11-10T18:00:00.000Z', { sourceCodes: [], title: 'Mystery — 1.2K', hookChoices: 'A good hook' });
     expect(matchAssignments([row], base()).byReel.size).toBe(0);
+  });
+});
+
+describe('an extra video for the week', () => {
+  it('slotPost takes a time of day, on a London clock', () => {
+    expect(slotPost('2026-11-16', 3, '18:30')).toBe('2026-11-19T18:30:00.000Z');
+    expect(slotPost('2026-07-13', 1, '18:30')).toBe('2026-07-14T17:30:00.000Z');
+  });
+
+  it('is posted at 18:30 UK today while that is still at least 15 minutes away, and tomorrow after that', () => {
+    expect(extraSlot(WEEK, 5, new Date('2026-11-19T14:00:00Z'))).toEqual({ rank: 5, day: 3, tier: 'Mid', time: '18:30' });
+    expect(extraSlot(WEEK, 5, new Date('2026-11-19T18:20:00Z')).day).toBe(4);
+    expect(extraSlot(WEEK, 6, new Date('2026-11-19T20:00:00Z')).day).toBe(4);
+  });
+
+  it('never goes past Sunday', () => {
+    expect(extraSlot(WEEK, 5, new Date('2026-11-22T19:00:00Z')).day).toBe(6);
+    expect(extraSlot(WEEK, 5, new Date('2026-12-01T10:00:00Z')).day).toBe(6);
+  });
+
+  it('is picked by the analysis: the best quality reel well above the median that the week is not using yet', () => {
+    const plan = pickWeek(data(base(), rows), WEEK);
+    const taken = new Set(plan.picks.map((p) => p.videoId));
+    const first = pickExtra(plan, taken, '2026-11-19')!;
+    expect(first.reel.code).toBe('C'); // A, B, D and E are on the plan; C is the best of what is left above the Mid line
+    taken.add(first.videoId);
+    expect(pickExtra(plan, taken, '2026-11-19')!.reel.code).toBe('F'); // nothing left above the line: the one with the most views
+  });
+
+  it('says so when no reel is left', () => {
+    const plan = pickWeek(data(base(), rows), WEEK);
+    expect(pickExtra(plan, new Set(plan.candidates.map((c) => c.videoId)), '2026-11-19')).toBeUndefined();
+  });
+
+  it('does not offer a reel that is still resting on that day', () => {
+    const r = [...base(), reel('M', 29500, 30)];
+    const used = [asg('M', 'Done', '2026-10-19', '2026-10-24T18:00:00.000+00:00')]; // rests until 21 Nov
+    const plan = pickWeek(data(r, used), WEEK);
+    const taken = new Set(plan.picks.map((p) => p.videoId));
+    expect(pickExtra(plan, taken, '2026-11-19')!.reel.code).not.toBe('M');
   });
 });
 

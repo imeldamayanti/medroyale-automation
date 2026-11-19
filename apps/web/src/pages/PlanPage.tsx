@@ -8,7 +8,7 @@ import { useCurrentUser, useData } from '../data/DataProvider';
 import { usePlanSource } from '../data/planSource';
 import { RefreshNumbers } from '../features/plan/RefreshNumbers';
 import { checkHook, draftHooks, MAX_WORDS, sourceFacts, usedHooks, wordCount } from '../features/plan/hooks';
-import { addDays, baseTitle, makePick, pickWeek, SLOTS, weekStartOf, type Pick, type Tier } from '../features/plan/plan';
+import { addDays, baseTitle, EXTRA_FIRST_RANK, extraSlot, makePick, MAX_RANK, pickExtra, pickWeek, SLOTS, slotPost, weekStartOf, type Pick, type Slot, type Tier } from '../features/plan/plan';
 import type { Assignment, SourceReel } from '../features/plan/types';
 import { compact } from '../lib/format';
 import { postTimeLines, weekRange } from '../lib/time';
@@ -64,7 +64,7 @@ function trialRows(videos: Video[]): Assignment[] {
   });
 }
 
-const slotOf = (rank: number) => SLOTS.find((s) => s.rank === rank)!;
+const plannedSlot = (rank: number): Slot => SLOTS.find((s) => s.rank === rank)!;
 const shortDate = (iso: string) => (iso ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(iso)) : '—');
 
 /** A frame of the reel from the engine (Instagram's thumbnail or a frame of the source video); a plain note when it has none. */
@@ -78,7 +78,7 @@ function Thumb({ reel }: { reel: SourceReel }) {
 }
 
 /** Weekly plan: pick the week's 4 reels from the Instagram numbers and draft a hook for each. Each row is approved here and becomes a trial reel on the Board. */
-export function PlanPage({ initialWeek }: { initialWeek?: string }) {
+export function PlanPage({ initialWeek, now }: { initialWeek?: string; now?: Date }) {
   const source = usePlanSource();
   const data = useData();
   const { user } = useCurrentUser();
@@ -88,6 +88,11 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
   /** The flow runs one week at a time: this week's content is picked, checked, edited, exported and uploaded. */
   const weekStart = useMemo(() => initialWeek ?? weekStartOf(new Date()), [initialWeek]);
   const [state, setState] = useState<Record<string, RowState>>({});
+  /** Extra videos added with "Add a video" that are not saved yet (rank 5 and up). A saved extra comes back from its trial reel. */
+  const [extras, setExtras] = useState<number[]>([]);
+  const clock = useMemo(() => now ?? new Date(), [now]);
+  /** The planned four keep their day; an extra goes out today at 18:30 UK while that is still ahead, else the next day. */
+  const slotFor = useCallback((rank: number): Slot => (rank >= EXTRA_FIRST_RANK ? extraSlot(weekStart, rank, clock) : plannedSlot(rank)), [weekStart, clock]);
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,8 +124,24 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
     const picks: Pick[] = plan.picks.map((p) => {
       const reelId = saved.get(p.rank)?.trial!.reelId ?? state[`${weekStart}:${p.rank}`]?.reelId;
       const cand = reelId ? plan.candidates.find((c) => c.reel.id === reelId) : undefined;
-      return cand ? makePick(weekStart, slotOf(p.rank), cand, plan.medianViews, planData.syncedAt) : p;
+      return cand ? makePick(weekStart, slotFor(p.rank), cand, plan.medianViews, planData.syncedAt) : p;
     });
+    // Extra videos (rank 5 and up): the saved ones, then the ones just added. The analysis picks each from what the week is not using.
+    const extraRanks = [...new Set([...saved.keys()].filter((r) => r >= EXTRA_FIRST_RANK).concat(extras))].sort((a, b) => a - b);
+    const takenIds = new Set(picks.map((p) => p.videoId));
+    for (const rank of extraRanks) {
+      const slot = slotFor(rank);
+      const reelId = saved.get(rank)?.trial!.reelId ?? state[`${weekStart}:${rank}`]?.reelId;
+      const cand = (reelId ? plan.candidates.find((c) => c.reel.id === reelId) : undefined) ?? pickExtra(plan, takenIds, addDays(weekStart, slot.day));
+      if (!cand) continue;
+      takenIds.add(cand.videoId);
+      picks.push(makePick(weekStart, slot, cand, plan.medianViews, planData.syncedAt));
+    }
+    // A saved row shows the time it is really scheduled for: the schedule step can change it.
+    for (const [i, p] of picks.entries()) {
+      const v = saved.get(p.rank);
+      if (v) picks[i] = { ...p, post: v.postAtUk };
+    }
     const taken: string[] = [];
     const base = picks.map((pick) => {
       const video = saved.get(pick.rank);
@@ -131,7 +152,7 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
     });
     const rows = base.map((b, i) => ({ ...b, phase: phaseOf(b.video), issues: checkHook(b.hook, [...used, ...base.filter((_, j) => j !== i).map((o) => o.hook)]) }));
     return { rows };
-  }, [plan, planData, videos, trials, state, weekStart]);
+  }, [plan, planData, videos, trials, state, extras, slotFor, weekStart]);
 
   if (!loaded || !plan || !view) {
     return (
@@ -186,9 +207,11 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
   const reopen = (r: Row) => act(r.pick.rank, () => data.revise(r.video!.videoId, 'hook'));
   /** The next reel that passes the rules for this slot; the system picks, nobody chooses from a list. */
   const nextReel = (r: Row) => {
-    const day = addDays(weekStart, slotOf(r.pick.rank).day);
+    const day = addDays(weekStart, slotFor(r.pick.rank).day);
     const taken = new Set(rows.filter((o) => o.pick.rank !== r.pick.rank).map((o) => o.pick.videoId));
-    const options = plan.candidates.filter((c) => c.eligibleFrom <= day && !taken.has(c.videoId));
+    const open = plan.candidates.filter((c) => c.eligibleFrom <= day && !taken.has(c.videoId));
+    // An extra goes by the analysis (best quality first); the planned slots keep their own order (most views first).
+    const options = r.pick.rank >= EXTRA_FIRST_RANK ? [...open].sort((a, b) => b.score - a.score) : open;
     const at = options.findIndex((c) => c.reel.id === r.pick.reel.id);
     const next = options[(at + 1) % Math.max(1, options.length)];
     return next && next.reel.id !== r.pick.reel.id ? next : null;
@@ -200,13 +223,18 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
       setState((s) => ({ ...s, [`${weekStart}:${r.pick.rank}`]: { reelId: next.reel.id } }));
       return;
     }
-    const pick = makePick(weekStart, slotOf(r.pick.rank), next, plan.medianViews, loaded.data.syncedAt);
+    const pick = makePick(weekStart, slotFor(r.pick.rank), next, plan.medianViews, loaded.data.syncedAt);
     const others = rows.filter((o) => o.pick.rank !== r.pick.rank).map((o) => o.hook);
     const used = usedHooks((planData?.assignments ?? []).filter((a) => a.weekStart !== weekStart));
     void act(r.pick.rank, () => data.retargetTrial(r.video!.videoId, inputFor(pick, draftHooks(sourceFacts(next.reel), [...used, ...others], undefined, 4, r.pick.rank - 1))));
   };
 
   const approvedCount = rows.filter((r) => r.phase !== 'draft').length;
+  /** "Add a video": the next extra rank, and whether the analysis still has a reel for it. */
+  const nextRank = Math.max(EXTRA_FIRST_RANK - 1, ...rows.map((r) => r.pick.rank)) + 1;
+  const nextSlot = slotFor(nextRank);
+  const canAdd = nextRank <= MAX_RANK && pickExtra(plan, new Set(rows.map((r) => r.pick.videoId)), addDays(weekStart, nextSlot.day)) !== undefined;
+  const addExtra = () => setExtras((e) => [...e, nextRank]);
 
   return (
     <div className="stack" style={{ gap: 24 }}>
@@ -370,6 +398,18 @@ export function PlanPage({ initialWeek }: { initialWeek?: string }) {
                       </tr>
                     );
                   })}
+                  <tr className="plan-add">
+                    <td colSpan={5}>
+                      <div className="row g8" style={{ flexWrap: 'wrap' }}>
+                        <Button variant="secondary" size="sm" icon={<Icon name="plus" size={16} />} onClick={addExtra} disabled={!canAdd || busy !== null}>Add a video</Button>
+                        <span className="cap muted">
+                          {canAdd
+                            ? `The analysis picks the best reel that is left. It is posted ${postTimeLines(slotPost(weekStart, nextSlot.day, nextSlot.time)).date} at ${nextSlot.time ?? '18:00'} UK; change the time in the schedule step.`
+                            : 'No more reels to add: every reel that passes the rules is already on the plan.'}
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
