@@ -27,6 +27,12 @@ export const NOTION_TOKEN = process.env.NOTION_TOKEN ?? '';
 export const NOTION_SOURCES_DB = process.env.NOTION_SOURCES_DB ?? '3f9c0856-11cd-817a-bfd0-f91f6c0a5dfa';
 /** Reel pictures: Instagram's own thumbnail (needs the token) or a frame of the source video kept in automation/work (read only). */
 export const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN ?? '';
+/**
+ * Auto-post to Instagram: `off`, `dry-run` (the default: only logs what it would post) or `live` (posts for real).
+ * Live needs IG_ACCESS_TOKEN with the instagram_business_content_publish scope. A video more than IG_MAX_LATE_HOURS past its time is never posted.
+ */
+export const IG_AUTOPOST = (['off', 'dry-run', 'live'] as const).find((m) => m === process.env.IG_AUTOPOST) ?? 'dry-run';
+export const IG_MAX_LATE_HOURS = Number(process.env.IG_MAX_LATE_HOURS ?? 3);
 export const AUTOMATION_WORK_DIR = process.env.AUTOMATION_WORK_DIR ?? path.resolve(here, '../../../../automation/work');
 /** Google login as the office account (OAuth Desktop client). The secret is private: never logged or sent to the browser. */
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? '';

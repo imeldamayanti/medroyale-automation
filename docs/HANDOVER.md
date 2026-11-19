@@ -133,3 +133,13 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 - Restart the web dev server after changing `vite.config.ts` (the proxy). Don't run the engine in watch mode, because a restart kills running jobs.
 - Imelda writes in casual Indonesian; reply in Indonesian, keep it short, and say the plan before multi-step file work.
 - Test-first: every behaviour change gets a failing test first.
+
+## Auto-post to Instagram (built 2026-11-19, dry-run by default)
+
+- Code: `apps/engine/src/igPublish.ts` (tests: `igPublish.test.ts`), wired in `server.ts`. Every minute it looks at saved videos and posts a **`ready`, approved** (`scheduleApprovedBy`) video whose `postAtUk` has come, once (`igMediaId`), as a trial reel (`trial_params` = the video's `trialStrategy`).
+- Modes, set with `IG_AUTOPOST` in `web-editor/.env`: `off`, `dry-run` (default: only logs what it would post), `live`. Status of the last pass: `GET /api/instagram/post-status`.
+- Never posts a video more than `IG_MAX_LATE_HOURS` (default 3) past its time: it would land at the wrong time of day. Such a video stays `ready` and shows as `late` in the status; re-schedule it to post it.
+- Flow: create a resumable Reels container → upload the exported MP4 → wait for `FINISHED` → `media_publish` → read the permalink. The video is `posting` before anything is sent. A failure before publish puts it back to `ready` with the reason in `error`; a failure at publish makes it `failed` (it may have gone up: check Instagram before retrying).
+- `ready` needs the final MP4 on Drive (`finalDriveId`). A video approved before its last export has no Drive copy yet until "Send to Google Drive" is used or it is exported again.
+- Not verified against a real post yet: that @medroyaleuk may use `trial_params` through the API. The token has the publish scope (checked with `content_publishing_limit`). Poster Aamir also posts to this account: keep slot times apart.
+- Not built: a screen for the status, token refresh (long-lived tokens last about 60 days).

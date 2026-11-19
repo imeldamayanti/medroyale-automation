@@ -10,6 +10,8 @@ import { exportFile, exportReel, exportTrial, readExportStatus, renderStill, sti
 import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
+import { IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
+import { createIgPublisher } from './igPublish';
 import { createIgSync } from './igSync';
 import { HookRewriteSchema, rewriteHooks } from './hookWriter';
 import { createGoogleApi } from './googleApi';
@@ -112,6 +114,20 @@ const sendIfApproved = async (exportId: string): Promise<void> => {
 const notion = NOTION_TOKEN ? createNotion({ token: NOTION_TOKEN, sourcesDb: NOTION_SOURCES_DB, assignmentsDb: NOTION_ASSIGNMENTS_DB }) : null;
 /** "Refresh from Instagram": Instagram numbers → Notion IG Sources. Needs both tokens. */
 const igSync = notion && IG_ACCESS_TOKEN ? createIgSync({ token: IG_ACCESS_TOKEN, notion }) : null;
+/** Auto-post: a ready, approved video goes to Instagram as a trial reel when its time comes. IG_AUTOPOST says off, dry-run (default) or live. */
+const igPublisher = IG_ACCESS_TOKEN
+  ? createIgPublisher({
+      token: IG_ACCESS_TOKEN,
+      store,
+      mode: IG_AUTOPOST,
+      maxLateMs: IG_MAX_LATE_HOURS * 3600_000,
+      findFile: async (v) => {
+        const key = v.engineId ?? (v.trial ? v.videoId : undefined);
+        const file = key ? await findExport(key) : null;
+        return file ? { path: file.path, size: file.size } : null;
+      },
+    })
+  : null;
 const NO_IG_SYNC = 'Refresh needs IG_ACCESS_TOKEN and NOTION_TOKEN in web-editor/.env. Add them and restart the engine.';
 const NOT_CONNECTED = 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.';
 
@@ -212,6 +228,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/instagram/sync' && (req.method === 'GET' || req.method === 'POST')) {
       if (!igSync) return json(res, req.method === 'GET' ? 200 : 503, req.method === 'GET' ? { state: 'unavailable', error: NO_IG_SYNC } : { error: NO_IG_SYNC });
       return json(res, 200, req.method === 'POST' ? igSync.start() : igSync.status());
+    }
+
+    // GET /api/instagram/post-status → { mode, lastTickAt, decisions }: what auto-post did, or would do, on its last pass.
+    if (req.method === 'GET' && url.pathname === '/api/instagram/post-status') {
+      return json(res, 200, igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' });
     }
 
     // POST /api/hooks/rewrite { context, current?, instruction?, used?, n? } → { hooks: [{ text, reason }] } (Claude, ~10-30 s)
@@ -372,6 +393,12 @@ async function recoverStaleJobs() {
 void recoverStaleJobs().then(() =>
   server.listen(PORT, '127.0.0.1', () => {
     console.log(`engine on http://127.0.0.1:${PORT} · data in ${DATA_DIR}`);
+    if (igPublisher) {
+      console.log(`instagram auto-post: ${IG_AUTOPOST}${IG_AUTOPOST === 'dry-run' ? ' (only says what it would post; set IG_AUTOPOST=live in .env to post)' : ''}`);
+      const pass = () => void igPublisher.tick().catch((e: unknown) => console.log(`instagram auto-post pass failed: ${e instanceof Error ? e.message.split(IG_ACCESS_TOKEN).join('[token]') : e}`));
+      pass();
+      setInterval(pass, 60_000).unref();
+    }
     if (googleStore) {
       // Copy what is already saved, then retry anything that failed every minute.
       void store.syncAll();

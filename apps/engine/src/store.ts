@@ -23,6 +23,12 @@ export function keepDriveIds(incoming: StoredVideo, previous: StoredVideo | null
   // `ready` is set by the engine when the final MP4 is uploaded (markReady): an older "scheduled" copy from the web must not undo
   // it. A save never makes a video ready by itself, since its finalDriveId may be an export from before the approval.
   if (previous.video.status === 'ready' && video.status === 'scheduled') video.status = 'ready';
+  // The same for auto-post: a video being posted, or posted, and the Instagram id and link the engine wrote, stay as they are.
+  video.igMediaId ??= previous.video.igMediaId;
+  video.permalink ??= previous.video.permalink;
+  if ((previous.video.status === 'posting' || previous.video.status === 'posted') && (video.status === 'scheduled' || video.status === 'ready')) {
+    video.status = previous.video.status;
+  }
   return { ...incoming, video };
 }
 

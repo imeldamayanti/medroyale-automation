@@ -91,6 +91,17 @@ describe('keepDriveIds', () => {
     expect(keepDriveIds(approved, previous).video.status).toBe('scheduled');
   });
 
+  it('keeps a video that is being posted, or is posted, as it is when the web app saves its older "ready" copy', () => {
+    for (const status of ['posting', 'posted'] as const) {
+      const previous = stored('v-1', at, { status, finalDriveId: 'FINAL', igMediaId: status === 'posted' ? 'MEDIA' : undefined, permalink: status === 'posted' ? 'https://www.instagram.com/reel/X/' : undefined });
+      const fromWeb = stored('v-1', at, { status: 'ready', caption: 'Edited caption' });
+      const out = keepDriveIds(fromWeb, previous).video;
+      expect(out.status).toBe(status);
+      expect(out.igMediaId).toBe(previous.video.igMediaId);
+      expect(out.permalink).toBe(previous.video.permalink);
+    }
+  });
+
   it('lets an id the save carries win', () => {
     const previous = stored('v-1', at, { finalDriveId: 'OLD' });
     expect(keepDriveIds(stored('v-1', at, { finalDriveId: 'NEW' }), previous).video.finalDriveId).toBe('NEW');
