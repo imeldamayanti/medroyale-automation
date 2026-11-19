@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedRoyale Ad Storyboard v9</title>
+<style>
+  @font-face { font-family: Hanken; font-weight: 700; src: url(assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(assets/fonts/inter-600.woff2) format("woff2"); }
+  :root { --bg: #0e1020; --card: #171a30; --line: #2a2f55; --ink: #eef0ff; --muted: #9aa0d0; --acc: #94beff; --tag: #343cc6; --warn: #ffd23f; --ok: #5ce1a5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 40px 16px 100px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font: 800 40px/1.1 Hanken, system-ui; letter-spacing: -.02em; margin: 0 0 8px; }
+  h2 { font: 700 26px/1.2 Hanken, system-ui; margin: 56px 0 16px; }
+  .sub { color: var(--muted); max-width: 900px; margin-bottom: 18px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 14px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .status { border: 1px solid var(--warn); color: var(--warn); border-radius: 12px; padding: 10px 16px; margin: 18px 0; background: rgba(255,210,63,.07); }
+  .sheet { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .cmp { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .bar { display: flex; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 4px; font-size: 12px; }
+  .bar div { display: grid; place-items: center; background: var(--tag); border-right: 2px solid var(--bg); color: #fff; white-space: nowrap; overflow: hidden; padding: 0 4px; }
+  .bar div:nth-child(even) { background: #4a55e0; }
+  .ticks { display: flex; justify-content: space-between; font: 500 12px ui-monospace, "SF Mono", monospace; color: var(--muted); }
+  .beat { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin: 22px 0; }
+  .hd { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tm { font: 600 14px ui-monospace, "SF Mono", monospace; background: var(--tag); border-radius: 10px; padding: 5px 12px; }
+  .hd h3 { font: 700 24px Hanken, system-ui; margin: 0; letter-spacing: -.01em; }
+  .frames { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #3a56bf; }
+  figcaption { font: 500 13px ui-monospace, "SF Mono", monospace; color: var(--muted); margin-top: 6px; }
+  dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 18px; margin: 0; }
+  dt { color: var(--muted); font-weight: 600; }
+  dd { margin: 0; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; }
+  .note ul { margin: 0; padding-left: 20px; }
+  .note li { margin: 6px 0; }
+  .fix { color: var(--ok); font-weight: 600; }
+  code { background: #0b0d1c; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  @media (max-width: 640px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>MedRoyale App Store ad: storyboard v9</h1>
+<div class="sub">Still frames only: 21 key frames. No animation and no video yet. The new direction is "exploded UI": the phone always stands upright and faces the front, and the important part of each beat lifts out of the screen as a large card. The space it leaves in the phone stays as a soft empty slot. The ending is built to match your App Store image.</div>
+
+<div class="pills">
+  <div class="pill"><b>~26s</b> loop (max 30s)</div>
+  <div class="pill"><b>3840 × 2560</b> · 3:2 · 30 fps</div>
+  <div class="pill">muted · no VO</div>
+  <div class="pill">font <b>Hanken Grotesk</b> + Inter (in-app)</div>
+  <div class="pill">users <b>ikhsansdq</b> · <b>imeldaa</b></div>
+  <div class="pill"><b>University of Manchester</b> · UK</div>
+  <div class="pill">no confetti · no tilt</div>
+</div>
+<div class="status"><b>Status:</b> frames waiting for your approval. Next step after approval: motion preview <code>storyboard-appstore/ad-v9.html</code>. The MP4 is exported only when you say so.</div>
+
+<h2>What changed from v8</h2>
+<div class="note"><ul>
+  <li><span class="fix">Phone upright in every frame.</span> No rotate or perspective tilt, no spins. Movement comes from camera push-in, pan and scale only.</li>
+  <li><span class="fix">Exploded UI.</span> Answer cards, the score header, the YOU WIN card, the explanation, the rating row and the profile card all lift out of the phone as sharp HTML cards (1.6–2.2× their size in the phone). One soft blue-tinted shadow, no glow, no outline, no glass.</li>
+  <li><span class="fix">Softer background.</span> Colours sampled from your ending image, then flattened: wide smooth stops, no blobs, rays, lines or grain.</li>
+  <li><span class="fix">Opens with the one-line headline</span> "Medical revision. Made social.", then the app icon pops and the wordmark slides out beside it.</li>
+  <li><span class="fix">+20 has a cause.</span> The +20 leaves the green answer card and flies into ikhsansdq's score. The header then lifts out as a big 20 · 0 card.</li>
+  <li><span class="fix">Win the 1v1 is a race.</span> The same header card ticks Question 2 … 5 while the scores climb in turns (imeldaa leads once), ending 72 · 65. Then the real win screen and a "YOU WIN!" card. No confetti, no dark tilted crop.</li>
+  <li><span class="fix">Explanation merged into one beat</span> (v8 had two).</li>
+  <li><span class="fix">Ending matches your App Store image,</span> with the names and university swapped: ikhsansdq, imeldaa, University of Manchester.</li>
+  <li><span class="fix">No more side-swap slide.</span> Beats connect through the lifted card (shared element), plus a hard cut + push-in at logo → notification and rate → profile.</li>
+</ul></div>
+
+<h2>All 21 frames</h2>
+<img class="sheet" src="frames-v9/00-contact-sheet.png" alt="Contact sheet of all 21 frames">
+
+<h2>Ending vs your reference</h2>
+<div class="cmp">
+  <figure><img src="frames-v9/20-ending-hold.png" alt=""><figcaption>v9 frame 20 · ending hold</figcaption></figure>
+  <figure><img src="assets/ref/ending-ref-imelda.jpg" alt=""><figcaption>reference · ending-ref-imelda.jpg (names to swap)</figcaption></figure>
+</div>
+
+<h2>Timeline</h2>
+<div class="bar">
+  <div style="flex:2">Headline</div>
+  <div style="flex:2">Logo</div>
+  <div style="flex:2">Notification</div>
+  <div style="flex:4">Swipe L / R</div>
+  <div style="flex:2">+20</div>
+  <div style="flex:2.5">Race + win</div>
+  <div style="flex:2.5">Explanation</div>
+  <div style="flex:2.5">Rate</div>
+  <div style="flex:2">Profile</div>
+  <div style="flex:3.8">Ending</div>
+  <div style="flex:.7">Loop</div>
+</div>
+<div class="ticks"><span>0s</span><span>6.5</span><span>13</span><span>19.5</span><span>26s</span></div>
+
+<h2>Beats</h2>
+
+<div class="beat">
+  <div class="hd"><span class="tm">0.0 – 2.0s</span><h3>1. Headline</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/01-headline.png" alt=""><figcaption>01 · headline alone = first and last frame of the loop</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>"Medical revision." white, "Made social." light blue with underline, one line, the same type as the reference. Only the gradient behind it.</dd>
+    <dt>Motion</dt><dd>Already fully visible on frame 0 so the loop is seamless. Words can blur/rise in at the start of each loop only if that still reads well in motion.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">2.0 – 4.0s</span><h3>2. Logo</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/02-icon-pop.png" alt=""><figcaption>02 · app icon pops (scale-up)</figcaption></figure>
+    <figure><img src="frames-v9/03-icon-wordmark.png" alt=""><figcaption>03 · wordmark slides out from behind the icon</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Motion</dt><dd>Headline clears, icon pops with a small overshoot, then shifts left while the white "MedRoyale" wordmark slides out to its right. Short hold.</dd>
+    <dt>Asset</dt><dd>Wordmark here is the preview PNG (<code>v3/logo_hd.png</code>). The white SVG from Figma goes in for the final.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">4.0 – 6.0s</span><h3>3. Notification</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/04-notification-drop.png" alt=""><figcaption>04 · hard cut · big notification drops, phone rises under it</figcaption></figure>
+    <figure><img src="frames-v9/05-notification-into-phone.png" alt=""><figcaption>05 · notification shrinks, tapped into the phone</figcaption></figure>
+  </div>
+  <dl>
+    <dt>On screen</dt><dd>"imeldaa replied to your comment", "Easy one to fall for. COPD causes pulmonary arterial hypertension, but upper lobe diversion…", "now". Same style as the reference.</dd>
+    <dt>Motion</dt><dd>Hold ~1.2s so it can be read, then it shrinks into the top of the phone and a tap opens the question screen.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">6.0 – 10.0s</span><h3>4–5. Swipe left / swipe right</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/06-copd-lift-left.png" alt=""><figcaption>06 · COPD card lifts, slides left, finger trail</figcaption></figure>
+    <figure><img src="frames-v9/07-copd-struck-16.png" alt=""><figcaption>07 · struck through, red, 16%</figcaption></figure>
+    <figure><img src="frames-v9/08-ccf-lift-right.png" alt=""><figcaption>08 · CCF card lifts, slides right</figcaption></figure>
+    <figure><img src="frames-v9/09-ccf-green-68.png" alt=""><figcaption>09 · green, 68%; 3% and 1% appear in the phone</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Captions</dt><dd>"Swipe left to eliminate." on the right; "Swipe right to answer." on the left (the caption sits opposite the swipe).</dd>
+    <dt>Motion</dt><dd>Card lifts out of its slot (power3.out), slides with a soft white finger dot + streak, then the result state and badge pop. The red card drops back into the phone before the green one lifts.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">10.0 – 12.0s</span><h3>6. +20</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/10-plus20-flies.png" alt=""><figcaption>10 · +20 leaves the green card, flies to ikhsansdq's score</figcaption></figure>
+    <figure><img src="frames-v9/11-header-card-20-0.png" alt=""><figcaption>11 · header lifts out as a big card: 20 · 0</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Caption</dt><dd>"Right answer. +20 points."</dd>
+    <dt>Motion</dt><dd>Score counts 0 → 20, the bar fills, then the header grows out of the phone (shared element into the race).</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">12.0 – 14.5s</span><h3>7. Win the 1v1</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/12-race-mid.png" alt=""><figcaption>12 · race · Question 3, imeldaa leads 45 · 38</figcaption></figure>
+    <figure><img src="frames-v9/13-race-final-72-65.png" alt=""><figcaption>13 · Question 5 · 72 · 65</figcaption></figure>
+    <figure><img src="frames-v9/14-win-screen-card.png" alt=""><figcaption>14 · win screen in the phone, "YOU WIN!" card lifted</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Caption</dt><dd>"Win the 1v1."</dd>
+    <dt>Motion</dt><dd>Question label ticks fast, scores climb in turns, the lead swaps once. Then the win screen slides up in the phone and the card lifts out. No confetti.</dd>
+    <dt>Win screen</dt><dd>Rebuilt in HTML from Figma 2345:1749: ikhsansdq (was ikhsansdqq), UK flag (was French), imeldaa University of Manchester (was Birmingham); the stray "Score: 72" on imeldaa's photo is removed.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">14.5 – 19.5s</span><h3>8–9. Explanation and rate</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/15-explanation-lift.png" alt=""><figcaption>15 · explanation card lifted, yellow marker</figcaption></figure>
+    <figure><img src="frames-v9/16-rate-easy-tap.png" alt=""><figcaption>16 · rating row lifted, Easy tapped</figcaption></figure>
+    <figure><img src="frames-v9/17-back-in-2-2-months.png" alt=""><figcaption>17 · "Back in 2.2 months"</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Captions</dt><dd>"Review every question." then "Rate it. Spaced repetition."</dd>
+    <dt>Motion</dt><dd>The explanation card hands over to the rating row (it shrinks and becomes the row). Easy tap, then the pill pops above.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">19.5 – 21.5s</span><h3>10. Profile</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/18-profile-card-lift.png" alt=""><figcaption>18 · hard cut + push-in · profile card lifts out</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Caption</dt><dd>"Show off your badges."</dd>
+    <dt>Card</dt><dd>Photo, Medical Student, University of Manchester, UK flag, "The Conqueror" banner, three Neurology badges. The same card is used in the ending.</dd>
+  </dl>
+</div>
+
+<div class="beat">
+  <div class="hd"><span class="tm">21.5 – 26.0s</span><h3>11–12. Ending and loop</h3></div>
+  <div class="frames">
+    <figure><img src="frames-v9/19-ending-assembling.png" alt=""><figcaption>19 · card glides top-left, pills come in, notification + screen return</figcaption></figure>
+    <figure><img src="frames-v9/20-ending-hold.png" alt=""><figcaption>20 · ending hold (~3s) = your reference layout</figcaption></figure>
+    <figure><img src="frames-v9/21-loop-fade.png" alt=""><figcaption>21 · cards fade, headline returns to frame 1</figcaption></figure>
+  </div>
+  <dl>
+    <dt>Motion</dt><dd>Not a cut: it assembles from the profile beat. The phone frame fades away so only the screen remains, bleeding off the bottom like the reference.</dd>
+    <dt>Loop</dt><dd>Cards fade out; the headline glides from the top back to its centred spot, so the last frame equals frame 1.</dd>
+  </dl>
+</div>
+
+</div>
+</body>
+</html>

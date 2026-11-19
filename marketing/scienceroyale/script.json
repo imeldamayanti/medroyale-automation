@@ -1,0 +1,309 @@
+{
+  "_note": "Single source for VO + captions. ref_dur = clip length in the MedRoyale video; max_dur = longest a new clip may be without moving anything else. Keep SCRIPT.md in sync.",
+  "brand": {
+    "name": "ScienceRoyale",
+    "spoken": "Science Royale",
+    "status": "draft - confirm every line marked confirm:true"
+  },
+  "voice": {
+    "voice_id": "oW8bn5YtBB89X2nJ0DT9",
+    "voice_name": "Verity (British, fast-paced storyteller; library voice, needs a paid plan). Same voice as the MedRoyale video. Alice (free premade) was Xb7hH8MSUJpSbSDYk0k2.",
+    "model": "eleven_v4",
+    "settings": {
+      "stability": 0.45,
+      "similarity_boost": 0.8,
+      "style": 0.35,
+      "use_speaker_boost": true,
+      "speed": 1.0
+    }
+  },
+  "vo": [
+    {
+      "n": 1,
+      "start": 0.3,
+      "ref_dur": 1.28,
+      "max_dur": 1.28,
+      "step": "01",
+      "text": "Find a match."
+    },
+    {
+      "n": 2,
+      "start": 1.55,
+      "ref_dur": 2.06,
+      "max_dur": 2.27,
+      "step": "02",
+      "text": "No one around? Play a bot."
+    },
+    {
+      "n": 3,
+      "start": 4.48,
+      "ref_dur": 2.02,
+      "max_dur": 2.02,
+      "step": "03",
+      "text": "Swipe left to eliminate.",
+      "sync": "swipe-left starts at 4.55"
+    },
+    {
+      "n": 4,
+      "start": 6.52,
+      "ref_dur": 1.54,
+      "max_dur": 1.69,
+      "step": "03",
+      "text": "Swipe right to answer.",
+      "sync": "swipe-right starts at 6.48"
+    },
+    {
+      "n": 5,
+      "start": 9.2,
+      "ref_dur": 1.52,
+      "max_dur": 1.55,
+      "step": "04",
+      "text": "Now, review it.",
+      "tempo": 1.03
+    },
+    {
+      "n": 6,
+      "start": 10.8,
+      "ref_dur": 1.62,
+      "max_dur": 1.65,
+      "step": "04",
+      "text": "Review every question.",
+      "tempo": 1.1
+    },
+    {
+      "n": 7,
+      "start": 12.5,
+      "ref_dur": 4.53,
+      "max_dur": 4.85,
+      "step": "05",
+      "text": "Tap any question to read the explanation, and see what other students say."
+    },
+    {
+      "n": 8,
+      "start": 17.4,
+      "ref_dur": 1.52,
+      "max_dur": 1.67,
+      "step": "06",
+      "text": "Open its flashcard."
+    },
+    {
+      "n": 9,
+      "start": 19.5,
+      "ref_dur": 1.53,
+      "max_dur": 1.68,
+      "step": "07",
+      "text": "Swipe up for the answer."
+    },
+    {
+      "n": 10,
+      "start": 21.6,
+      "ref_dur": 2.0,
+      "max_dur": 2.15,
+      "step": "08",
+      "text": "Like it? Add it to review mode."
+    },
+    {
+      "n": 11,
+      "start": 23.8,
+      "ref_dur": 1.79,
+      "max_dur": 1.97,
+      "step": "09",
+      "text": "Then open review mode."
+    },
+    {
+      "n": 12,
+      "start": 27.15,
+      "ref_dur": 1.54,
+      "max_dur": 1.55,
+      "step": "10",
+      "text": "Swipe up to open it.",
+      "tempo": 1.07
+    },
+    {
+      "n": 13,
+      "start": 28.75,
+      "ref_dur": 1.63,
+      "max_dur": 1.79,
+      "step": "11",
+      "text": "Rate it. Easy."
+    },
+    {
+      "n": 14,
+      "start": 30.65,
+      "ref_dur": 2.73,
+      "max_dur": 3.0,
+      "step": "12",
+      "text": "Jump to the textbook, straight from the question."
+    },
+    {
+      "n": 16,
+      "start": 33.55,
+      "ref_dur": 2.45,
+      "max_dur": 2.7,
+      "step": "14",
+      "text": "Questions and textbooks, one tap apart.",
+      "tempo": 1.1
+    },
+    {
+      "n": 17,
+      "start": 36.9,
+      "ref_dur": 1.32,
+      "max_dur": 1.45,
+      "step": "15",
+      "text": "Check the leaderboards."
+    },
+    {
+      "n": 18,
+      "start": 39.8,
+      "ref_dur": 3.2,
+      "max_dur": 3.52,
+      "step": "16",
+      "text": "Jump to your rank, and see where you stand.",
+      "confirm": true,
+      "note": "CHANGED after PRD check (2026-11-11). PRD row Leaderboards / View by: 'Remove View by' - ScienceRoyale has no school/university filter, so MedRoyale's 'Filter by your university' beat does not exist. Replaced with the 'Go to my position' button, which is on the Leaderboard screen. GUESS - needs your OK. Dry-run length may be tight (max 3.52s)."
+    },
+    {
+      "n": 19,
+      "start": 44.0,
+      "ref_dur": 1.57,
+      "max_dur": 1.73,
+      "step": "17",
+      "text": "Show off your badges."
+    },
+    {
+      "n": 20,
+      "start": 47.25,
+      "ref_dur": 1.59,
+      "max_dur": 1.75,
+      "step": "18",
+      "text": "Make your way to Diamond.",
+      "note": "Checked in Figma Frame 1305 (2026-11-11): tiers exist as 'Badge / Cell biology / 3 stone, 6 copper, 10 silver, 15 gold, 20 diamond'. Diamond is valid. Note: tier 2 is COPPER, not Bronze."
+    },
+    {
+      "n": 21,
+      "start": 51.1,
+      "ref_dur": 0.86,
+      "max_dur": 1.6,
+      "step": "end",
+      "text": "ScienceRoyale.",
+      "tts_text": "Science <phoneme alphabet=\"ipa\" ph=\"rɔɪˈæl\">Royale</phoneme>.",
+      "model": "eleven_turbo_v2",
+      "soft_end": true,
+      "note": "Picked by Imelda 2026-11-12 (take n): IPA tag forces roy-AL (short al, not ahl/ul). The eleven_v4 takes (IPA and spellings) were not picked, so this line uses turbo_v2. Raw mp3 stops mid-sound, so soft_end fades the last 80ms."
+    }
+  ],
+  "captions": [
+    {
+      "id": "cap1",
+      "kicker": "Step 01",
+      "text": "Find a match",
+      "accent": "a match"
+    },
+    {
+      "id": "cap2",
+      "kicker": "Step 02",
+      "text": "No match? Play a bot",
+      "accent": "Play a bot"
+    },
+    {
+      "id": "cap3",
+      "kicker": "Step 03",
+      "text": "Swipe to answer",
+      "accent": "to answer"
+    },
+    {
+      "id": "cap4",
+      "kicker": "Step 04",
+      "text": "Win or learn",
+      "accent": "learn"
+    },
+    {
+      "id": "cap5",
+      "kicker": "Step 04",
+      "text": "Review every question",
+      "accent": "every question"
+    },
+    {
+      "id": "cap6",
+      "kicker": "Step 05",
+      "text": "Tap a question",
+      "accent": "a question"
+    },
+    {
+      "id": "cap7",
+      "kicker": "Step 06",
+      "text": "Open its flashcard",
+      "accent": "its flashcard"
+    },
+    {
+      "id": "capL",
+      "kicker": "Step 07",
+      "text": "Swipe up for the answer",
+      "accent": "for the answer"
+    },
+    {
+      "id": "cap8",
+      "kicker": "Step 08",
+      "text": "Like it? / Add it to review mode",
+      "accent": "Add it to review mode"
+    },
+    {
+      "id": "cap9",
+      "kicker": "Step 09",
+      "text": "Open review mode",
+      "accent": "review mode"
+    },
+    {
+      "id": "cap10",
+      "kicker": "Step 10",
+      "text": "Open it",
+      "accent": "it"
+    },
+    {
+      "id": "cap11",
+      "kicker": "Step 11",
+      "text": "Rate it: Easy",
+      "accent": "Easy"
+    },
+    {
+      "id": "cap12",
+      "kicker": "Step 12",
+      "text": "Open the textbook",
+      "accent": "the textbook"
+    },
+    {
+      "id": "cap14",
+      "kicker": "Step 13",
+      "text": "Switch in one tap",
+      "accent": "one tap"
+    },
+    {
+      "id": "cap15",
+      "kicker": "Step 14",
+      "text": "Check the leaderboards",
+      "accent": "leaderboards"
+    },
+    {
+      "id": "cap16",
+      "kicker": "Step 15",
+      "text": "Find your rank",
+      "accent": "rank",
+      "confirm": true,
+      "note": "CHANGED after PRD check: no View by / school filter in ScienceRoyale. Same open question as vo 18."
+    },
+    {
+      "id": "cap17",
+      "kicker": "Step 16",
+      "text": "Display your badges",
+      "accent": "badges"
+    },
+    {
+      "id": "cap18",
+      "kicker": "Step 17",
+      "text": "Make your way / to Diamond",
+      "accent": "Diamond",
+      "note": "Tier labels in #tiers: STONE, COPPER, SILVER, GOLD, DIAMOND (Figma names)."
+    }
+  ],
+  "_cut13": "2026-11-12: step 13 'Open another one' (second textbook) removed per Imelda; VO 15 + cap13 deleted, VO 16–21 moved −4.0s, step kickers 14–18 renumbered 13–17. Video 56.75s → 52.75s."
+}

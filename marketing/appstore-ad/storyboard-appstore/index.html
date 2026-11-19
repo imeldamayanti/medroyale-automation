@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale App Store Preview</title>
+<style>
+  :root { --bg: #f3f5fb; --card: #fff; --ink: #0f1222; --muted: #5b6180; --line: #e3e5ec; --primary: #2b3bcd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1120; --card: #181b2e; --ink: #eef0fa; --muted: #9aa0c0; --line: #2a2e48; --primary: #7b8bff; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Inter", system-ui, sans-serif; padding: 40px 16px 80px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 30px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .f { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .f img { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; cursor: zoom-in; }
+  .b { padding: 12px 14px 14px; }
+  .t { display: inline-block; font: 600 12px/1 ui-monospace, "SF Mono", monospace; background: var(--primary); color: #fff; padding: 5px 8px; border-radius: 6px; }
+  .f p { margin-top: 8px; font-size: 14px; }
+  .note { margin-top: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .note h3 { font-size: 15px; margin-bottom: 8px; }
+  .note li { margin-left: 18px; color: var(--muted); font-size: 14px; }
+  #lb { position: fixed; inset: 0; background: rgba(10,12,24,.85); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #lb img { max-height: 94vh; max-width: 94vw; border-radius: 14px; }
+  #lb.on { display: flex; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MedRoyale: App Store search video, preview frames</h1>
+  <div class="sub">Same flow as the landing-page video, cut to 28s and rebuilt as close-ups. Click a frame to enlarge.</div>
+  <div class="meta">
+    <div class="pill"><b>28s</b> · 3:2 · 3840×2560 (Apple max)</div>
+    <div class="pill">30 fps · .mp4 · no audio needed</div>
+    <div class="pill">Loops: last frame → first frame</div>
+    <div class="pill">Frames below shown at 1920×1280</div>
+  </div>
+  <div class="grid" id="g"></div>
+  <div class="note"><h3>Notes</h3><ul>
+    <li>Apple spec for search-result video: 3:2, 1920×1280 to 3840×2560, 5–30s, 30 or 60 fps, muted and looping.</li>
+    <li>Each beat is a close-up of one component with a short caption, about 2.4s each. The motion inside each beat (swipes, taps, scroll) comes from the original flow.</li>
+    <li>Landing-page video is 56.75s, so some steps are merged (04+05, 06–11 → flashcard + spaced repetition, 17–18 → badges).</li>
+  </ul></div>
+</div>
+<div id="lb"><img alt=""></div>
+<script>
+  const beats = [
+    ['0.0s','Find a match','Close-up of the Find match row, tap ripple.'],
+    ['2.5s','Swipe to answer','Question and options; COPD struck, correct answer highlights.'],
+    ['5.0s','Win the battle','Result card with score.'],
+    ['7.0s','Review every question','Question history cards.'],
+    ['9.5s','Explanations & comments','Sheet swipes up to Explanation, then Comments tab.'],
+    ['12.0s','Turn it into a flashcard','Flashcard sheet with the answer.'],
+    ['14.5s','Spaced repetition','Show answer, rate Easy.'],
+    ['17.0s','Built-in textbook','Chronic heart failure page.'],
+    ['19.5s','Climb the leaderboards','Weekly podium and list.'],
+    ['22.0s','Find your university','Filter by Manchester and year.'],
+    ['24.5s','Show off your badges','Profile badges, tier climb to Diamond.'],
+    ['27.0s','MedRoyale','Logo, then cut back to the first frame.']
+  ];
+  const g = document.getElementById('g');
+  beats.forEach((b, i) => {
+    const n = String(i).padStart(2, '0');
+    g.insertAdjacentHTML('beforeend', `<div class="f"><img src="frames/a${n}.jpg" alt="${b[1]}"><div class="b"><span class="t">${b[0]}</span><p><b>${b[1]}</b><br>${b[2]}</p></div></div>`);
+  });
+  const lb = document.getElementById('lb');
+  g.addEventListener('click', e => { if (e.target.tagName === 'IMG') { lb.firstElementChild.src = e.target.src; lb.classList.add('on'); } });
+  lb.addEventListener('click', () => lb.classList.remove('on'));
+</script>
+</body>
+</html>

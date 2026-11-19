@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "scienceroyale-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "hyperframes@0.8.96", "preview", "--no-open", "--foreground"],
+      "port": 3002
+    }
+  ]
+}

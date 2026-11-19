@@ -1,0 +1,27 @@
+/*
+ * UI design tokens: the single source for the editor's look. Matches the "MedRoyale Web Editor" design canvas.
+ * Neutrals are measured from the Planna reference; the brand is MedRoyale blue (#1B49DB = b600).
+ * The reel overlay colours live in packages/overlay (styles.ts) and are NOT part of this file.
+ */
+:root {
+  --b50: #eef3fe; --b100: #dce6fd; --b200: #bccdfa; --b300: #8ea8f5; --b400: #5a7dec;
+  --b500: #3a5fe3; --b600: #1b49db; --b700: #153bb5; --b800: #112f8f; --b900: #0c2168;
+
+  --n0: #ffffff; --n25: #f6f8fa; --n50: #f1f3f4; --n100: #ebeef1; --n150: #e3e6ea; --n200: #d9dce1;
+  --n300: #c5cad1; --n500: #8a9099; --n600: #5f6570; --n700: #454a52; --n800: #2c2f33; --n900: #1c1e1f;
+  --line: #e6e9ed;
+
+  /* Semantic: raw hues for icons, dots and fills; the -ink / -bg pairs carry text (AA). */
+  --ok: #30d158; --ok-bg: #e8f8ee; --ok-ink: #0f7a36;
+  --bad: #ff453a; --bad-bg: #ffedec; --bad-ink: #b42318;
+  --warn: #f5a524; --warn-bg: #fff4dc; --warn-ink: #7a4300;
+
+  --r-card: 18px; --r-ctl: 12px; --r-chip: 999px;
+  --sh-sm: 0 1px 2px rgb(16 24 40 / 5%);
+  --sh-card: 0 2px 10px rgb(16 24 40 / 5%);
+  --sh-pill: 0 1px 3px rgb(16 24 40 / 10%), 0 1px 2px rgb(16 24 40 / 6%);
+  --sh-pop: 0 12px 32px rgb(16 24 40 / 14%);
+  --ring: 0 0 0 3px var(--b200);
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

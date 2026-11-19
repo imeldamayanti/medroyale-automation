@@ -12,3 +12,7 @@ apps/web/public/samples/
 .DS_Store
 *.tsbuildinfo
 coverage
+.data/
+
+# The MedRoyale logo is the one image that belongs in git.
+!apps/web/public/medroyale-logo.webp

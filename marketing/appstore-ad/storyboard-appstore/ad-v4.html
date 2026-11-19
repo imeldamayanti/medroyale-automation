@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale Ad v3</title>
+<!-- Storyboard v3 for the App Store search-result video. 28.0s loop, 3840x2560 stage, muted.
+     Preview only: no network (GSAP is local in v3/), no Math.random (confetti uses a seeded LCG).
+     Open with ?t=12.3&still=1 to get one clean frame of the stage at that time. -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  :root { --bg: #f3f4fa; --card: #ffffff; --ink: #11132a; --muted: #5d6385; --line: #e2e4ee; --accent: #343cc6; --chip: #eceefe; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1020; --card: #171a2e; --ink: #eef0fb; --muted: #9aa1c4; --line: #2a2e4a; --accent: #8a93ff; --chip: #23274a; } }
+  :root[data-theme="dark"] { --bg: #0e1020; --card: #171a2e; --ink: #eef0fb; --muted: #9aa1c4; --line: #2a2e4a; --accent: #8a93ff; --chip: #23274a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 32px 16px 96px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  h1 { font: 800 30px/1.15 Hanken, system-ui; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 860px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+
+  /* player */
+  .player { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  #view { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px; background: #343cc6; margin: 0 auto; transition: width .25s; }
+  #view.small { width: 360px; }
+  .ctrl { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .ctrl button { font: 600 13px InterL, system-ui; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+  .ctrl button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #scrub { flex: 1; min-width: 160px; accent-color: var(--accent); }
+  #tread { font: 600 13px ui-monospace, "SF Mono", monospace; min-width: 92px; text-align: right; }
+  .beatbar { position: relative; height: 26px; margin-top: 8px; }
+  .beatbar div { position: absolute; top: 0; height: 100%; border-right: 2px solid var(--card); background: var(--chip); font: 600 10.5px/26px InterL, system-ui; color: var(--muted); padding-left: 5px; overflow: hidden; white-space: nowrap; cursor: pointer; border-radius: 4px; }
+  .beatbar div.cur { background: var(--accent); color: #fff; }
+
+  h2 { font: 800 13px/1 InterL, system-ui; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 34px 0 12px; }
+  .beats { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+  .b { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
+  .b img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #343cc6; }
+  .b .in { padding: 12px 14px 14px; }
+  .b .hd { display: flex; align-items: baseline; gap: 8px; }
+  .t { font: 600 12px/1 ui-monospace, "SF Mono", monospace; background: var(--accent); color: #fff; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+  .b h3 { font: 700 16px/1.2 Hanken, system-ui; }
+  .b dl { margin-top: 8px; display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; font-size: 13px; }
+  .b dt { color: var(--muted); font-weight: 600; }
+  .note { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+  .note li { margin-left: 18px; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .note li b { color: var(--ink); }
+  table.loop { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 6px; }
+  table.loop td, table.loop th { border-top: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.loop th { color: var(--muted); font-weight: 600; }
+  table.loop td:first-child { white-space: nowrap; font-family: ui-monospace, "SF Mono", monospace; font-size: 12.5px; }
+
+  /* still mode: stage only, fills the window */
+  body.still { padding: 0; background: #343cc6; overflow: hidden; }
+  body.still .wrap { max-width: none; margin: 0; }
+  body.still .wrap > *:not(.player) { display: none; }
+  body.still .player { border: 0; padding: 0; border-radius: 0; background: none; }
+  body.still .ctrl, body.still .beatbar { display: none; }
+  body.still #view { border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+
+  /* ---------- stage (3840 x 2560) ---------- */
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; background: #343cc6; font-family: Hanken, system-ui; color: #fff; }
+  #stage div, #stage img { position: absolute; }
+  #stage span { position: relative; }
+  .o0 { opacity: 0; }
+  #glow { left: 0; top: 0; width: 3840px; height: 2560px; background: radial-gradient(ellipse 55% 60% at 50% 48%, #5b63f0 0%, rgba(91,99,240,0) 70%); }
+  #rays { left: 50%; top: 50%; width: 6400px; height: 6400px; margin: -3200px 0 0 -3200px;
+          background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 7deg, rgba(255,255,255,0) 7deg 20deg);
+          -webkit-mask: radial-gradient(circle, #000 8%, transparent 52%); mask: radial-gradient(circle, #000 8%, transparent 52%); }
+  #cam { left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 50% 50%; }
+  .card { background: #fff; border-radius: 64px; overflow: hidden; box-shadow: 0 70px 160px rgba(12,16,90,.45), 0 12px 40px rgba(12,16,90,.25); }
+  .shot { display: block; }
+  .kick { left: 250px; top: 1280px; width: 1330px; font-weight: 800; font-size: 196px; line-height: .98; letter-spacing: -0.035em; color: #fff; text-shadow: 0 18px 60px rgba(12,16,90,.35); }
+  #stage .kick i { position: relative; display: block; width: 260px; height: 26px; border-radius: 13px; background: #ffd23f; margin-top: 64px; transform-origin: 0 50%; }
+  .kick .ar { color: #ffd23f; }
+
+  /* hook */
+  .pile { width: 1000px; height: 995px; border-radius: 48px; overflow: hidden; box-shadow: 0 50px 120px rgba(12,16,90,.5); filter: saturate(.75); }
+  #stage .pile img { position: relative; display: block; width: 1000px; }
+  #hook { left: 1920px; top: 1280px; width: 3400px; text-align: center; font-weight: 800; font-size: 330px; line-height: 1.02; letter-spacing: -0.04em; text-shadow: 0 24px 90px rgba(12,16,90,.75); }
+  #hook .ln { display: block; white-space: nowrap; }
+  #hook .w { display: inline-block; }
+  #hook .c { opacity: 0; }
+  #hook .cr { display: inline-block; width: 0; position: relative; opacity: 0; }
+  #hook .cr::after { content: ''; position: absolute; left: .03em; top: -.69em; width: .06em; height: .78em; background: #ffd23f; border-radius: .03em; }
+  #twist { left: 1920px; top: 1280px; white-space: nowrap; font-weight: 800; font-size: 560px; letter-spacing: -0.05em; line-height: 1; }
+  #twist span { display: inline-block; }
+  #twist .y { color: #ffd23f; }
+  .logo { left: 1920px; top: 1280px; width: 2300px; }
+
+  /* find + vs */
+  .ava { width: 860px; height: 860px; border-radius: 50%; overflow: hidden; border: 30px solid #fff; box-shadow: 0 60px 140px rgba(12,16,90,.5); }
+  #stage .ava img { position: relative; width: 100%; height: 100%; display: block; }
+  .nm { font-weight: 700; font-size: 150px; letter-spacing: -0.02em; white-space: nowrap; }
+  #vs { left: 1920px; top: 1150px; font-weight: 800; font-size: 520px; letter-spacing: -0.04em; color: #ffd23f; text-shadow: 0 30px 90px rgba(12,16,90,.6); }
+  #vssub { left: 1920px; top: 2260px; font-weight: 600; font-size: 120px; white-space: nowrap; }
+  #finger { left: 0; top: 0; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.55); border: 10px solid rgba(255,255,255,.95); box-shadow: 0 20px 60px rgba(12,16,90,.45); }
+  .ripple { width: 200px; height: 200px; border-radius: 50%; border: 16px solid #fff; }
+  .ring { border-radius: 50%; border: 40px solid rgba(255,255,255,.9); }
+
+  /* question */
+  #qpanel { left: 1660px; top: 100px; width: 1780px; height: 2360px; overflow: visible; }
+  .opt { left: 76px; width: 1628px; height: 220px; border-radius: 52px; }
+  .opt img { border-radius: 52px; }
+  .trk { width: 1628px; height: 220px; border-radius: 52px; }
+  .strike { left: 53px; top: 106px; width: 1153px; height: 9px; background: #1a1b2e; transform-origin: 0 50%; border-radius: 5px; }
+  .dimo { left: 0; top: 0; width: 100%; height: 100%; background: rgba(255,255,255,.5); border-radius: 52px; }
+  .tick { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; }
+  #stage .tick svg { position: relative; width: 90px; height: 90px; }
+  #plus { left: 640px; top: 150px; font-weight: 800; font-size: 120px; background: #1f9d55; color: #fff; padding: 6px 44px 14px; border-radius: 80px; }
+
+  /* win */
+  #youwin { left: 1920px; top: 760px; white-space: nowrap; font-weight: 800; font-size: 560px; letter-spacing: -0.04em; line-height: 1; text-shadow: 0 30px 100px rgba(12,16,90,.6); }
+  #youwin span { display: inline-block; }
+  .cf { border-radius: 6px; }
+
+  /* flashcard */
+  #fc { left: 2620px; top: 1280px; width: 1850px; height: 700px; }
+  #easyp { left: 1374px; top: 1555px; width: 396px; height: 177px; border-radius: 40px; background: rgba(52,60,198,.16); border: 8px solid #343cc6; }
+  #pill { left: 925px; top: 1320px; white-space: nowrap; font: 600 96px InterL, system-ui; background: #15172b; color: #fff; padding: 26px 60px 32px; border-radius: 90px; box-shadow: 0 30px 80px rgba(12,16,90,.4); }
+  #pill b { color: #ffd23f; font-weight: 600; }
+
+  /* leaderboard (built in HTML: the PNGs in this project still show other usernames) */
+  #lb { left: 2620px; top: 1280px; width: 1900px; height: 1120px; font-family: InterL, system-ui; color: #11132a; }
+  #lb .hd { left: 90px; top: 70px; font: 800 120px Hanken, system-ui; letter-spacing: -0.02em; }
+  #lb .tm { right: 90px; top: 92px; font: 500 64px InterL; background: #c9cdfb; color: #2b3bcd; padding: 14px 40px 18px; border-radius: 60px; }
+  .row { left: 70px; width: 1760px; height: 300px; border-radius: 56px; border: 6px solid #e8e9f0; background: #fff; }
+  .row.me { background: #eef0ff; border-color: #343cc6; }
+  .row .rk { left: 50px; top: 0; font: 600 110px/288px InterL; width: 140px; text-align: center; }
+  .row .av { left: 230px; top: 49px; width: 190px; height: 190px; border-radius: 50%; overflow: hidden; }
+  #stage .row .av img { position: relative; width: 100%; height: 100%; display: block; }
+  .row .n { left: 470px; top: 0; font: 600 100px/288px InterL; }
+  .row .xp { right: 80px; top: 0; font: 500 96px/288px InterL; color: #6c6a85; }
+  #one { left: 1010px; top: 82px; font: 800 96px Hanken; background: #ffd23f; color: #11132a; padding: 14px 44px 22px; border-radius: 70px; }
+
+  /* badges + tiers */
+  #bn { left: 2620px; top: 1280px; width: 1872px; height: 554px; border-radius: 56px; }
+  #glint { top: -100px; left: -500px; width: 300px; height: 800px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); transform: skewX(-20deg); }
+  .tier { left: 2620px; top: 1240px; width: 1300px; }
+  #tglow { left: 2620px; top: 1240px; width: 1900px; height: 1900px; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(190,230,255,.8), rgba(190,230,255,0) 100%); }
+  #flash { left: 0; top: 0; width: 3840px; height: 2560px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MedRoyale App Store ad, storyboard v4 (typed hook, books drop, no 1v1)</h1>
+  <div class="sub">Component close-ups on the brand blue, kinetic Hanken type, one punch per beat. Press play, scrub, or click a beat. "Search size" shrinks the player to roughly how big the video sits in an App Store search result, to check that every line still reads with no sound.</div>
+  <div class="meta">
+    <div class="pill"><b>26.1s</b> loop</div>
+    <div class="pill"><b>3840×2560</b> · 3:2 · 30 fps</div>
+    <div class="pill">muted · no VO · text + motion only</div>
+    <div class="pill">bg <b>#343cc6</b> on the first and last frame</div>
+  </div>
+
+  <div class="player">
+    <div id="view">
+      <div id="stage">
+        <div id="glow" class="o0"></div>
+        <div id="rays" class="o0"></div>
+        <div id="cam">
+          <!-- HOOK -->
+          <div id="hook" class="o0"><span class="ln"><span class="w">Learning</span> <span class="w">medicine</span></span><span class="ln"><span class="w">is</span> <span class="w" id="hard">hard.</span></span></div>
+          <div id="pileWrap"></div>
+          <!-- REVEAL -->
+          <div id="twist" class="o0"><span id="tw1" class="y">1v1</span> <span id="tw2">game?</span></div>
+          <img id="logo1" class="logo o0" src="v3/logo_hd.png" alt="">
+          <!-- FIND -->
+          <div id="find" class="card o0" style="left:2620px;top:1280px;width:1950px;height:358px"><img class="shot" src="v3/c_find.png" style="width:1950px" alt=""></div>
+          <!-- VS -->
+          <div id="avL" class="ava o0" style="left:1060px;top:1080px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+          <div id="avR" class="ava o0" style="left:2780px;top:1080px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+          <div id="nmL" class="nm o0" style="left:1060px;top:1690px">ikhsansdq</div>
+          <div id="nmR" class="nm o0" style="left:2780px;top:1690px">imeldaa</div>
+          <div id="vs" class="o0">VS</div>
+          <div id="vssub" class="o0">Battle another med student</div>
+          <!-- QUESTION -->
+          <div id="qpanel" class="card o0">
+            <img id="qh0" class="shot" src="v3/c_qhead0.png" style="left:40px;top:30px;width:1681px" alt="">
+            <img id="qh1" class="shot o0" src="v3/c_qhead1.png" style="left:40px;top:30px;width:1681px" alt="">
+            <img class="shot" src="v3/c_qstem.png" style="left:36px;top:500px;width:1694px" alt="">
+            <div id="trkA" class="trk o0" style="left:76px;top:1060px;background:#fde4e4"><div class="tick" style="right:60px;top:35px;background:#e5484d"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></div></div>
+            <div id="trkB" class="trk o0" style="left:76px;top:1316px;background:#d9f2e3"><div class="tick" style="left:60px;top:35px;background:#1f9d55"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+            <img class="shot" src="v3/c_orest.png" style="left:76px;top:1572px;width:1628px;border-radius:52px" alt="">
+            <div id="oA" class="opt" style="top:1060px"><img class="shot" src="v3/c_oA.png" style="width:1628px" alt=""><div id="strike" class="strike" style="transform:scaleX(0)"></div><div id="dimA" class="dimo o0"></div></div>
+            <div id="oB" class="opt" style="top:1316px"><img class="shot" src="v3/c_oB.png" style="width:1628px" alt=""><img id="oBg" class="shot o0" src="v3/c_oBg.png" style="left:0;top:0;width:1628px" alt="">
+              <div id="tickB" class="tick o0" style="right:50px;top:35px;background:#1f9d55"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+            <div id="plus" class="o0">+20</div>
+          </div>
+          <!-- WIN -->
+          <div id="cfWrap"></div>
+          <div id="youwin" class="o0"><span>Y</span><span>O</span><span>U</span>&nbsp;<span>W</span><span>I</span><span>N</span><span>!</span></div>
+          <div id="res" class="card o0" style="left:1920px;top:1800px;width:1700px;height:850px"><img class="shot" src="v3/c_result.png" style="width:1700px" alt=""></div>
+          <!-- REVIEW -->
+          <div id="expl" class="card o0" style="left:2630px;top:1280px;width:1849px;height:950px">
+            <img class="shot" src="v3/c_expl.png" style="width:1849px" alt="">
+            <div id="mark" style="left:66px;top:360px;width:870px;height:84px;background:#ffd23f;opacity:.45;mix-blend-mode:multiply;border-radius:14px;transform:scaleX(0);transform-origin:0 50%"></div>
+          </div>
+          <!-- FLASHCARD -->
+          <div id="fc" class="card o0">
+            <img class="shot" src="v3/c_fcq.png" style="left:40px;top:70px;width:1771px" alt="">
+            <div style="left:0;top:410px;width:1850px;height:6px;background:#eceef3"></div>
+            <img id="fcpeek" class="shot" src="v3/c_fcpeek.png" style="left:0;top:430px;width:1849px" alt="">
+            <img id="fcans" class="shot o0" src="v3/c_fcans.png" style="left:0;top:420px;width:1849px" alt="">
+            <img id="fcrate" class="shot o0" src="v3/c_fcrate.png" style="left:40px;top:1440px;width:1771px" alt="">
+            <div id="easyp" class="o0"></div>
+            <div id="pill" class="o0">Back in <b>2.2 months</b></div>
+          </div>
+          <!-- LEADERBOARD -->
+          <div id="lb" class="card o0">
+            <div class="hd">Weekly</div><div class="tm">Time remaining: 31h 04m</div>
+            <div id="rowA" class="row" style="top:300px"><div class="rk" id="rkA">1</div><div class="av"><img src="../assets/vs/imeldaa.png" alt=""></div><div class="n">imeldaa</div><div class="xp">75,900</div></div>
+            <div id="rowB" class="row me" style="top:640px"><div class="rk" id="rkB">2</div><div class="av"><img src="../assets/vs/ikhsan.png" alt=""></div><div class="n">ikhsansdq</div><div class="xp" id="xpB">74,510</div><div id="one" class="o0">#1</div></div>
+          </div>
+          <!-- BADGES + TIERS -->
+          <div id="bn" class="card o0"><img class="shot" src="v3/c_banner.png" style="width:1872px" alt=""><div id="glint"></div></div>
+          <div id="tglow" class="o0"></div>
+          <img class="tier o0" id="t0" src="../assets/tiers/stone.png" alt="">
+          <img class="tier o0" id="t1" src="../assets/tiers/bronze.png" alt="">
+          <img class="tier o0" id="t2" src="../assets/tiers/silver.png" alt="">
+          <img class="tier o0" id="t3" src="../assets/tiers/gold.png" alt="">
+          <img class="tier o0" id="t4" src="../assets/tiers/diamond.png" alt="">
+          <!-- END -->
+          <img id="logo2" class="logo o0" src="v3/logo_hd.png" alt="">
+          <!-- kickers, fx, finger (filled by script) -->
+          <div id="kickWrap"></div>
+          <div id="fxWrap"></div>
+          <div id="finger" class="o0"></div>
+        </div>
+        <div id="flash" class="o0"></div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button id="play" class="on">Pause</button>
+      <input id="scrub" type="range" min="0" max="28" step="0.01" value="0" aria-label="Time">
+      <span id="tread">0.00 / 26.10</span>
+      <button id="slow">0.5×</button>
+      <button id="small">Search size</button>
+    </div>
+    <div class="beatbar" id="beatbar"></div>
+  </div>
+
+  <h2>Beats</h2>
+  <div class="beats" id="beats"></div>
+
+  <h2>Loop plan</h2>
+  <div class="note">
+    <table class="loop">
+      <tr><th>Time</th><th>What is on screen</th></tr>
+      <tr><td>24.05–24.75</td><td>Flash, white logo slams in (scale 1.8 → 1, expo.out), shockwave ring, soft rays on full #343cc6.</td></tr>
+      <tr><td>24.75–25.45</td><td>Logo holds, drifting 1.00 → 1.03. Logo only, no tagline.</td></tr>
+      <tr><td>25.45–25.85</td><td>Logo exits: scale 1.03 → 0.82, opacity 1 → 0 (power2.in). Rays and glow fade to 0 at the same time.</td></tr>
+      <tr><td>25.85–26.10</td><td>Plain #343cc6, nothing else (about 8 frames at 30 fps).</td></tr>
+      <tr><td>0.00–0.20</td><td>The same plain #343cc6: the first frame equals the last frame. At 0.20 "Learning" drops in, so the logo shrinking away reads as handing off to the hook.</td></tr>
+    </table>
+    <ul style="margin-top:10px">
+      <li>Glow, rays, camera scale and every element are at rest at both 0.00 and 26.10, so the wrap has no jump. Ray rotation is a pure function of time and is invisible at both ends.</li>
+      <li>In the build, a check script will diff the first frame against the last frame and fail if they differ.</li>
+    </ul>
+  </div>
+
+  <h2>What you need to decide</h2>
+  <div class="note"><ul id="decide"></ul></div>
+</div>
+
+<script src="v3/gsap.min.js"></script>
+<script>
+(() => {
+const DUR = 26.1;
+// Beat start times (seconds). Every tween below is written relative to these, so moving a beat is one number.
+const T = { hook: 0, reveal: 3.1, find: 4.6, vs: 6.35, q: 7.95, win: 12.05, review: 14.1, flash: 16.05, lb: 19.05, badge: 21.25, dia: 22.55, end: 24.05 };
+
+const BEATS = [
+  { k: 'hook', name: 'Hook: typed pain, books drop', end: T.reveal,
+    screen: 'Plain brand blue. "Learning medicine is hard." is typed left to right with a yellow caret. Then 14 white textbook pages full of text drop in and bury the screen.',
+    motion: 'Letters appear 0.045s apart (extra 0.08s beat between words). When the caret finishes, "hard." jolts (6 quick x shakes). At 1.4s the pages fall from above (bounce.out 0.6s, 0.045s apart, random tilt) with small camera shakes on the landings, until the screen reads as one white wall of text.',
+    text: '"Learning medicine is hard."',
+    out: 'Camera pulls back and softens (camera breath) while the pages fade and grow slightly; the logo is born out of the white.' },
+  { k: 'reveal', name: 'Reveal: MedRoyale', end: T.find,
+    screen: 'White MedRoyale logo centred, rays turning slowly behind.',
+    motion: 'Soft flash. Logo slams from scale 1.6 → 1 (expo.out 0.7s, HD 1520px source), rays fade to 35%, ring expands. Logo breathes 1 → 1.04.',
+    text: 'Logo only',
+    out: 'Logo flies up 600px and shrinks to 0.5 (power3.in 0.3s); rays fade; the first component swings in from the right.' },
+  { k: 'find', name: 'Find a match', end: T.vs,
+    screen: 'Close-up of the "Find match" row from Home, about 1950px wide on the right. Kicker on the left.',
+    motion: 'Row swings in from x +1400 with rotationY −35° → 0 (expo.out 0.6s). Finger glides in and taps at 0.95s: row presses to 0.96, ripple rings out.',
+    text: '"Find a match"',
+    out: 'Row collapses to a point (scale 0.2, power3.in); the players slam in.' },
+  { k: 'vs', name: 'VS', end: T.q,
+    screen: 'ikhsansdq and imeldaa avatars in big white-ringed circles, yellow VS between them, names under, "Battle another med student" at the bottom.',
+    motion: 'Avatars slam in from left and right (x ∓1800, rotation ∓20°, power4.out 0.5s). VS lands from scale 3.5 (back.out 3); camera shake, ring and rays on the hit. Names and subline fade up.',
+    text: '"VS" · "ikhsansdq" · "imeldaa" · "Battle another med student"',
+    out: 'Avatars shrink and lift away; the question panel rises from below.' },
+  { k: 'q', name: 'Swipe to answer', end: T.win,
+    screen: 'One white panel with only the match header (both players, scores), the 72-year-old CHF question and the five options. No phone frame.',
+    motion: 'Panel rises from y +1600 with rotationX 25° → 0 (expo.out 0.7s). COPD lifts (scale 1.06, deeper shadow), the finger drags it left 520px (power2.inOut 0.4s) over a red ✕ track, it snaps back (back.out) and a strike line draws across, then it dims. "Congestive cardiac failure" lifts, the finger drags it right 420px with a 2.5° tilt over a green ✓ track, it snaps back green with a ✓ pop. Header score crossfades 0 → 20 and a green "+20" pops next to it.',
+    text: '"Swipe left to eliminate ←" (1.35s), then "Swipe right to answer →" (1.65s)',
+    out: 'Panel drops back and away (scale 0.55, rotation −6°, power3.in 0.35s).' },
+  { k: 'win', name: 'YOU WIN!', end: T.review,
+    screen: '"YOU WIN!" across the top, ikhsansdq result card (Score 72) below, confetti burst, rays.',
+    motion: 'Letters drop from scale 3 one by one (0.05s apart, back.out 2.5). 90 confetti pieces burst out and fall (seeded, identical every run). Camera shake. Result card rises with an 8° → 0 tilt (back.out 1.2).',
+    text: '"YOU WIN!"',
+    out: 'Letters fly up; the result card slides off to the left flat (x −1700, scale 0.92, 0.55s, no 3D warp) while the explanation card is already swinging in from the right (0.3s overlap, no empty beat).' },
+  { k: 'review', name: 'Review every question', end: T.flash,
+    screen: 'Explanation sheet of the same question: tabs + "Congestive cardiac failure: upper lobe diversion…".',
+    motion: 'Card slides in from the right (x +1500, slight rotationY −12° → 0, expo.out 0.8s, starts 0.3s early). A yellow marker sweeps under the bold answer line. Finger taps the Flashcard tab.',
+    text: '"Review every question"',
+    out: 'Card slides left and fades; the flashcard swings in from the right.' },
+  { k: 'flash', name: 'Flashcard + rate it', end: T.lb,
+    screen: 'Review-mode flashcard: "What are the typical chest X-ray findings in heart failure?" with a "Show answer" peek bar.',
+    motion: 'Card swings in (x +1400, rotationY −30°). Finger swipes up; the card grows from 700 to 1800px tall (back.out 1.1, 0.45s) as the answer list rides up and the Again/Hard/Good/Easy row fades in. Finger taps Easy: it highlights and a dark pill "Back in 2.2 months" pops up.',
+    text: '"Swipe up for the answer ↑" (1.5s), then "Rate it: Easy" (1.0s)',
+    out: 'Card drops away with a 10° tilt (power3.in).' },
+  { k: 'lb', name: 'Climb the leaderboard', end: T.badge,
+    screen: 'Weekly leaderboard card, two rows: 1 imeldaa 75,900 and 2 ikhsansdq 74,510 (highlighted).',
+    motion: 'Card rises (rotationX −20° → 0), rows stagger in from the right. ikhsansdq XP counts up to 76,020, then the rows swap (ikhsansdq lifts to 1.05 and moves up, imeldaa moves down), ranks flip, a yellow "#1" pops on the row.',
+    text: '"Climb the leaderboard"',
+    out: 'Card slides off left.' },
+  { k: 'badge', name: 'Show off your badges', end: T.dia,
+    screen: 'ikhsansdq profile banner "The Conqueror" with three Neurology badges.',
+    motion: 'Banner unrolls left to right (clip reveal, power3.out 0.5s) like a ribbon, then a white glint sweeps across the badges.',
+    text: '"Show off your badges"',
+    out: 'Banner shrinks and fades; the tier medallion appears in the same spot.' },
+  { k: 'dia', name: 'Make your way to Diamond', end: T.end,
+    screen: 'One tier medallion that flips Stone → Bronze → Silver → Gold → Diamond.',
+    motion: 'Each tier flips in on rotationY (−90° → 0, 0.12s) every 0.18s. Diamond lands with a scale punch 1.25 → 1 (back.out 3), cold glow, ring and rays.',
+    text: '"Make your way to Diamond"',
+    out: 'Medallion shrinks into the centre, white flash, logo.' },
+  { k: 'end', name: 'Logo close → loop', end: DUR,
+    screen: 'White MedRoyale logo on full #343cc6. Nothing else.',
+    motion: 'Logo slams from scale 1.8 → 1 (expo.out 0.55s), ring, soft rays. Holds and drifts 1 → 1.03. At 26.25 it shrinks to 0.82 and fades (power2.in 0.4s); rays and glow fade with it.',
+    text: 'Logo only',
+    out: 'Plain blue from 26.65 to 26.90, identical to the first frame, then "Learning" drops in again.' },
+];
+
+const DECIDE = [
+  '<b>Ending length.</b> The logo is fully readable for about 1.3s (26.05–27.35) before it shrinks into the loop. A longer hold means taking time from the hook or the swipe beat.',
+  '<b>Textbook beat is cut</b> to keep the hints readable inside 28s. Textbook pages only appear as pile cards in the hook. Bring it back (about 2s) by shortening Find match + VS?',
+  '<b>Leaderboard rows are rebuilt in HTML.</b> lb-weekly.png and lb-applied-m.png in this project still show other usernames (noah.briggs, dr.kamara, marcus.hale on the podium), so they are not used. XP 74,510 / 75,900 come from the podium; the count-up to 76,020 and the rank swap are invented for the ad. OK?',
+  '<b>Resolution.</b> The PNGs are 2× (804px wide) and are blown up about 2.3× at 3840 wide, so they look soft. For the real build: export the needed components from Figma at 6×, or rebuild the simple ones in HTML.',
+  '<b>Logo file.</b> v3/logo_hd.png is the 1520px brand-logo.webp keyed to white-on-alpha (about 1.7× upscale at 2300px). For the final build still export an SVG of the white logo from Figma.',
+  '<b>Yellow accent (#ffd23f)</b> on "1v1", VS, arrows, the kicker underline and "#1". It is not in the app palette. Keep it for punch, or go all white?',
+];
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const tl = gsap.timeline({ paused: true });
+const C = el => gsap.set(el, { xPercent: -50, yPercent: -50 });
+['#hook', '#twist', '.logo', '#find', '.ava', '.nm', '#vs', '#vssub', '#youwin', '#res', '#expl', '#fc', '#pill', '#lb', '#bn', '.tier', '#tglow', '#finger'].forEach(s => document.querySelectorAll(s).forEach(C));
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+function ring(t, x, y, size = 2400, w = 40) {
+  const r = document.createElement('div'); r.className = 'ring o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px', width: '200px', height: '200px', borderWidth: w + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .9, scale: .2 }, { opacity: 0, scale: size / 200, duration: .7, ease: 'power2.out', immediateRender: false }, t);
+}
+function ripple(t, x, y) {
+  const r = document.createElement('div'); r.className = 'ripple o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .8, scale: .4 }, { opacity: 0, scale: 3.4, duration: .55, ease: 'power2.out', immediateRender: false }, t);
+}
+function shake(t, amp = 28, n = 6, el = '#cam') {
+  for (let i = 0; i < n; i++) tl.to(el, { x: (i % 2 ? -1 : 1) * amp * (1 - i / n), y: (i % 2 ? 1 : -1) * amp * .5 * (1 - i / n), duration: .045, ease: 'none' }, t + i * .045);
+  tl.to(el, { x: 0, y: 0, duration: .05 }, t + n * .045);
+}
+function flash(t, peak = 1, d = .5) { tl.fromTo('#flash', { opacity: peak }, { opacity: 0, duration: d, ease: 'power2.out', immediateRender: false }, t); }
+function kicker(id, html, tin, tout) {
+  const k = document.createElement('div'); k.className = 'kick o0'; k.id = id;
+  k.innerHTML = html + '<i></i>'; $('#kickWrap').appendChild(k); gsap.set(k, { yPercent: -50 });
+  tl.fromTo(k, { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, tin);
+  tl.fromTo(k.querySelector('i'), { scaleX: 0 }, { scaleX: 1, duration: .45, ease: 'power3.out' }, tin + .15);
+  tl.to(k, { opacity: 0, y: -90, duration: .28, ease: 'power2.in' }, tout);
+}
+// finger: appear at (x,y), move, tap, leave. Coordinates are stage pixels.
+function fingerAt(t, x, y) { tl.set('#finger', { left: x, top: y }, t); tl.fromTo('#finger', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .2, ease: 'power2.out', immediateRender: false }, t); }
+function fingerMove(t, x, y, d = .3, ease = 'power2.inOut') { tl.to('#finger', { left: x, top: y, duration: d, ease }, t); }
+function fingerTap(t) { tl.to('#finger', { scale: .8, duration: .08 }, t); tl.to('#finger', { scale: 1, duration: .12 }, t + .08); }
+function fingerOff(t) { tl.to('#finger', { opacity: 0, scale: 1.3, duration: .18 }, t); }
+const raysTo = (t, o, d = .4) => tl.to('#rays', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+const glowTo = (t, o, d = .5) => tl.to('#glow', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+
+// ---------- HOOK ----------
+{
+  const t = T.hook;
+  tl.set('#hook', { opacity: 1 }, t);
+  // typed left to right, with a caret that rides the last typed letter
+  const chars = [];
+  document.querySelectorAll('#hook .w').forEach(w => {
+    w.innerHTML = [...w.textContent].map(ch => `<span class="c">${ch}</span><span class="cr"></span>`).join('');
+    w.querySelectorAll('.c').forEach((c, k, a) => chars.push([c, c.nextElementSibling, k === a.length - 1]));
+  });
+  let tt = t + .2;
+  chars.forEach(([c, cr, lastOfWord], i) => {
+    tl.set(c, { opacity: 1 }, tt);
+    tl.set(cr, { opacity: 1 }, tt);
+    tl.set(cr, { opacity: 0 }, tt + .045 + (lastOfWord ? .08 : 0) - .001 + (i === chars.length - 1 ? .35 : 0));
+    tt += .045 + (lastOfWord ? .08 : 0);
+  });
+  shake(tt + .1, 18, 6, '#hard');
+  tl.set('#hook', { opacity: 0 }, T.reveal - .5);
+  // books drop and bury the line
+  const P = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) P.push([500 + c * 940 + (rnd() - .5) * 240, 360 + r * 920 + (rnd() - .5) * 240]);
+  P.push([1400, 1280], [2500, 1280]);
+  const t0 = tt + .25;
+  P.forEach(([x, y], i) => {
+    const d = document.createElement('div'); d.className = 'pile o0';
+    d.innerHTML = `<img src="v3/p_${i % 8}.jpg" alt="">`; d.style.left = x + 'px'; d.style.top = y + 'px';
+    $('#pileWrap').appendChild(d); C(d);
+    const r = (rnd() - .5) * 26, s0 = t0 + i * .045;
+    tl.fromTo(d, { opacity: 1, y: -(y + 900), rotation: r * 3 }, { y: 0, rotation: r, duration: .6, ease: 'bounce.out', immediateRender: false }, s0);
+    if (i % 3 === 0) shake(s0 + .22, 12, 4);
+    tl.to(d, { scale: 1.15, opacity: 0, duration: .3, ease: 'power2.in' }, T.reveal - .2);
+  });
+}
+// ---------- REVEAL ----------
+{
+  const t = T.reveal;
+  flash(t, .5, .5);
+  tl.fromTo('#logo1', { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .7, ease: 'expo.out' }, t + .05);
+  raysTo(t + .05, .35, .3); ring(t + .08, 1920, 1280, 4200, 50);
+  tl.to('#logo1', { scale: 1.04, duration: .9, ease: 'sine.inOut' }, t + .7);
+  tl.to('#logo1', { y: -600, scale: .5, opacity: 0, duration: .3, ease: 'power3.in' }, T.find - .3);
+  raysTo(T.find - .3, 0, .3); glowTo(T.find - .3, .35, .4);
+}
+// ---------- FIND ----------
+{
+  const t = T.find;
+  tl.fromTo('#find', { opacity: 0, x: 1400, rotationY: -35, transformPerspective: 4000 }, { opacity: 1, x: 0, rotationY: 0, duration: .6, ease: 'expo.out' }, t);
+  kicker('k1', 'Find a<br>match', t + .1, T.vs - .25);
+  fingerAt(t + .55, 3100, 1800); fingerMove(t + .6, 2250, 1290, .35);
+  fingerTap(t + .95); tl.to('#find', { scale: .96, duration: .08 }, t + .95); tl.to('#find', { scale: 1, duration: .2, ease: 'back.out(3)' }, t + 1.03);
+  ripple(t + .98, 2250, 1290);
+  fingerOff(t + 1.25);
+  tl.to('#find', { scale: .2, opacity: 0, duration: .3, ease: 'power3.in' }, T.vs - .25);
+}
+// ---------- VS ----------
+{
+  const t = T.vs;
+  tl.fromTo('#avL', { opacity: 0, x: -1800, rotation: -20 }, { opacity: 1, x: 0, rotation: 0, duration: .5, ease: 'power4.out' }, t + .05);
+  tl.fromTo('#avR', { opacity: 0, x: 1800, rotation: 20 }, { opacity: 1, x: 0, rotation: 0, duration: .5, ease: 'power4.out' }, t + .05);
+  tl.fromTo('#vs', { opacity: 0, scale: 3.5 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(3)' }, t + .35);
+  shake(t + .42, 34); ring(t + .42, 1920, 1150, 3800); raysTo(t + .4, .3, .2);
+  tl.fromTo(['#nmL', '#nmR'], { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out', stagger: .06 }, t + .5);
+  tl.fromTo('#vssub', { opacity: 0, y: 60 }, { opacity: .9, y: 0, duration: .4, ease: 'power3.out' }, t + .62);
+  const out = T.q - .3;
+  tl.to(['#avL', '#avR'], { scale: .3, y: -900, opacity: 0, duration: .35, ease: 'power3.in', stagger: .03 }, out);
+  tl.to(['#vs', '#nmL', '#nmR', '#vssub'], { opacity: 0, scale: .6, duration: .25, ease: 'power2.in' }, out);
+  raysTo(out, 0, .3);
+}
+// ---------- QUESTION ----------
+{
+  const t = T.q;
+  const PX = 1660, PY = 100; // panel top-left on stage
+  tl.fromTo('#qpanel', { opacity: 0, y: 1600, rotationX: 25, transformPerspective: 5000, transformOrigin: '50% 100%' }, { opacity: 1, y: 0, rotationX: 0, duration: .7, ease: 'expo.out' }, t + .05);
+  glowTo(t, .2, .6);
+  // swipe left: eliminate COPD
+  kicker('k2', 'Swipe left to<br>eliminate <span class="ar">←</span>', t + .7, t + 2.05);
+  tl.to('#oA', { scale: 1.06, boxShadow: '0 40px 90px rgba(12,16,90,.35)', duration: .3, ease: 'power3.out' }, t + .7);
+  tl.set('#trkA', { opacity: 1 }, t + 1.0);
+  fingerAt(t + .9, PX + 76 + 1300, PY + 1060 + 110);
+  tl.to('#oA', { x: -520, duration: .4, ease: 'power2.inOut' }, t + 1.1);
+  fingerMove(t + 1.1, PX + 76 + 780, PY + 1060 + 110, .4);
+  fingerOff(t + 1.5);
+  tl.to('#oA', { x: 0, duration: .3, ease: 'back.out(1.6)' }, t + 1.55);
+  tl.set('#trkA', { opacity: 0 }, t + 1.85);
+  tl.to('#strike', { scaleX: 1, duration: .25, ease: 'power2.out' }, t + 1.75);
+  tl.to('#dimA', { opacity: 1, duration: .2 }, t + 1.95);
+  tl.to('#oA', { scale: 1, boxShadow: '0 0px 0px rgba(12,16,90,0)', duration: .25 }, t + 1.95);
+  // swipe right: answer CCF
+  kicker('k3', 'Swipe right<br>to answer <span class="ar">→</span>', t + 2.15, t + 3.8);
+  tl.to('#oB', { scale: 1.06, boxShadow: '0 40px 90px rgba(12,16,90,.35)', duration: .3, ease: 'power3.out' }, t + 2.15);
+  tl.set('#trkB', { opacity: 1 }, t + 2.4);
+  fingerAt(t + 2.3, PX + 76 + 330, PY + 1316 + 110);
+  tl.to('#oB', { x: 420, rotation: 2.5, duration: .4, ease: 'power2.inOut' }, t + 2.45);
+  fingerMove(t + 2.45, PX + 76 + 750, PY + 1316 + 110, .4);
+  fingerOff(t + 2.85);
+  tl.to('#oB', { x: 0, rotation: 0, duration: .3, ease: 'back.out(1.6)' }, t + 2.9);
+  tl.to('#oBg', { opacity: 1, duration: .15 }, t + 2.9);
+  tl.set('#trkB', { opacity: 0 }, t + 3.2);
+  tl.fromTo('#tickB', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(3)' }, t + 2.95);
+  tl.to('#qh1', { opacity: 1, duration: .2 }, t + 2.95);
+  tl.fromTo('#plus', { opacity: 0, scale: 0, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(3)' }, t + 3.0);
+  tl.to('#oB', { scale: 1, boxShadow: '0 0px 0px rgba(12,16,90,0)', duration: .25 }, t + 3.3);
+  tl.to('#plus', { y: -40, duration: .7, ease: 'sine.out' }, t + 3.4);
+  tl.to('#qpanel', { scale: .55, y: 300, rotation: -6, opacity: 0, duration: .35, ease: 'power3.in' }, T.win - .1);
+}
+// ---------- WIN ----------
+{
+  const t = T.win;
+  flash(t + .05, .55, .4); raysTo(t + .05, .38, .25); glowTo(t + .05, 1, .3);
+  tl.set('#youwin', { opacity: 1 }, t + .1);
+  document.querySelectorAll('#youwin span').forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 3, y: -200 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(2.5)' }, t + .1 + i * .05));
+  shake(t + .3, 30); ring(t + .2, 1920, 800, 4000);
+  const cols = ['#ffd23f', '#ff5d8f', '#4ade80', '#ffffff', '#7dd3fc', '#ffffff'];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement('div'); c.className = 'cf o0';
+    const w = 30 + rnd() * 34, h = 14 + rnd() * 14;
+    Object.assign(c.style, { left: '1920px', top: '900px', width: w + 'px', height: h + 'px', background: cols[i % cols.length] });
+    $('#cfWrap').appendChild(c);
+    const a = rnd() * Math.PI * 2, r = 700 + rnd() * 1500, ex = Math.cos(a) * r * 1.3, ey = Math.sin(a) * r * .8 - 300;
+    tl.fromTo(c, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: ex, y: ey, rotation: rnd() * 720 - 360, duration: .7, ease: 'power3.out', immediateRender: false }, t + .15);
+    tl.to(c, { y: ey + 900 + rnd() * 700, x: ex + (rnd() - .5) * 300, rotation: '+=' + Math.round(rnd() * 540), duration: 1.4, ease: 'power1.in' }, t + .85);
+    tl.to(c, { opacity: 0, duration: .3 }, T.review - .35);
+  }
+  tl.fromTo('#res', { opacity: 0, y: 700, scale: .8, rotation: 2 }, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: .7, ease: 'expo.out' }, t + .15);
+  // smooth handoff: result card swings off left while the explanation card is already swinging in from the right
+  tl.to('#youwin', { y: -700, opacity: 0, duration: .45, ease: 'power2.in' }, T.review - .5);
+  tl.to('#res', { x: -1700, scale: .92, duration: .55, ease: 'power3.inOut' }, T.review - .5);
+  tl.to('#res', { opacity: 0, duration: .2, ease: 'none' }, T.review - .2);
+  raysTo(T.review - .5, 0, .5); glowTo(T.review - .5, .2, .6);
+}
+// ---------- REVIEW ----------
+{
+  const t = T.review;
+  tl.fromTo('#expl', { opacity: 0, x: 1500, rotationY: -12, transformPerspective: 6000 }, { x: 0, rotationY: 0, duration: .8, ease: 'expo.out' }, t - .3);
+  tl.fromTo('#expl', { opacity: 0 }, { opacity: 1, duration: .25, ease: 'none', immediateRender: false }, t - .3);
+  kicker('k4', 'Review every<br>question', t, t + 1.6);
+  tl.to('#mark', { scaleX: 1, duration: .45, ease: 'power2.inOut' }, t + .8);
+  const ex = 2630 - 1849 / 2, ey = 1280 - 950 / 2; // expl top-left on stage
+  fingerAt(t + 1.05, ex + 1500, ey + 800); fingerMove(t + 1.1, ex + 920, ey + 175, .3);
+  fingerTap(t + 1.4); ripple(t + 1.42, ex + 920, ey + 175); fingerOff(t + 1.6);
+  tl.to('#expl', { x: -500, opacity: 0, duration: .3, ease: 'power3.in' }, T.flash - .3);
+}
+// ---------- FLASHCARD ----------
+{
+  const t = T.flash;
+  tl.fromTo('#fc', { opacity: 0, x: 1400, rotationY: -30, transformPerspective: 4000 }, { opacity: 1, x: 0, rotationY: 0, duration: .6, ease: 'expo.out' }, t);
+  kicker('k5', 'Swipe up for<br>the answer <span class="ar">↑</span>', t + .1, t + 1.6);
+  // card top-left while 700 tall: (1695, 930); while 1800 tall: (1695, 380)
+  fingerAt(t + .7, 2620, 930 + 560); fingerMove(t + .85, 2620, 930 + 60, .4, 'power2.out');
+  tl.to('#fc', { height: 1800, duration: .45, ease: 'back.out(1.1)' }, t + .85);
+  tl.to('#fcpeek', { opacity: 0, duration: .15 }, t + .85);
+  tl.fromTo('#fcans', { opacity: 0, y: 300 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }, t + .85);
+  tl.to('#fcrate', { opacity: 1, duration: .25 }, t + 1.15);
+  fingerOff(t + 1.25);
+  kicker('k6', 'Rate it:<br>Easy', t + 1.7, t + 2.7);
+  fingerAt(t + 1.85, 3500, 2350); fingerMove(t + 1.9, 1695 + 1572, 380 + 1643, .25);
+  fingerTap(t + 2.1); ripple(t + 2.12, 1695 + 1572, 380 + 1643);
+  tl.to('#easyp', { opacity: 1, duration: .1 }, t + 2.12);
+  tl.fromTo('#pill', { opacity: 0, scale: .3, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(2.5)' }, t + 2.2);
+  fingerOff(t + 2.35);
+  tl.to('#fc', { y: 1500, rotation: 10, opacity: 0, duration: .3, ease: 'power3.in' }, T.lb - .3);
+}
+// ---------- LEADERBOARD ----------
+{
+  const t = T.lb;
+  tl.fromTo('#lb', { opacity: 0, y: 1400, rotationX: -20, transformPerspective: 4000 }, { opacity: 1, y: 0, rotationX: 0, duration: .6, ease: 'expo.out' }, t);
+  tl.fromTo(['#rowA', '#rowB'], { opacity: 0, x: 300 }, { opacity: 1, x: 0, duration: .4, ease: 'power3.out', stagger: .08 }, t + .2);
+  kicker('k7', 'Climb the<br>leaderboard', t + .1, T.badge - .3);
+  tl.to('#rowB', { scale: 1.05, duration: .2, ease: 'power2.out' }, t + 1.2);
+  tl.to('#rowB', { y: -340, duration: .4, ease: 'power3.inOut' }, t + 1.25);
+  tl.to('#rowA', { y: 340, duration: .4, ease: 'power3.inOut' }, t + 1.25);
+  tl.to('#rowB', { scale: 1, duration: .2 }, t + 1.65);
+  tl.fromTo('#one', { opacity: 0, scale: 0, rotation: -20 }, { opacity: 1, scale: 1, rotation: 0, duration: .35, ease: 'back.out(3)' }, t + 1.7);
+  tl.to('#lb', { x: -1600, opacity: 0, duration: .3, ease: 'power3.in' }, T.badge - .3);
+}
+// ---------- BADGES ----------
+{
+  const t = T.badge;
+  tl.fromTo('#bn', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 56px)', x: -200 }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 56px)', x: 0, duration: .5, ease: 'power3.out' }, t);
+  kicker('k8', 'Show off<br>your badges', t + .05, T.dia - .25);
+  tl.fromTo('#glint', { x: 0 }, { x: 2900, duration: .5, ease: 'power2.inOut' }, t + .6);
+  tl.to('#bn', { scale: .8, opacity: 0, duration: .25, ease: 'power2.in' }, T.dia - .25);
+}
+// ---------- DIAMOND ----------
+{
+  const t = T.dia;
+  kicker('k9', 'Make your way<br>to Diamond', t + .05, T.end - .1);
+  tl.fromTo('#t0', { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(2)' }, t + .05);
+  [t + .3, t + .48, t + .66, t + .84].forEach((s, i) => {
+    tl.to('#t' + i, { rotationY: 90, opacity: 0, duration: .08, ease: 'power1.in', transformPerspective: 3000 }, s);
+    tl.fromTo('#t' + (i + 1), { opacity: 0, rotationY: -90, transformPerspective: 3000 }, { opacity: 1, rotationY: 0, duration: .12, ease: 'power1.out' }, s + .07);
+  });
+  tl.fromTo('#t4', { scale: 1.25 }, { scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, t + .91);
+  tl.fromTo('#tglow', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .4, ease: 'power2.out' }, t + .9);
+  ring(t + .92, 2620, 1240, 3400); raysTo(t + .9, .3, .25); glowTo(t + .9, .8, .3);
+  tl.to(['#t4', '#tglow'], { scale: .3, opacity: 0, duration: .25, ease: 'power2.in' }, T.end - .1);
+  raysTo(T.end - .1, 0, .15);
+}
+// ---------- CAMERA BREATH (zoom out → swap → zoom in) ----------
+// Reference-style cut: the whole stage pulls back and softens into the swap, then pushes in sharp.
+[T.reveal, T.find, T.vs, T.q, T.win, T.review, T.flash, T.lb, T.badge, T.dia, T.end].forEach(b => {
+  tl.to('#cam', { scale: .86, filter: 'blur(9px)', duration: .35, ease: 'power2.in' }, b - .35);
+  tl.to('#cam', { scale: 1, filter: 'blur(0px)', duration: .65, ease: 'expo.out' }, b);
+});
+// ---------- END + LOOP ----------
+{
+  const t = T.end;
+  flash(t + .05, .9, .5);
+  tl.fromTo('#logo2', { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: .55, ease: 'expo.out' }, t + .1);
+  ring(t + .12, 1920, 1280, 4400, 50); raysTo(t + .1, .3, .3); glowTo(t + .1, 1, .3);
+  tl.to('#logo2', { scale: 1.03, duration: .7, ease: 'sine.inOut' }, t + .65);
+  tl.to('#logo2', { scale: .82, opacity: 0, duration: .4, ease: 'power2.in' }, T.end + 1.4);
+  raysTo(T.end + 1.4, 0, .4); glowTo(T.end + 1.4, 0, .4);
+}
+
+// values that are pure functions of time (seek-safe)
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function derived(t) {
+  gsap.set('#rays', { rotation: t * 12 });
+  const c0 = T.lb + .7, c1 = T.lb + 1.2;
+  const p = Math.min(1, Math.max(0, (t - c0) / (c1 - c0)));
+  $('#xpB').textContent = fmt(74510 + (76020 - 74510) * (1 - Math.pow(1 - p, 3)));
+  const sw = t >= T.lb + 1.45;
+  $('#rkA').textContent = sw ? '2' : '1'; $('#rkB').textContent = sw ? '1' : '2';
+}
+
+// ---------- player ----------
+const view = $('#view'), scrub = $('#scrub'), tread = $('#tread');
+const fit = () => { const w = view.clientWidth, h = view.clientHeight; const s = Math.min(w / 3840, h / 2560); stage.style.transform = `translate(${(w - 3840 * s) / 2}px, ${(h - 2560 * s) / 2}px) scale(${s})`; };
+new ResizeObserver(fit).observe(view);
+let time = 0, playing = true, speed = 1, last = null;
+function seek(t) {
+  time = ((t % DUR) + DUR) % DUR; tl.seek(time, false); derived(time);
+  scrub.value = time.toFixed(2); tread.textContent = time.toFixed(2) + ' / 26.10';
+  document.querySelectorAll('.beatbar div').forEach(d => d.classList.toggle('cur', time >= +d.dataset.a && time < +d.dataset.b));
+}
+function frame(now) { if (playing && last !== null) seek(time + Math.min(.1, (now - last) / 1000) * speed); last = now; requestAnimationFrame(frame); }
+const setPlay = p => { playing = p; $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').classList.toggle('on', p); };
+$('#play').onclick = () => setPlay(!playing);
+$('#slow').onclick = e => { speed = speed === 1 ? .5 : 1; e.target.classList.toggle('on', speed !== 1); };
+$('#small').onclick = e => { view.classList.toggle('small'); e.target.classList.toggle('on'); };
+scrub.oninput = () => { setPlay(false); seek(+scrub.value); };
+
+// beat bar, beat cards, decisions
+const bar = $('#beatbar'), list = $('#beats');
+BEATS.forEach((b, i) => {
+  const a = T[b.k], e = b.end, n = String(i).padStart(2, '0');
+  const d = document.createElement('div'); d.dataset.a = a; d.dataset.b = e; d.textContent = b.name; d.title = b.name;
+  d.style.left = (a / DUR * 100) + '%'; d.style.width = ((e - a) / DUR * 100) + '%';
+  d.onclick = () => seek(a + .001); bar.appendChild(d);
+  const c = document.createElement('div'); c.className = 'b';
+  c.innerHTML = `<img src="v3/frames/b${n}.jpg" alt="${b.name}" loading="lazy" onerror="this.style.display='none'"><div class="in"><div class="hd"><span class="t">${a.toFixed(2)}–${e.toFixed(2)}s</span><h3>${b.name}</h3></div><dl><dt>On screen</dt><dd>${b.screen}</dd><dt>Motion</dt><dd>${b.motion}</dd><dt>Text</dt><dd>${b.text}</dd><dt>Out</dt><dd>${b.out}</dd></dl></div>`;
+  c.onclick = () => { seek(a + .001); setPlay(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  list.appendChild(c);
+});
+$('#decide').innerHTML = DECIDE.map(x => `<li>${x}</li>`).join('');
+
+const q = new URLSearchParams(location.search);
+if (q.has('still')) { document.body.classList.add('still'); playing = false; }
+Promise.all([document.fonts.ready, new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r))]).then(() => {
+  fit(); seek(q.has('t') ? +q.get('t') : 0); document.body.dataset.ready = '1';
+  if (!q.has('still')) requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

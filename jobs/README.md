@@ -1,0 +1,1 @@
+GitHub Actions job scripts land here: analyze/edit (T04, T14, T16), frame + render (T05, T15, T18), post hourly (T20), sync daily (T11). Each validates its output with @mr/contracts before writing to Sheets.

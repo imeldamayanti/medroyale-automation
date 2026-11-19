@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #2044d8; }
+      #root { position: relative; width: 1080px; height: 1920px; }
+    </style>
+  </head>
+  <body>
+    <!-- MedRoyale 9:16 sting (Imelda 4 Nov): qs2medic notification -> tap -> duel (CHF 72yo question) -> swipe right on Congestive cardiac failure -> green, +20 -->
+    <div data-hf-id="hf-h6jb" id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+      <div data-hf-id="hf-5e6c"
+        id="notif"
+        data-composition-id="notif"
+        data-composition-src="compositions/notif.html"
+        data-start="0"
+        data-duration="4"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+      <!-- Notification tone: Imelda's supplied iPhone 16 message tone (trimmed, -3 dBFS); synthesized fallback = assets/sfx/notif-chime.wav -->
+      <audio id="sfx-notif" class="clip" src="assets/sfx/notif-iphone.wav" data-start="0.05" data-duration="0.89" data-track-index="2" data-volume="1"></audio>
+      <!-- Original synthesized SFX: swipe drag 2.0-2.45, card turns green 2.62, Score: 20 lands 3.55 -->
+      <audio id="sfx-swipe" class="clip" src="assets/sfx/swipe-whoosh.wav" data-start="2" data-duration="0.5" data-track-index="3" data-volume="1.3"></audio>
+      <audio id="sfx-correct" class="clip" src="assets/sfx/correct-ding.wav" data-start="2.62" data-duration="0.8" data-track-index="4" data-volume="1"></audio>
+      <audio id="sfx-points" class="clip" src="assets/sfx/points-coin.wav" data-start="3.55" data-duration="0.45" data-track-index="5" data-volume="0.6"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

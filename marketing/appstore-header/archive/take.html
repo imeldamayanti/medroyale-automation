@@ -1,0 +1,197 @@
+<template>
+  <style>
+    @font-face { font-family: "Hanken Grotesk"; font-weight: 700; src: url("assets/fonts/hanken-700.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 400; src: url("assets/fonts/inter-400.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 500; src: url("assets/fonts/inter-500.woff2") format("woff2"); }
+    @font-face { font-family: "InterApp"; font-weight: 600; src: url("assets/fonts/inter-600.woff2") format("woff2"); }
+
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #take-ground { position: absolute; inset: 0; background: #f4f5fb; }
+
+    /* title column, left, never centred */
+    #take-title { position: absolute; left: 140px; top: 400px; width: 600px; font-family: "Hanken Grotesk", sans-serif;
+                  font-weight: 700; font-size: 104px; line-height: 1; letter-spacing: -0.028em; }
+    #take-title .ln { display: block; height: 104px; white-space: nowrap; }
+    #take-t1 { display: block; color: #121217; }
+    #take-t2 { display: block; margin-top: 48px; color: #ffffff; }
+    #take-t2 .w { display: inline-block; opacity: 0; filter: blur(8px); }
+    #take-t2 .acc { color: #a9c4ff; }
+
+    /* camera: phone authored in iPhone points, the wrapper scales it */
+    #take-cam { position: absolute; left: 0; top: 0; width: 430px; height: 902px; transform-origin: 0 0; }
+    #take-phone { position: absolute; left: 0; top: 0; width: 430px; height: 902px; border-radius: 62px; background: #101117;
+                  box-shadow: inset 0 0 0 1.4px #3b3d4c, inset 0 0 0 3.2px #1b1c25, 0 33px 75px rgba(18, 24, 80, 0.28); }
+    #take-scr { position: absolute; left: 14px; top: 14px; width: 402px; height: 874px; border-radius: 50px; overflow: hidden; background: #fff; }
+    #take-island { position: absolute; left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; }
+    .take-s { position: absolute; left: 0; top: 0; width: 402px; height: 874px; opacity: 0; transform-origin: 201px 437px; }
+    .take-s > img.full { position: absolute; left: 0; top: 0; width: 402px; }
+    .take-s div, .take-s img { position: absolute; }
+    .app { font-family: "InterApp", sans-serif; color: #111; white-space: nowrap; }
+
+    /* touch dot, in points, inside the camera */
+    #take-dot { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6); border: 3px solid rgba(255, 255, 255, 0.95); box-sizing: border-box;
+                box-shadow: 0 4px 14px rgba(14, 22, 100, 0.35); opacity: 0; }
+    #take-plus { position: absolute; left: 0; top: 0; padding: 2px 10px 4px; border-radius: 14px; background: #219f60; color: #fff;
+                 font: 700 17px "InterApp", sans-serif; opacity: 0; }
+  </style>
+
+  <div data-hf-id="hf-e5bq" id="root" data-composition-id="take" data-width="1920" data-height="1280">
+    <div data-hf-id="hf-vu7g" id="take-ground"></div>
+
+    <div data-hf-id="hf-530b" id="take-cam" data-layout-allow-overflow>
+      <div data-hf-id="hf-20u3" id="take-phone">
+        <div data-hf-id="hf-8orn" id="take-scr">
+          <!-- Home (real) -->
+          <div data-hf-id="hf-wlii" id="take-home" class="take-s">
+            <img data-hf-id="hf-8w2s" class="full" src="assets/screens/home.png" alt="" />
+            <div data-hf-id="hf-4sr6" id="take-press" style="left:16px;top:463px;width:370px;height:68px;border-radius:14px;background:rgba(43,59,205,.10);opacity:0"></div>
+          </div>
+          <!-- Finding match (real); ikhsansdq card patched to Manchester / UK; the searching card becomes imeldaa -->
+          <div data-hf-id="hf-24x2" id="take-find" class="take-s">
+            <img data-hf-id="hf-3335" class="full" src="assets/screens/find7.png" alt="" />
+            <img data-hf-id="hf-m0jc" src="assets/avatars/ikhsan.png" style="left:30px;top:162px;width:99px;height:100px;border-radius:6px;object-fit:cover" alt="" />
+            <div data-hf-id="hf-4vhf" style="left:135px;top:188px;width:248px;height:80px;background:#fff"></div>
+            <div data-hf-id="hf-y7vd" class="app" style="left:138px;top:189px;font-size:15px;color:#8b8ba0">University of Manchester</div>
+            <div data-hf-id="hf-608g" class="app" style="left:138px;top:241px;font-size:15px">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+            <div data-hf-id="hf-8he0" id="take-opp" style="left:16px;top:455px;width:370px;height:212px;border-radius:16px;background:#fff;border:1px solid #e6e7ee;box-sizing:border-box;opacity:0;transform-origin:185px 106px">
+              <div data-hf-id="hf-avmc" class="app" style="left:16px;top:24px;height:24px;padding:0 9px;border-radius:8px;background:#f1f2f6;font-size:13px;line-height:24px;color:#555a70">Unranked</div>
+              <div data-hf-id="hf-hda2" class="app" style="left:112px;top:19px;font-size:21px;font-weight:500">imeldaa</div>
+              <div data-hf-id="hf-79ny" style="left:0;top:62px;width:368px;height:1px;background:#ececf1"></div>
+              <img data-hf-id="hf-ul3b" src="assets/avatars/imeldaa.png" style="left:16px;top:76px;width:100px;height:100px;border-radius:6px" alt="" />
+              <div data-hf-id="hf-2jpo" class="app" style="left:124px;top:80px;font-size:16px;color:#8b8ba0">Medical Student</div>
+              <div data-hf-id="hf-baj3" class="app" style="left:124px;top:104px;font-size:15px;color:#8b8ba0">University of Manchester</div>
+              <div data-hf-id="hf-o6wk" class="app" style="left:124px;top:156px;font-size:15px">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+            </div>
+          </div>
+          <!-- Duel (real qA, then real qB) -->
+          <div data-hf-id="hf-gfi5" id="take-qa" class="take-s">
+            <img data-hf-id="hf-65y3" class="full" src="assets/screens/qA.png" alt="" />
+            <div data-hf-id="hf-h1r0" id="take-strike" style="left:28px;top:362px;width:262px;height:1.6px;background:#111;transform-origin:0 50%"></div>
+          </div>
+          <div data-hf-id="hf-kdm6" id="take-qb" class="take-s">
+            <img data-hf-id="hf-b21c" class="full" src="assets/screens/qB.png" alt="" />
+            <div data-hf-id="hf-3x3g" id="take-sc0" class="app" style="left:70px;top:97px;width:80px;height:22px;background:#fff;font-size:14px;color:#6c6c89;line-height:22px">Score: 0</div>
+          </div>
+          <!-- Question details, comments (real; avatars patched to the two players) -->
+          <div data-hf-id="hf-ia1f" id="take-comm" class="take-s">
+            <img data-hf-id="hf-xy7k" class="full" src="assets/screens/comm-open.png" alt="" />
+            <img data-hf-id="hf-wscr" src="assets/avatars/imeldaa.png" style="left:15px;top:237px;width:35px;height:35px;border-radius:6px" alt="" />
+            <img data-hf-id="hf-f1gq" src="assets/avatars/ikhsan.png" style="left:62px;top:434px;width:29px;height:29px;border-radius:5px" alt="" />
+            <img data-hf-id="hf-r36q" src="assets/avatars/imeldaa.png" style="left:15px;top:537px;width:35px;height:35px;border-radius:6px" alt="" />
+            <img data-hf-id="hf-299o" src="assets/avatars/ikhsan.png" style="left:62px;top:609px;width:29px;height:29px;border-radius:5px" alt="" />
+          </div>
+          <!-- Weekly leaderboard (real) -->
+          <div data-hf-id="hf-ctq1" id="take-lb" class="take-s">
+            <img data-hf-id="hf-urh7" class="full" src="assets/screens/lb-weekly.png" alt="" />
+          </div>
+          <div data-hf-id="hf-aboe" id="take-island"></div>
+        </div>
+      </div>
+      <div data-hf-id="hf-qee2" id="take-dot"></div>
+      <div data-hf-id="hf-d414" id="take-plus">+20</div>
+    </div>
+
+    <div data-hf-id="hf-0bbd" id="take-title">
+      <span data-hf-id="hf-kard" id="take-t1"><span data-hf-id="hf-xrr2" class="ln">Medical</span><span data-hf-id="hf-u1q0" class="ln">revision.</span></span>
+      <span data-hf-id="hf-o8ve" id="take-t2"><span data-hf-id="hf-smev" class="ln"><span data-hf-id="hf-4qe5" class="w">Made</span></span><span data-hf-id="hf-oupj" class="ln"><span data-hf-id="hf-bapi" class="w acc">social.</span></span></span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // resting states for any seek before the first tween of each target
+      gsap.set("#take-dot", { x: 330, y: 760, opacity: 0, scale: 1 });
+      gsap.set("#take-ground", { backgroundColor: "#f4f5fb" });
+      gsap.set("#take-t1", { color: "#121217" });
+      gsap.set("#take-plus", { x: 230, y: 410, opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+      const B = 14; // bezel, pt
+
+      // P(fx, fy, z, sx, sy): camera pose that puts screen point (fx, fy) at stage (sx, sy) at zoom z px/pt
+      const P = (fx, fy, z, sx = 1300, sy = 640) => ({ x: sx - (B + fx) * z, y: sy - (B + fy) * z, scale: z });
+      const HOME = P(201, 437, 1.206);
+      const ROW = P(201, 497, 2.0);
+      const FIND = P(201, 300, 2.0);
+      const FIND2 = P(201, 470, 2.0);
+      const DUEL = P(201, 345, 2.3);
+      const COMM = P(200, 330, 2.6);
+      const COMM2 = P(200, 560, 2.6);
+      // framed so only the podium's #2 ikhsansdq and #1 imeldaa are in shot (#3 and the list fall outside the frame)
+      const LB = P(201, 173, 2.4, 1760, 640);
+      const cam = (t, a, b, d = 0.6) => tl.fromTo("#take-cam", a, { ...b, duration: d, ease: "power2.inOut", immediateRender: false }, t);
+
+      // screen swaps: blur swap on one stage (out 0.15 s, in 0.15 s), the ground never cuts
+      const show = (id, t) => tl.fromTo(id, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power2.out", immediateRender: false }, t);
+      const hide = (id, t) => tl.fromTo(id, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power2.in", immediateRender: false }, t);
+      const once = { immediateRender: false };
+
+      tl.set("#take-cam", HOME, 0);
+      tl.set("#take-home", { opacity: 1 }, 0);
+      tl.set("#take-strike", { scaleX: 0 }, 0);
+
+      // 0.0-1.4 Home: the finger comes in and rests on Find match
+      tl.fromTo("#take-dot", { x: 330, y: 760, opacity: 0 }, { x: 200, y: 497, opacity: 1, duration: 0.7, ease: "expo.out", ...once }, 0.55);
+      tl.fromTo("#take-dot", { scale: 1 }, { scale: 0.82, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, ...once }, 1.32);
+      tl.fromTo("#take-press", { opacity: 0 }, { opacity: 1, duration: 0.08, ...once }, 1.32);
+
+      // 1.4-2.4 zoom through the row, match cut into Finding match on the rebound
+      cam(1.4, HOME, ROW, 0.5);
+      tl.set("#take-dot", { opacity: 0 }, 1.6);
+      tl.set("#take-home", { opacity: 0 }, 1.9);
+      tl.fromTo("#take-find", { opacity: 1, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out", ...once }, 1.9);
+      cam(1.95, ROW, FIND, 0.5);
+
+      // 2.6-3.6 the searching card becomes imeldaa; the ground floods brand blue; "Made social." lands
+      cam(2.6, FIND, FIND2, 0.5);
+      tl.fromTo("#take-opp", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out", ...once }, 3.0);
+      tl.fromTo("#take-ground", { backgroundColor: "#f4f5fb" }, { backgroundColor: "#2b3bcd", duration: 0.4, ease: "power2.inOut", ...once }, 3.2);
+      tl.fromTo("#take-t1", { color: "#121217" }, { color: "#ffffff", duration: 0.4, ease: "power2.inOut", ...once }, 3.2);
+      tl.fromTo("#take-t2 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power2.out", stagger: 0.08, ...once }, 3.45);
+
+      // 3.8-7.0 duel
+      cam(3.8, FIND2, DUEL, 0.6);
+      hide("#take-find", 4.0);
+      show("#take-qa", 4.05);
+      tl.fromTo("#take-dot", { x: 300, y: 362, opacity: 0 }, { x: 300, y: 362, opacity: 1, duration: 0.1, ...once }, 4.65);
+      tl.fromTo("#take-dot", { x: 300 }, { x: 150, duration: 0.3, ease: "power2.inOut", ...once }, 4.75);
+      tl.fromTo("#take-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out", ...once }, 4.85);
+      tl.fromTo("#take-dot", { x: 150, y: 362 }, { x: 110, y: 420, duration: 0.35, ease: "power2.inOut", ...once }, 5.2);
+      tl.fromTo("#take-dot", { x: 110 }, { x: 290, duration: 0.3, ease: "power2.inOut", ...once }, 5.6);
+      hide("#take-qa", 5.9);
+      show("#take-qb", 5.9);
+      tl.set("#take-dot", { opacity: 0 }, 6.0);
+      tl.fromTo("#take-plus", { x: 230, y: 410, opacity: 1 }, { x: 95, y: 98, opacity: 1, duration: 0.45, ease: "power2.inOut", ...once }, 6.05);
+      tl.fromTo("#take-plus", { filter: "blur(0px)" }, { filter: "blur(6px)", duration: 0.22, ease: "power2.in", yoyo: true, repeat: 1, ...once }, 6.05);
+      tl.set("#take-plus", { opacity: 0 }, 6.5);
+      tl.set("#take-sc0", { opacity: 0 }, 6.5);
+
+      // 7.0-11.0 the same question's comments
+      cam(7.0, DUEL, COMM, 0.6);
+      hide("#take-qb", 7.1);
+      show("#take-comm", 7.15);
+      cam(9.1, COMM, COMM2, 0.6);
+
+      // 11.0-13.0 weekly podium
+      cam(10.9, COMM2, LB, 0.6);
+      hide("#take-comm", 11.0);
+      show("#take-lb", 11.05);
+
+      // 13.0-15.0 back to Home and white = frame 0
+      tl.fromTo("#take-t2 .w", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.13, ease: "power2.in", stagger: 0.06, ...once }, 13.0);
+      tl.fromTo("#take-ground", { backgroundColor: "#2b3bcd" }, { backgroundColor: "#f4f5fb", duration: 0.4, ease: "power2.inOut", ...once }, 13.1);
+      tl.fromTo("#take-t1", { color: "#ffffff" }, { color: "#121217", duration: 0.4, ease: "power2.inOut", ...once }, 13.1);
+      hide("#take-lb", 13.2);
+      show("#take-home", 13.25);
+      tl.set("#take-press", { opacity: 0 }, 13.2);
+      tl.set(["#take-opp", "#take-find", "#take-qa", "#take-qb"], { opacity: 0 }, 13.2);
+      tl.set("#take-strike", { scaleX: 0 }, 13.2);
+      tl.set("#take-sc0", { opacity: 1 }, 13.2);
+      cam(13.1, LB, HOME, 0.8);
+      tl.set({}, {}, 15);
+
+      window.__timelines["take"] = tl;
+    })();
+  </script>
+</template>

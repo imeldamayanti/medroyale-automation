@@ -1,0 +1,45 @@
+# The Instagram poster, on a schedule, so videos go out at their post time without the Mac being on.
+# One pass (apps/engine/src/posterRun.ts): reads the videos the Mac saved on Drive, posts every armed ("Auto-post this week"),
+# approved, ready video whose time has come, and writes the result to Drive (_posted). The Mac copies the results back.
+#
+# GitHub only runs scheduled workflows from the default branch, so this file has to be on main.
+# Secrets (Settings > Secrets and variables > Actions): IG_ACCESS_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+# GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_URL. Variable IG_AUTOPOST: dry-run (default) or live. See docs/HANDOVER.md.
+name: Instagram poster
+
+on:
+  schedule:
+    # Posts go out between 01:00 and 03:00 WITA = 17:00 to 19:00 UTC (18:00 UK is 17:00 UTC in summer, 18:00 UTC in winter).
+    # Every 5 minutes from 17:00 to 19:55 UTC: 36 runs a day, ~1,100 minutes a month, inside the 2,000 free minutes of a private
+    # repo. GitHub may start a run a few minutes late. If posts ever move outside this window, change the hours here.
+    - cron: '*/5 17-19 * * *'
+  workflow_dispatch:
+
+# One pass at a time: two overlapping passes must never post the same video twice.
+concurrency:
+  group: ig-poster
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "./apps/engine..."
+      - run: pnpm --filter ./apps/engine poster
+        env:
+          IG_AUTOPOST: ${{ vars.IG_AUTOPOST || 'dry-run' }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_URL: ${{ secrets.GOOGLE_DRIVE_FOLDER_URL }}

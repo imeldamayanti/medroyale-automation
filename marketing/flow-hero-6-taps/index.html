@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=2346" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-600.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-600.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-700.woff2") format("woff2"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 2346px; overflow: hidden; background: #fff; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+      #v { position: absolute; left: 0; top: 0; width: 1080px; height: 2346px; }
+      #fx { position: absolute; inset: 0; pointer-events: none; }
+
+      /* Home stat cards: the recording shows "-" and "1 day"; these patches paint over the values.
+         Card bg sampled from the recording (#2331c3). Visible only while the Home screen is on screen. */
+      #patch { position: absolute; left: 0; top: 0; width: 1080px; height: 2346px; pointer-events: none; opacity: 0; }
+      .pv { position: absolute; top: 470px; height: 76px; background: #2331c3; color: #fff;
+        font: 600 51px/1 "Hanken", "Inter", sans-serif; letter-spacing: 1.5px; white-space: nowrap; }
+      .pv span { position: absolute; top: 8px; }
+      #pv1 { left: 88px; width: 230px; }
+      #pv1 span { left: 7px; }
+      #pv2 { left: 590px; width: 330px; }
+      #pv2 span { left: 7px; }
+
+      /* touch indicator: same look as the walkthrough's finger dot, scaled for a 1080px-wide screen */
+      #touch, #rip, #trail { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #dot { position: absolute; left: -45px; top: -45px; width: 90px; height: 90px; border-radius: 50%;
+        background: rgba(15, 18, 34, .55);
+        box-shadow: 0 10px 36px rgba(15, 18, 34, .28), 0 0 0 8px rgba(255, 255, 255, .9); }
+      #rip .ring { position: absolute; left: -45px; top: -45px; width: 90px; height: 90px; border-radius: 50%;
+        border: 6px solid rgba(43, 59, 205, .8); }
+      #trail .bar { position: absolute; left: 0; top: -9px; height: 18px; width: 100%; border-radius: 9px;
+        background: linear-gradient(90deg, rgba(43, 59, 205, 0), rgba(43, 59, 205, .55)); transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.033" data-width="1080" data-height="2346">
+      <video id="v" class="clip" src="flow-hero-6.mp4" muted playsinline
+             data-start="0" data-duration="12.033" data-track-index="0"></video>
+
+      <div id="patch" class="clip" data-start="0" data-duration="12.033" data-track-index="2">
+        <div id="pv1" class="pv"><span id="pv1t">#12</span></div>
+        <div id="pv2" class="pv"><span id="pv2t">7 🔥</span></div>
+      </div>
+
+      <div id="fx" class="clip" data-start="0" data-duration="12.033" data-track-index="3">
+        <div id="trail"><div class="bar"></div></div>
+        <div id="rip"><div class="ring"></div></div>
+        <div id="touch"><div id="dot"></div></div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      gsap.set(["#touch", "#rip", "#trail"], { opacity: 0 });
+
+      // Home screen is on screen from frame 21 (0.70s) until the next screen slides over it from the
+      // right (frames 76-80). Edge x per frame was measured on the recording; the patch is clipped to
+      // the part of the screen the slide has not covered yet, then hidden.
+      gsap.set("#patch", { opacity: 0 });
+      tl.set("#patch", { opacity: 1, clipPath: "inset(0px 0px 0px 0px)" }, 0.685);
+      [[76, 807], [77, 528], [78, 285], [79, 116], [80, 25]].forEach(([n, edge]) => {
+        tl.set("#patch", { clipPath: `inset(0px ${1080 - (edge - 8)}px 0px 0px)` }, n / 30 - 0.012);
+      });
+      tl.set("#patch", { opacity: 0 }, 81 / 30 - 0.012);
+
+      // Tap: finger dot lands, presses down, ripple fires, releases and fades.
+      // t = the moment of the press, matched to the frame where the screen reacts.
+      const tap = (t, x, y) => {
+        tl.set("#touch", { x, y, scale: 1.35, opacity: 0 }, t - 0.2);
+        tl.to("#touch", { opacity: 1, scale: 1, duration: 0.15, ease: "power2.out" }, t - 0.2);
+        tl.to("#touch", { scale: 0.78, duration: 0.08, ease: "power2.in" }, t);
+        tl.set("#rip", { x, y, scale: 0.5, opacity: 0.9 }, t);
+        tl.to("#rip", { scale: 2.6, opacity: 0, duration: 0.5, ease: "power2.out" }, t);
+        tl.to("#touch", { scale: 1, duration: 0.1, ease: "back.out(3)" }, t + 0.09);
+        tl.to("#touch", { opacity: 0, duration: 0.18, ease: "power1.in" }, t + 0.22);
+      };
+
+      // Swipe: finger dot lands, drags along the path with a fading trail, releases.
+      const swipe = (t0, t1, x0, y0, x1, y1) => {
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+        tl.set("#touch", { x: x0, y: y0, scale: 1.35, opacity: 0 }, t0 - 0.2);
+        tl.to("#touch", { opacity: 1, scale: 0.85, duration: 0.15, ease: "power2.out" }, t0 - 0.2);
+        tl.set("#trail", { x: x0, y: y0, rotation: ang, opacity: 1, transformOrigin: "0 50%" }, t0);
+        tl.set("#trail .bar", { width: 0 }, t0);
+        tl.to("#touch", { x: x1, y: y1, duration: t1 - t0, ease: "power2.inOut" }, t0);
+        tl.to("#trail .bar", { width: len, duration: t1 - t0, ease: "power2.inOut" }, t0);
+        tl.to("#touch", { scale: 1, duration: 0.1, ease: "back.out(3)" }, t1);
+        tl.to(["#touch", "#trail"], { opacity: 0, duration: 0.2, ease: "power1.in" }, t1 + 0.06);
+      };
+
+      tap(2.35, 540, 1320);                  // Home: tap "Find match"
+      swipe(5.05, 5.38, 150, 1114, 760, 1114); // Question: swipe right on "Tricuspid regurgitation" to answer
+      tap(8.75, 420, 937);                   // Leaderboard sheet: pick "University of Manchester"
+      tap(9.4, 80, 1505);                    // tick "All Medical Students"
+      tap(10.3, 790, 1978);                  // tap "Apply"
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

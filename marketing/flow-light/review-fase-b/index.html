@@ -1,0 +1,57 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Fase B: phone utuh di frame</title>
+<style>
+body{margin:0;background:#101322;color:#e8ecff;font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px}
+h1{font-size:22px;margin:0 0 6px} .sub{color:#9aa3c7;margin:0 0 20px;max-width:760px}
+.row{display:grid;grid-template-columns:70px 360px 360px 1fr;gap:16px;align-items:start;padding:14px 0;border-top:1px solid #262b45}
+.row.flag{background:#2a2410;outline:1px solid #8a6d12;padding:14px 10px;border-radius:8px}
+.row h2{font-size:16px;margin:0} figure{margin:0} img{width:360px;height:640px;border-radius:10px;display:block;background:#000}
+figcaption{font-size:12px;color:#9aa3c7;margin-top:6px} p{margin:0;max-width:340px}
+@media(max-width:1000px){.row{grid-template-columns:1fr 1fr} .row h2,.row p{grid-column:1/-1} img{width:100%;height:auto}}
+</style>
+<h1>Fase B: phone utuh di frame (desktop 9:16)</h1>
+<p class="sub">Audit seek tiap 0.1s di 568 sample: sebelum, phone keluar frame di 75.5% sample (batas: samping 16px, bawah 40px, atas y=330). Sesudah: 0 pelanggaran. Zoom dibatasi sekitar 1.2x. Baris kuning = yang perlu keputusanmu. Belum ada MP4 yang dirender.</p>
+<section class="row"><h2>1.0s</h2>
+<figure><img src="frames/00-v5.jpg" alt="sebelum 1.0s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/00-v6.jpg" alt="sesudah 1.0s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Phone utuh. Sebelum: bagian bawah phone kepotong.</p></section><section class="row"><h2>3.0s</h2>
+<figure><img src="frames/01-v5.jpg" alt="sebelum 3.0s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/01-v6.jpg" alt="sesudah 3.0s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p></p></section><section class="row"><h2>4.7s</h2>
+<figure><img src="frames/02-v5.jpg" alt="sebelum 4.7s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/02-v6.jpg" alt="sesudah 4.7s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Kartu opsi yang diangkat keluar phone (breakout) tetap di dalam frame.</p></section><section class="row"><h2>7.2s</h2>
+<figure><img src="frames/03-v5.jpg" alt="sebelum 7.2s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/03-v6.jpg" alt="sesudah 7.2s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p></p></section><section class="row"><h2>10.5s</h2>
+<figure><img src="frames/04-v5.jpg" alt="sebelum 10.5s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/04-v6.jpg" alt="sesudah 10.5s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Layar hasil. Sebelum: tepi atas phone hilang di atas frame.</p></section><section class="row"><h2>16.5s</h2>
+<figure><img src="frames/05-v5.jpg" alt="sebelum 16.5s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/05-v6.jpg" alt="sesudah 16.5s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p></p></section><section class="row flag"><h2>23.0s</h2>
+<figure><img src="frames/06-v5.jpg" alt="sebelum 23.0s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/06-v6.jpg" alt="sesudah 23.0s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>PERLU DICEK: caption dua baris (&quot;Add it to review mode&quot;) menyentuh tepi atas phone yang sudah memudar. Di v5 juga begitu, tapi lebih parah.</p></section><section class="row"><h2>24.7s</h2>
+<figure><img src="frames/07-v5.jpg" alt="sebelum 24.7s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/07-v6.jpg" alt="sesudah 24.7s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p></p></section><section class="row"><h2>31.5s</h2>
+<figure><img src="frames/08-v5.jpg" alt="sebelum 31.5s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/08-v6.jpg" alt="sesudah 31.5s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p></p></section><section class="row flag"><h2>35.3s</h2>
+<figure><img src="frames/09-v5.jpg" alt="sebelum 35.3s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/09-v6.jpg" alt="sesudah 35.3s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>PERLU DICEK: kamera fokus ke tab bawah kiri, jadi phone terdorong mepet kiri (margin 16px) dan sisi kanan kosong. Phone utuh, tapi tidak di tengah.</p></section><section class="row"><h2>41.2s</h2>
+<figure><img src="frames/10-v5.jpg" alt="sebelum 41.2s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/10-v6.jpg" alt="sesudah 41.2s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Sama seperti 35.3: phone terdorong ke sisi saat kamera fokus ke tab.</p></section><section class="row"><h2>48.3s</h2>
+<figure><img src="frames/11-v5.jpg" alt="sebelum 48.3s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/11-v6.jpg" alt="sesudah 48.3s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Badges (breakout) mengikuti zoom baru. Phone utuh.</p></section><section class="row"><h2>54.7s</h2>
+<figure><img src="frames/12-v5.jpg" alt="sebelum 54.7s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/12-v6.jpg" alt="sesudah 54.7s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>End card: kartu REVIEW MODE dan TEXTBOOKS tidak lagi kepotong 28px di tepi.</p></section><section class="row"><h2>56.2s</h2>
+<figure><img src="frames/13-v5.jpg" alt="sebelum 56.2s"><figcaption>Sebelum (v5-bg)</figcaption></figure>
+<figure><img src="frames/13-v6.jpg" alt="sesudah 56.2s"><figcaption>Sesudah (v6)</figcaption></figure>
+<p>Logo akhir, tidak berubah.</p></section>
+</html>

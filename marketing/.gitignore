@@ -1,0 +1,16 @@
+# Marketing videos: git keeps the source (HTML, compositions, scripts, docs).
+# Heavy media stays on disk next to it and never goes into git.
+# The repo root .gitignore already drops *.mp4 *.mov *.png *.jpg *.webp and .env*.
+renders/
+node_modules/
+.hyperframes/
+frames*/
+snapshots/
+backup/
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.psd
+*.zip

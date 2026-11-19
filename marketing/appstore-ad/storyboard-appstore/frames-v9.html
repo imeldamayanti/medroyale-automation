@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale Ad v9 Frames</title>
+<!-- Storyboard v9 key frames. STATIC POSES ONLY: no timeline, no animation, no video.
+     Open with ?f=1 ... ?f=21 to get one frame (stage 3840x2560 scaled to the window).
+     Direction: "exploded UI". Phone always upright and facing front; the key component of each beat
+     lifts out of the screen as an HTML card; its slot in the phone stays as a soft empty space.
+     Every frame is a pure function of its entry in FRAMES below (no Math.random, no Date). -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  html, body { margin: 0; padding: 0; background: #3a56bf; overflow: hidden; }
+
+  /* ---------- stage (3840 x 2560) ---------- */
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; font-family: Hanken, system-ui; color: #fff; }
+  #stage div, #stage img { position: absolute; }
+  #stage span { position: relative; }
+  .mv { left: 0; top: 0; transform-origin: 0 0; opacity: 0; }
+
+  /* soft blue gradient sampled from the ending reference, then flattened: wide stops, no blobs, no rays, no grain */
+  #bg { left: 0; top: 0; width: 3840px; height: 2560px;
+        background:
+          radial-gradient(ellipse 62% 70% at 0% 0%, rgba(134,148,244,.92) 0%, rgba(134,148,244,0) 100%),
+          radial-gradient(ellipse 60% 70% at 100% 100%, rgba(160,172,244,.88) 0%, rgba(160,172,244,0) 100%),
+          linear-gradient(140deg, #5f74d8 0%, #3d58bf 42%, #3f5abf 62%, #6a80da 100%); }
+
+  /* headline: one line, as in the reference */
+  #head { width: 3840px; text-align: center; font-weight: 700; font-size: 266px; line-height: 1; letter-spacing: -0.028em; white-space: nowrap; }
+  #h2 { color: #94beff; }
+  #ul { position: absolute; left: 0; right: 0; top: 100%; height: 10px; margin-top: -42px; border-radius: 5px; background: #95c1ff; transform-origin: 0 50%; }
+
+  /* logo */
+  #icon { width: 560px; height: 560px; border-radius: 126px; overflow: hidden; box-shadow: 0 40px 120px rgba(18,30,120,.28); }
+  #icon img { position: relative; width: 100%; height: 100%; display: block; }
+  #wordW { height: 260px; overflow: hidden; }
+  #word { left: 0; top: 0; height: 236px; margin-top: 12px; }
+
+  /* captions */
+  .cap { font-family: Hanken, system-ui; font-weight: 700; font-size: 170px; line-height: 1.02; letter-spacing: -0.03em; color: #fff; white-space: nowrap; }
+  .cap b { color: #94beff; font-weight: 700; }
+
+  /* ---------- phone (always upright) ---------- */
+  #ph { width: 2200px; height: 4618px; }
+  #bez { left: 0; top: 0; width: 2200px; height: 4618px; border-radius: 330px; background: #101117;
+         box-shadow: inset 0 0 0 7px #3b3d4c, inset 0 0 0 16px #1b1c25, 0 110px 260px rgba(16,26,110,.34); }
+  #scrW { left: 70px; top: 70px; width: 2060px; height: 4478px; border-radius: 268px; overflow: hidden; background: #fff; }
+  #scrW.bare { box-shadow: 0 60px 180px rgba(16,26,110,.30); }
+  .scr { left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; transform: scale(5.1244); font-family: InterL, system-ui; color: #111; overflow: hidden; }
+  .scr > img { left: 0; top: 0; width: 402px; height: 874px; }
+  .scr > img.sb { height: 52px; }
+  #islW { z-index: 6; overflow: visible; }
+  #islW .isl { left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; }
+  .scr .hi { left: 134px; top: 856px; width: 134px; height: 5px; border-radius: 3px; background: #111; }
+  .scr .nm3 { top: 69px; font: 500 15px InterL; white-space: nowrap; }
+  .scr .sc3 { top: 92px; font: 500 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .av3 { top: 71px; width: 37px; height: 37px; border-radius: 9px; overflow: hidden; }
+  .av3 img, .avL img { position: relative; width: 100%; height: 100%; display: block; }
+  .scr .bar3 { left: 16px; top: 118px; width: 370px; height: 4px; border-radius: 2px; background: #121217; }
+  .scr .qr3 { top: 131px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .dv3 { left: 0; top: 159px; width: 402px; height: 1px; background: #ebebef; }
+  .scr .stem3 { left: 16px; top: 167px; width: 372px; font: 500 13.7px/20.3px InterL; letter-spacing: .07px; }
+  .scr .stem3 p { margin: 0 0 17px; }
+  .op3 { left: 16px; width: 370px; height: 46px; border-radius: 11px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/44px InterL; color: #111; }
+  .op3 .ot { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .op3 .stk { position: absolute; left: 0; right: 0; top: 50%; height: 1.6px; background: #111; transform-origin: 0 50%; transform: scaleX(0); }
+  .op3.red { background: #f8d7da; border-color: #e36773; }
+  .op3.grn { background: #dbece5; border-color: #198754; }
+  .pc { width: 38px; height: 17px; border-radius: 9px; color: #fff; font: 500 11.3px/17px InterL; text-align: center; }
+  /* soft empty space left behind when a component lifts out */
+  .op3.slot, .slotbox { background: #eef0f6 !important; border-color: #eef0f6 !important; }
+  .op3.slot * { visibility: hidden; }
+  .slotbox { border-radius: 12px; }
+  .slotbox.dk { background: #222a3a !important; border-color: #222a3a !important; }
+  /* explanation screen */
+  .scr .bk { left: 20px; top: 76px; width: 11px; height: 11px; border-left: 2.5px solid #111; border-bottom: 2.5px solid #111; transform: rotate(45deg); }
+  .scr .ttl { left: 56px; top: 70px; font: 700 21.5px Hanken, system-ui; letter-spacing: -.2px; white-space: nowrap; }
+  .scr .imp { left: 287px; top: 77px; width: 62px; height: 27px; border-radius: 14px; background: #f3f3f3; font: 500 14px/27px InterL; text-align: center; border: 1px solid #ececf0; box-sizing: border-box; }
+  .scr .kb { right: 22px; top: 82px; width: 4px; height: 4px; border-radius: 2px; background: #111; box-shadow: 0 8px #111, 0 16px #111; }
+  .scr .op4 { left: 16px; width: 370px; height: 50px; border-radius: 12px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/48px InterL; }
+  .scr .op4 span { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .scr .sheet { left: 0; top: 619px; width: 402px; height: 270px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(0,0,0,.08); }
+  .scr .hd4 { left: 183px; top: 10px; width: 36px; height: 4px; border-radius: 2px; background: #c8c9d6; }
+  .tab4 { top: 23px; height: 39px; border-radius: 13px; border: 1.5px solid #e6e7ee; box-sizing: border-box; font: 500 14.5px/36px InterL; text-align: center; background: #fff; color: #111; }
+  .tab4.on { background: #f3f3f5; border-color: #1a1a22; }
+  .ex4 { left: 16px; top: 80px; width: 372px; font: 400 15px/18.4px InterL; color: #111; }
+  .ex4 b { font-weight: 600; }
+  /* YOU WIN screen, rebuilt in HTML from Figma 2345:1749 (names, flag, university patched) */
+  #scrWin { background: #171d29; color: #fff; }
+  #scrWin .sbw { left: 0; top: 0; width: 402px; height: 52px; background: url(../assets/figma-28oct/win.png) 0 0 / 402px auto no-repeat; }
+  .wc { left: 16px; width: 370px; height: 186px; border-radius: 22px; border: 1px solid #2a3242; box-sizing: border-box; }
+  .wc .sp { left: 15px; top: 17px; height: 28px; padding: 0 14px; border-radius: 14px; background: #222c3d; font: 400 15.5px/28px InterL; color: #d5d9e2; white-space: nowrap; }
+  .wc .nm { left: 132px; top: 13px; font: 600 23px/34px InterL; letter-spacing: -.2px; white-space: nowrap; }
+  .wc .dv { left: 15px; top: 57px; width: 338px; height: 1px; background: #2a3242; }
+  .wc .ph { left: 15px; top: 68px; width: 100px; height: 100px; border-radius: 10px; overflow: hidden; }
+  .wc .ph img { position: relative; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .wc .l1 { left: 124px; top: 70px; font: 500 16.5px InterL; color: #c9cdd6; white-space: nowrap; }
+  .wc .l2 { left: 124px; top: 97px; font: 400 14.5px InterL; color: #a9aebb; white-space: nowrap; }
+  .wc .l3 { left: 124px; top: 124px; font: 500 14.5px InterL; color: #e6e8ee; white-space: nowrap; }
+  .wsep { left: 16px; width: 370px; height: 34px; }
+  .wsep i { position: absolute; top: 17px; height: 1px; background: #2a3242; }
+  .wsep .pl { left: 50%; top: 0; transform: translateX(-50%); height: 32px; padding: 0 17px; border: 1px solid #2f384a; border-radius: 17px; background: #171d29; font: 400 15.5px/32px InterL; white-space: nowrap; color: #e6e8ee; }
+  #scrWin .yw { left: 0; width: 402px; top: 386px; text-align: center; font: 700 32px InterL; letter-spacing: -.4px; }
+  #scrWin .ys { left: 24px; width: 354px; top: 430px; text-align: center; font: 400 14.5px/24px InterL; color: #b9bdc8; }
+  #scrWin .bt { top: 780px; height: 44px; border-radius: 10px; background: #262e3d; font: 500 14.5px/44px InterL; text-align: center; color: #fff; }
+
+  /* ---------- lifted cards (HTML, iPhone-point units, scaled up on stage) ---------- */
+  .lift { filter: drop-shadow(0 8px 22px rgba(22,34,128,.24)); }
+  .card { left: 0; top: 0; background: #fff; color: #111; font-family: InterL, system-ui; }
+  #LA, #LB { width: 370px; height: 46px; }
+  .lift .pc { right: -4px; bottom: -8px; }
+  /* header card (race) */
+  #LH .card { width: 402px; height: 128px; border-radius: 20px; }
+  .avL { top: 16px; width: 46px; height: 46px; border-radius: 11px; overflow: hidden; }
+  .hn { top: 15px; font: 500 15px InterL; white-space: nowrap; color: #111; }
+  .hs { top: 32px; font: 600 27px/34px InterL; letter-spacing: -.5px; white-space: nowrap; color: #111; }
+  .hs.lead { color: #198754; }
+  .htr { left: 16px; top: 78px; width: 370px; height: 5px; border-radius: 3px; background: #e7e8f0; overflow: hidden; }
+  .htr i { position: absolute; left: 0; top: 0; height: 5px; border-radius: 3px; background: #121217; }
+  .hq { top: 96px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  /* +20 */
+  .plus { font: 700 20px InterL; color: #fff; background: #219f60; padding: 3px 14px 5px; border-radius: 20px; white-space: nowrap; }
+  /* YOU WIN card */
+  #LW .card { width: 330px; height: 128px; border-radius: 22px; background: #171d29; color: #fff; border: 1px solid #2a3242; box-sizing: border-box; }
+  #LW .yw { left: 0; width: 328px; top: 20px; text-align: center; font: 700 36px InterL; letter-spacing: -.5px; }
+  #LW .pl { left: 50%; transform: translateX(-50%); top: 74px; height: 32px; padding: 0 18px; border: 1px solid #36405a; border-radius: 17px; font: 400 16px/32px InterL; white-space: nowrap; color: #e6e8ee; }
+  /* explanation card */
+  #LE .card { width: 404px; height: 222px; border-radius: 20px; }
+  #LE .ex4 { left: 16px; top: 66px; }
+  .mk { background: linear-gradient(transparent 8%, rgba(255,210,63,.62) 8%, rgba(255,210,63,.62) 92%, transparent 92%); border-radius: 2px; }
+  /* rating card */
+  #LR .card { width: 402px; height: 92px; border-radius: 20px; }
+  .rt { top: 14px; width: 86px; text-align: center; font: 500 14px InterL; color: #111; }
+  .rb { top: 38px; width: 86px; height: 40px; border-radius: 11px; border: 1.5px solid #e6e7ee; box-sizing: border-box; text-align: center; font: 500 15px/37px InterL; color: #111; }
+  .rb.on { background: rgba(52,60,198,.10); border-color: #343cc6; color: #2b33b8; }
+  .pillB { white-space: nowrap; font: 600 15px InterL; background: #15172b; color: #fff; padding: 7px 18px 9px; border-radius: 26px; }
+  .pillB b { color: #ffd23f; font-weight: 600; }
+  /* notification */
+  #LN .card { width: 386px; height: 80px; border-radius: 18px; background: #f6f6fe; }
+  #LN .ic { left: 11px; top: 16px; width: 41px; height: 41px; border-radius: 9px; overflow: hidden; }
+  #LN .ic img { position: relative; width: 100%; height: 100%; display: block; }
+  #LN .ti { left: 62px; top: 9px; font: 600 14.4px InterL; white-space: nowrap; color: #121212; }
+  #LN .nw { right: 13px; top: 10px; font: 400 12.5px InterL; color: #8a8aa3; }
+  #LN .bd { left: 62px; top: 30px; width: 316px; font: 400 13.7px/17px InterL; color: #121212;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* profile card, drawn at its ending size in stage px (1209 x 895, Figma 2295:726 with Manchester) */
+  #LP .card { width: 1209px; height: 895px; border-radius: 76px; overflow: hidden; }
+  #LP .pp { left: 71px; top: 71px; width: 361px; height: 361px; }
+  #LP .t1 { left: 507px; top: 78px; font: 600 66px InterL; letter-spacing: -.5px; white-space: nowrap; }
+  #LP .t2 { left: 507px; top: 183px; font: 400 50px InterL; color: #565b7c; white-space: nowrap; }
+  #LP .t3 { left: 507px; top: 332px; font: 500 62px InterL; white-space: nowrap; }
+  #LP .bn { left: 0; top: 517px; width: 1209px; height: 246px; background: #2b3bcd; clip-path: polygon(0 0, 1194px 0, 1028px 50%, 1194px 100%, 0 100%); }
+  #LP .bt { left: 54px; top: 540px; font: 600 62px InterL; color: #fff; white-space: nowrap; }
+  #LP .ed { left: 1110px; top: 597px; width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  #LP .ed svg { position: absolute; left: 22px; top: 22px; }
+  #LP .bg1 { top: 640px; width: 196px; }
+  /* recap pills (Figma export, 4 rows) */
+  .pl4 { width: 1209px; height: 150px; background: url(../assets/figma-28oct/pills.png) 0 0 / 1209px auto no-repeat; }
+
+  /* gesture: finger dot + soft trail */
+  .dotF { width: 96px; height: 96px; border-radius: 50%; background: rgba(255,255,255,.6); border: 5px solid rgba(255,255,255,.95); box-sizing: border-box; box-shadow: 0 10px 30px rgba(14,22,100,.3); }
+  .trl { height: 34px; border-radius: 17px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+
+  <div id="head" class="mv"><span id="h1">Medical revision.</span> <span id="h2">Made social.<i id="ul"></i></span></div>
+
+  <div id="icon" class="mv"><img src="../assets/figma-28oct/appicon.png" alt=""></div>
+  <div id="wordW" class="mv"><img id="word" src="v3/logo_hd.png" alt=""></div>
+
+  <div id="capL" class="cap mv"></div>
+  <div id="capR" class="cap mv"></div>
+
+  <div id="pl0" class="pl4 mv" style="background-position:0 0"></div>
+  <div id="pl1" class="pl4 mv" style="background-position:0 -187.3px"></div>
+  <div id="pl2" class="pl4 mv" style="background-position:0 -374.6px"></div>
+  <div id="pl3" class="pl4 mv" style="background-position:0 -562px"></div>
+
+  <!-- ===== phone ===== -->
+  <div id="ph" class="mv">
+    <div id="bez"></div>
+    <div id="scrW">
+      <!-- question (rebuilt in HTML from Figma) -->
+      <div id="scrQ" class="scr">
+        <img class="sb" src="../assets/figma-28oct/statusbar.png" alt="">
+        <div class="av3" style="left:16px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+        <div class="nm3" style="left:64px">ikhsansdq</div>
+        <div class="sc3" id="qs1" style="left:64px">Score: 0</div>
+        <div class="av3" style="right:16px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+        <div class="nm3" style="right:64px">imeldaa</div>
+        <div class="sc3" style="right:64px">Score: 0</div>
+        <div class="bar3"></div>
+        <div class="qr3" style="left:16px">Question 1 | +20 score</div><div class="qr3" style="right:16px">Time left: 30s</div>
+        <div class="dv3"></div>
+        <div class="stem3"><p>A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+        <div id="oA" class="op3" style="top:290.4px"><span class="ot">Chronic obstructive pulmonary disease<i class="stk"></i></span></div>
+        <div id="oB" class="op3" style="top:343.6px"><span class="ot">Congestive cardiac failure</span></div>
+        <div id="oC" class="op3" style="top:398px"><span class="ot">Pulmonary fibrosis</span></div>
+        <div id="oD" class="op3" style="top:454.5px"><span class="ot">Pulmonary embolism</span></div>
+        <div id="oE" class="op3" style="top:507.6px"><span class="ot">Hepatocellular carcinoma</span></div>
+        <div id="pA" class="pc" style="background:#cc3939;left:340px;top:327px">16%</div>
+        <div id="pB" class="pc" style="background:#219f60;left:340px;top:380px">68%</div>
+        <div id="pD" class="pc" style="background:#555;left:340px;top:491px">3%</div>
+        <div id="pE" class="pc" style="background:#555;left:340px;top:544px">1%</div>
+        <div id="slotH" class="slotbox" style="left:8px;top:62px;width:386px;height:90px"></div>
+        <div class="hi"></div>
+      </div>
+      <!-- YOU WIN -->
+      <div id="scrWin" class="scr">
+        <div class="sbw"></div>
+        <div class="wc" style="top:125px">
+          <div class="sp">Score: 72</div><div class="nm">ikhsansdq</div><div class="dv"></div>
+          <div class="ph"><img src="../assets/vs/ikhsan.png" alt=""></div>
+          <div class="l1">Medical Student</div><div class="l2">University of Manchester</div><div class="l3">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+        </div>
+        <div class="wsep" style="top:333px"><i style="left:0;width:100px"></i><i style="right:0;width:100px"></i><div class="pl">Score 72 &nbsp;&bull;&nbsp; XP +17</div></div>
+        <div class="yw">YOU WIN!</div>
+        <div class="ys">Want to stay sharp? Review the match in your history.</div>
+        <div class="wsep" style="top:499px"><i style="left:0;width:104px"></i><i style="right:0;width:104px"></i><div class="pl">Score 65 &nbsp;&bull;&nbsp; XP +7</div></div>
+        <div class="wc" style="top:556px">
+          <div class="sp">Score: 65</div><div class="nm">imeldaa</div><div class="dv"></div>
+          <div class="ph"><img src="../assets/vs/imeldaa.png" alt=""></div>
+          <div class="l1">Medical Student</div><div class="l2">University of Manchester</div><div class="l3">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+        </div>
+        <div class="bt" style="left:16px;width:44px">&#8962;</div>
+        <div class="bt" style="left:69px;width:154px">Question history</div>
+        <div class="bt" style="left:231px;width:155px;background:#2b3bcd">Find another match</div>
+        <div id="slotW" class="slotbox dk" style="left:16px;top:326px;width:370px;height:150px"></div>
+        <div class="hi" style="background:#fff"></div>
+      </div>
+      <!-- explanation -->
+      <div id="scrExp" class="scr">
+        <img class="sb" src="../assets/figma-28oct/statusbar.png" alt="">
+        <div class="bk"></div><div class="ttl">Question details</div><div class="imp">Improve</div><div class="kb"></div>
+        <div class="dv3" style="top:126px"></div>
+        <div class="stem3" style="top:145px"><p style="margin-bottom:14px">A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+        <div class="op4" style="top:277.8px;background:#f8d7da;border-color:#e36773"><span>Chronic obstructive pulmonary disease</span></div>
+        <div class="op4" style="top:335.7px;background:#dbece5;border-color:#198754"><span>Congestive cardiac failure</span></div>
+        <div class="op4" style="top:393.6px"><span>Pulmonary fibrosis</span></div>
+        <div class="op4" style="top:451.8px"><span>Pulmonary embolism</span></div>
+        <div class="op4" style="top:509.7px"><span>Hepatocellular carcinoma</span></div>
+        <div class="sheet">
+          <div class="hd4"></div>
+          <div class="tab4 on" style="left:16px;width:118px">Explanation</div>
+          <div class="tab4" style="left:141px;width:118px">Flashcard</div>
+          <div class="tab4" style="left:267px;width:119px">&#9711; (14)</div>
+          <div class="ex4"><b>Congestive cardiac failure:</b> upper lobe diversion on chest x-ray is a classic feature of pulmonary venous hypertension due to left-sided heart failure. The patient&rsquo;s history of hypertension and haemochromatosis both predispose to cardiomyopathy, and her breathlessness is consistent with decompensated cardiac failure.</div>
+          <div id="slotE" class="slotbox" style="left:10px;top:74px;width:382px;height:150px"></div>
+        </div>
+        <div class="hi"></div>
+      </div>
+      <!-- review mode (Figma screen) -->
+      <div id="scrRev" class="scr">
+        <img src="../assets/figma-28oct/review.png" alt="">
+        <div id="slotR" class="slotbox" style="left:12px;top:688px;width:378px;height:72px"></div>
+      </div>
+      <!-- profile (Figma screen) -->
+      <div id="scrProf" class="scr">
+        <img src="../assets/figma-28oct/profile.png" alt="">
+        <div id="slotP" class="slotbox" style="left:8px;top:136px;width:386px;height:214px;border-radius:16px"></div>
+      </div>
+      <div id="islW" class="scr" style="overflow:visible"><div class="isl"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== lifted cards ===== -->
+  <div id="LA" class="lift mv"><div class="op3 card" style="position:absolute"><span class="ot">Chronic obstructive pulmonary disease<i class="stk"></i></span></div><div class="pc" style="background:#cc3939">16%</div></div>
+  <div id="LB" class="lift mv"><div class="op3 card" style="position:absolute"><span class="ot">Congestive cardiac failure</span></div><div class="pc" style="background:#219f60">68%</div></div>
+
+  <div id="LH" class="lift mv"><div class="card">
+    <div class="avL" style="left:16px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+    <div class="hn" style="left:72px">ikhsansdq</div><div id="hsA" class="hs" style="left:72px">0</div>
+    <div class="avL" style="right:16px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+    <div class="hn" style="right:72px">imeldaa</div><div id="hsB" class="hs" style="right:72px">0</div>
+    <div class="htr"><i id="hbar"></i></div>
+    <div id="hq" class="hq" style="left:16px">Question 1 | +20 score</div><div class="hq" style="right:16px">Time left: 30s</div>
+  </div></div>
+
+  <div id="plusG2" class="plus mv">+20</div>
+  <div id="plusG1" class="plus mv">+20</div>
+  <div id="plus" class="plus mv">+20</div>
+
+  <div id="LW" class="lift mv"><div class="card"><div class="yw">YOU WIN!</div><div class="pl">Score 72 &nbsp;&bull;&nbsp; XP +17</div></div></div>
+
+  <div id="LE" class="lift mv"><div class="card">
+    <div class="tab4 on" style="left:16px;top:16px;width:118px">Explanation</div>
+    <div class="ex4"><b class="mk">Congestive cardiac failure:</b> upper lobe diversion on chest x-ray is a classic feature of pulmonary venous hypertension due to left-sided heart failure. The patient&rsquo;s history of hypertension and haemochromatosis both predispose to cardiomyopathy, and her breathlessness is consistent with decompensated cardiac failure.</div>
+  </div></div>
+
+  <div id="LR" class="lift mv">
+    <div class="card">
+      <div class="rt" style="left:16px">20m</div><div class="rt" style="left:111px">15d</div><div class="rt" style="left:206px">1mo</div><div class="rt" style="left:300px">2.2mo</div>
+      <div class="rb" style="left:16px">Again</div><div class="rb" style="left:111px">Hard</div><div class="rb" style="left:206px">Good</div><div id="rbE" class="rb" style="left:300px">Easy</div>
+    </div>
+    <div id="pillB" class="pillB" style="left:120px;top:-50px">Back in <b>2.2 months</b></div>
+  </div>
+
+  <div id="LP" class="lift mv"><div class="card">
+    <img class="pp" src="v9/photo.png" alt="">
+    <div class="t1">Medical Student</div>
+    <div class="t2">University of Manchester</div>
+    <div class="t3">&#x1F1EC;&#x1F1E7; United Kingdom</div>
+    <div class="bn"></div>
+    <div class="bt">The Conqueror</div>
+    <div class="ed"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L12 14.8l-4 1 1-4z"/></svg></div>
+    <img class="bg1" src="v9/badge1.png" style="left:71px" alt="">
+    <img class="bg1" src="v9/badge2.png" style="left:298px" alt="">
+    <img class="bg1" src="v9/badge3.png" style="left:526px" alt="">
+  </div></div>
+
+  <div id="LN" class="lift mv"><div class="card">
+    <div class="ic"><img src="../assets/figma-28oct/appicon.png" alt=""></div>
+    <div class="ti">imeldaa replied to your comment</div>
+    <div class="nw">now</div>
+    <div class="bd">Easy one to fall for. COPD causes pulmonary arterial hypertension, but upper lobe diversion points to the left heart.</div>
+  </div></div>
+
+  <div id="trl" class="trl mv"></div>
+  <div id="dot" class="dotF mv"></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const S = 5.1244;                         // iPhone point -> phone-layer px
+const MOV = ['head', 'icon', 'wordW', 'capL', 'capR', 'pl0', 'pl1', 'pl2', 'pl3', 'ph', 'LA', 'LB', 'LH', 'plus', 'plusG1', 'plusG2', 'LW', 'LE', 'LR', 'LP', 'LN', 'trl', 'dot'];
+
+// put(id, x, y, scale, opacity): every movable layer is positioned only by transform (origin 0 0)
+function put(id, x, y, s = 1, op = 1) {
+  const e = $(id);
+  e.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  e.style.opacity = op;
+}
+
+// Phone poses. x, y = top-left of the phone body on stage; s = scale. Upright always.
+const C = { x: 1348, y: 80, s: 0.52 };           // full phone, centred
+const END = { x: 1713.4, y: 651.4, s: 0.8947 };  // ending: bare screen, 1843 px wide, top under the notification
+
+// headline line box: centre pose and the reference (ending) pose
+const HEAD_C = 1130, HEAD_E = 168;
+
+const FRAMES = [
+  { id: '01-headline', head: { y: HEAD_C } },
+  { id: '02-icon-pop', icon: { s: 1.04 } },
+  { id: '03-icon-wordmark', icon: { s: 1, x: 884 }, word: 1 },
+  { id: '04-notification-drop', ln: { x: 607, y: 300, k: 6.8 }, ph: { x: C.x, y: 1640, s: C.s } },
+  { id: '05-notification-into-phone', ln: { x: 1300, y: 170, k: 3.15 }, ph: C, tap: [1960, 330] },
+  { id: '06-copd-lift-left', ph: C, q: { slotA: 1 }, LA: { x: 330, y: 800, k: 5.33 }, trail: { x: 2010, y: 922, dir: 1, len: 760 },
+    cap: ['R', 'Swipe left<br>to <b>eliminate.</b>'] },
+  { id: '07-copd-struck-16', ph: C, q: { slotA: 1 }, LA: { x: 230, y: 830, k: 5.33, red: 1 },
+    cap: ['R', 'Swipe left<br>to <b>eliminate.</b>'] },
+  { id: '08-ccf-lift-right', ph: C, q: { A: 1, pA: 1, slotB: 1 }, LB: { x: 1660, y: 930, k: 5.33 }, trail: { x: 1740, y: 1052, dir: -1, len: 760 },
+    cap: ['L', 'Swipe right<br>to <b>answer.</b>'] },
+  { id: '09-ccf-green-68', ph: C, q: { A: 1, pA: 1, slotB: 1, pD: 1, pE: 1 }, LB: { x: 1760, y: 960, k: 5.33, grn: 1 },
+    cap: ['L', 'Swipe right<br>to <b>answer.</b>'] },
+  { id: '10-plus20-flies', ph: C, q: { A: 1, pA: 1, slotB: 1, pD: 1, pE: 1 }, LB: { x: 1760, y: 960, k: 5.33, grn: 1 },
+    plus: [[1700, 470, 1], [1960, 690, .16]],
+    cap: ['L', 'Right answer.<br><b>+20 points.</b>'] },
+  { id: '11-header-card-20-0', ph: C, q: { A: 1, pA: 1, B: 1, pB: 1, pD: 1, pE: 1, slotH: 1, score: 1 },
+    LH: { x: 794, y: 210, k: 5.6, q: 1, a: 20, b: 0, bar: .2, lead: 'a' },
+    cap: ['L', 'Right answer.<br><b>+20 points.</b>', 1560] },
+  { id: '12-race-mid', ph: C, q: { A: 1, pA: 1, B: 1, pB: 1, pD: 1, pE: 1, slotH: 1, score: 1 },
+    LH: { x: 794, y: 210, k: 5.6, q: 3, a: 38, b: 45, bar: .6, lead: 'b' },
+    cap: ['L', 'Win the<br><b>1v1.</b>', 1560] },
+  { id: '13-race-final-72-65', ph: C, q: { A: 1, pA: 1, B: 1, pB: 1, pD: 1, pE: 1, slotH: 1, score: 1 },
+    LH: { x: 794, y: 210, k: 5.6, q: 5, a: 72, b: 65, bar: 1, lead: 'a' },
+    cap: ['L', 'Win the<br><b>1v1.</b>', 1560] },
+  { id: '14-win-screen-card', ph: C, scr: 'Win', slotW: 1, LW: { x: 330, y: 960, k: 5.33 },
+    cap: ['R', 'Win the<br><b>1v1.</b>'] },
+  { id: '15-explanation-lift', ph: C, scr: 'Exp', slotE: 1, LE: { x: 250, y: 800, k: 4.6 },
+    cap: ['R', 'Review every<br><b>question.</b>'] },
+  { id: '16-rate-easy-tap', ph: C, scr: 'Rev', slotR: 1, LR: { x: 1660, y: 1120, k: 4.9 }, tapR: 1,
+    cap: ['L', 'Rate it.<br><b>Spaced<br>repetition.</b>'] },
+  { id: '17-back-in-2-2-months', ph: C, scr: 'Rev', slotR: 1, LR: { x: 1660, y: 1120, k: 4.9, pill: 1 },
+    cap: ['L', 'Rate it.<br><b>Spaced<br>repetition.</b>'] },
+  { id: '18-profile-card-lift', ph: { x: 2330, y: 150, s: 0.64 }, scr: 'Prof', slotP: 1, LP: { x: 240, y: 860, s: 1.12 },
+    cap: ['L', 'Show off<br>your <b>badges.</b>', 330] },
+  { id: '19-ending-assembling', ph: { x: 1930, y: 900, s: 0.82, bez: .3 }, q: { A: 1, pA: 1, B: 1, pB: 1 },
+    LP: { x: 248, y: 640, s: 1.02 }, LN: { x: 1715, y: 440, k: 5.11, op: .6 },
+    pills: [[0, 1], [0, 1], [-160, .45], [0, 0]], head: { y: HEAD_E, op: .55 } },
+  { id: '20-ending-hold', ph: { ...END, bez: 0 }, q: { A: 1, pA: 1, B: 1, pB: 1 },
+    LP: { x: 252, y: 568, s: 1 }, LN: { x: 1715, y: 568, k: 5.11 },
+    pills: [[0, 1], [0, 1], [0, 1], [0, 1]], head: { y: HEAD_E } },
+  { id: '21-loop-fade', ph: { ...END, bez: 0, op: .18 }, q: { A: 1, pA: 1, B: 1, pB: 1 },
+    LP: { x: 252, y: 600, s: 1, op: .15 }, LN: { x: 1715, y: 600, k: 5.11, op: .15 },
+    pills: [[0, .12], [0, .12], [0, .12], [0, .12]], head: { y: (HEAD_C + HEAD_E) / 2 + 220 } },
+];
+window.FRAMES = FRAMES.map(f => ({ id: f.id }));
+
+const PL_Y = [1555, 1743, 1931, 2120];
+
+function fit() {
+  const k = Math.min(innerWidth / 3840, innerHeight / 2560);
+  $('stage').style.transform = `scale(${k})`;
+}
+
+function apply(fr) {
+  MOV.forEach(id => { $(id).style.opacity = 0; });
+
+  if (fr.head) put('head', 0, fr.head.y, 1, fr.head.op == null ? 1 : fr.head.op);
+
+  // logo: icon pops centred, then shifts left while the wordmark slides out from behind it
+  if (fr.icon) {
+    const sz = 560, x = fr.icon.x == null ? 1920 - sz / 2 : fr.icon.x, y = 1000;
+    put('icon', x - (fr.icon.s - 1) * sz / 2, y - (fr.icon.s - 1) * sz / 2, fr.icon.s);
+    if (fr.word) put('wordW', x + sz + 90, y + 150, 1);
+    $('wordW').style.width = fr.word ? '1460px' : '0px';
+  }
+
+  // captions
+  if (fr.cap) {
+    const c = $(fr.cap[0] === 'L' ? 'capL' : 'capR');
+    c.innerHTML = fr.cap[1];
+    const lines = fr.cap[1].split('<br>').length, h = lines * 170 * 1.02;
+    const y = fr.cap[2] != null ? fr.cap[2] : 1280 - h / 2;
+    put(c.id, fr.cap[0] === 'L' ? 240 : 2650, y, 1);
+  }
+
+  // phone
+  const p = fr.ph;
+  if (p) {
+    put('ph', p.x, p.y, p.s, p.op == null ? 1 : p.op);
+    $('bez').style.opacity = p.bez == null ? 1 : p.bez;
+    $('scrW').classList.toggle('bare', p.bez != null && p.bez < 1);
+    const scr = fr.scr || 'Q';
+    ['Q', 'Win', 'Exp', 'Rev', 'Prof'].forEach(n => { $('scr' + n).style.opacity = n === scr ? 1 : 0; });
+    const q = fr.q || {};
+    $('oA').className = 'op3' + (q.slotA ? ' slot' : q.A ? ' red' : '');
+    $('oA').querySelector('.stk').style.transform = `scaleX(${q.A ? 1 : 0})`;
+    $('oB').className = 'op3' + (q.slotB ? ' slot' : q.B ? ' grn' : '');
+    ['pA', 'pB', 'pD', 'pE'].forEach(k => { $(k).style.opacity = q[k] ? 1 : 0; });
+    $('qs1').textContent = q.score ? 'Score: 20' : 'Score: 0';
+    $('slotH').style.opacity = q.slotH ? 1 : 0;
+    $('slotW').style.opacity = fr.slotW ? 1 : 0;
+    $('slotE').style.opacity = fr.slotE ? 1 : 0;
+    $('slotR').style.opacity = fr.slotR ? 1 : 0;
+    $('slotP').style.opacity = fr.slotP ? 1 : 0;
+  }
+
+  // option cards lifted out of the phone
+  [['LA', 'red'], ['LB', 'grn']].forEach(([id, st]) => {
+    const c = fr[id];
+    if (!c) return;
+    put(id, c.x, c.y, c.k);
+    const on = c[st];
+    $(id).querySelector('.op3').className = 'op3 card' + (on ? ' ' + st : '');
+    const stk = $(id).querySelector('.stk');
+    if (stk) stk.style.transform = `scaleX(${on ? 1 : 0})`;
+    $(id).querySelector('.pc').style.opacity = on ? 1 : 0;
+  });
+
+  // finger trail: dot where the finger is, a soft streak back to where the gesture began
+  if (fr.trail) {
+    const t = fr.trail;
+    put('dot', t.x - 48, t.y - 48, 1);
+    $('trl').style.width = t.len + 'px';
+    $('trl').style.background = `linear-gradient(${t.dir > 0 ? 90 : 270}deg, rgba(255,255,255,.75), rgba(255,255,255,0))`;
+    put('trl', t.dir > 0 ? t.x : t.x - t.len, t.y - 17, 1);
+  }
+  if (fr.tap) put('dot', fr.tap[0] - 48, fr.tap[1] - 48, 1);
+
+  // +20 leaving the green card toward the ikhsansdq score in the header (ghosts = motion trail)
+  if (fr.plus) fr.plus.forEach(([x, y, o], i) => put(['plus', 'plusG1', 'plusG2'][i], x, y, 4.6, o));
+
+  // header card (race)
+  if (fr.LH) {
+    const h = fr.LH;
+    put('LH', h.x, h.y, h.k);
+    $('hsA').textContent = h.a; $('hsB').textContent = h.b;
+    $('hsA').className = 'hs' + (h.lead === 'a' ? ' lead' : '');
+    $('hsB').className = 'hs' + (h.lead === 'b' ? ' lead' : '');
+    $('hbar').style.width = (370 * h.bar) + 'px';
+    $('hq').textContent = `Question ${h.q} | +20 score`;
+  }
+
+  if (fr.LW) put('LW', fr.LW.x, fr.LW.y, fr.LW.k);
+  if (fr.LE) put('LE', fr.LE.x, fr.LE.y, fr.LE.k);
+  if (fr.LR) {
+    put('LR', fr.LR.x, fr.LR.y, fr.LR.k);
+    $('rbE').className = 'rb on';
+    $('pillB').style.opacity = fr.LR.pill ? 1 : 0;
+    if (fr.tapR) put('dot', fr.LR.x + 372 * fr.LR.k - 48, fr.LR.y + 74 * fr.LR.k - 48, 1);
+  }
+  if (fr.LP) put('LP', fr.LP.x, fr.LP.y, fr.LP.s, fr.LP.op == null ? 1 : fr.LP.op);
+  if (fr.ln) put('LN', fr.ln.x, fr.ln.y, fr.ln.k);
+  if (fr.LN) put('LN', fr.LN.x, fr.LN.y, fr.LN.k, fr.LN.op == null ? 1 : fr.LN.op);
+
+  if (fr.pills) fr.pills.forEach(([dx, o], i) => put('pl' + i, 252 + dx, PL_Y[i], 1, o));
+}
+
+const n = Math.max(1, Math.min(FRAMES.length, parseInt(new URLSearchParams(location.search).get('f') || '1', 10)));
+fit();
+addEventListener('resize', () => { fit(); apply(FRAMES[n - 1]); });
+document.fonts.ready.then(() => { apply(FRAMES[n - 1]); document.title = 'v9 ' + FRAMES[n - 1].id; });
+})();
+</script>
+</body>
+</html>

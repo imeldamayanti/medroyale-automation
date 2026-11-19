@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale App Store ad — storyboard v3</title>
+<!-- Moving 3:2 preview for the muted App Store search-result video.
+     27.5s loop, 3840×2560 stage. Local GSAP, no Math.random, no network.
+     Open ?t=12.3&still=1 for a frozen frame. Keep ad.html untouched. -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  :root { --bg: #f3f4fa; --card: #fff; --ink: #11132a; --muted: #5d6385; --line: #e2e4ee; --accent: #343cc6; --chip: #eceefe; --gold: #ffd23f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1020; --card: #171a2e; --ink: #eef0fb; --muted: #9aa1c4; --line: #2a2e4a; --accent: #8a93ff; --chip: #23274a; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.55 InterL, -apple-system, system-ui, sans-serif; padding: 32px 16px 96px; }
+  .wrap { max-width: 1320px; margin: 0 auto; }
+  h1 { font: 800 30px/1.15 Hanken, system-ui; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 920px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .pill a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+  .player { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  #view { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px; background: #343cc6; margin: 0 auto; transition: width .25s; }
+  #view.small { width: 380px; }
+  .ctrl { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .ctrl button { font: 600 13px InterL, system-ui; border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+  .ctrl button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #scrub { flex: 1; min-width: 160px; accent-color: var(--accent); }
+  #tread { font: 600 13px ui-monospace, "SF Mono", monospace; min-width: 108px; text-align: right; }
+  .beatbar { position: relative; height: 28px; margin-top: 8px; }
+  .beatbar div { position: absolute; top: 0; height: 100%; border-right: 2px solid var(--card); background: var(--chip); font: 600 10.5px/28px InterL, system-ui; color: var(--muted); padding-left: 5px; overflow: hidden; white-space: nowrap; cursor: pointer; border-radius: 4px; }
+  .beatbar div.cur { background: var(--accent); color: #fff; }
+
+  h2 { font: 800 13px/1 InterL, system-ui; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 34px 0 12px; }
+  .beats { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; }
+  .b { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
+  .b:hover { border-color: var(--accent); }
+  .b .swatch { height: 8px; background: var(--accent); }
+  .b .in { padding: 12px 14px 14px; }
+  .b .hd { display: flex; align-items: baseline; gap: 8px; }
+  .t { font: 600 12px/1 ui-monospace, "SF Mono", monospace; background: var(--accent); color: #fff; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+  .b h3 { font: 700 16px/1.2 Hanken, system-ui; }
+  .b dl { margin-top: 8px; display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; }
+  .b dt { color: var(--muted); font-weight: 600; }
+  .note { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
+  .note li { margin-left: 18px; color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .note li b { color: var(--ink); }
+  table.loop { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 6px; }
+  table.loop td, table.loop th { border-top: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.loop th { color: var(--muted); font-weight: 600; }
+  table.loop td:first-child { white-space: nowrap; font-family: ui-monospace, "SF Mono", monospace; font-size: 12.5px; }
+
+  body.still { padding: 0; background: #343cc6; overflow: hidden; }
+  body.still .wrap { max-width: none; margin: 0; }
+  body.still .wrap > *:not(.player) { display: none; }
+  body.still .player { border: 0; padding: 0; border-radius: 0; background: none; }
+  body.still .ctrl, body.still .beatbar { display: none; }
+  body.still #view { border-radius: 0; width: 100vw; height: 100vh; aspect-ratio: auto; }
+
+  /* ---------- stage (3840 × 2560) ---------- */
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; background: #343cc6; font-family: Hanken, system-ui; color: #fff; perspective: 2800px; }
+  #stage div, #stage img { position: absolute; }
+  #stage span { position: relative; }
+  .o0 { opacity: 0; }
+  #glow { left: 0; top: 0; width: 3840px; height: 2560px; background: radial-gradient(ellipse 58% 62% at 50% 48%, #5b63f0 0%, rgba(91,99,240,0) 72%); }
+  #rays { left: 50%; top: 50%; width: 7200px; height: 7200px; margin: -3600px 0 0 -3600px;
+          background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.18) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
+          -webkit-mask: radial-gradient(circle, #000 6%, transparent 48%); mask: radial-gradient(circle, #000 6%, transparent 48%); }
+  #cam { left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 50% 50%; transform-style: preserve-3d; }
+  .hero { background: #fff; border-radius: 72px; overflow: hidden; box-shadow: 0 80px 180px rgba(12,16,90,.48), 0 16px 48px rgba(12,16,90,.28); }
+  .shot { display: block; }
+  .cap { left: 1920px; top: 1280px; width: 3600px; text-align: center; font-weight: 800; font-size: 380px; line-height: .96; letter-spacing: -0.045em; text-shadow: 0 22px 70px rgba(12,16,90,.5); pointer-events: none; }
+  .cap .y { color: #ffd23f; }
+  .cap.two { font-size: 300px; }
+  .pile { width: 1100px; height: 1090px; border-radius: 52px; overflow: hidden; box-shadow: 0 60px 140px rgba(12,16,90,.55); }
+  #stage .pile img { position: relative; display: block; width: 1100px; }
+  #hook { left: 1920px; top: 1280px; width: 3600px; text-align: center; font-weight: 800; font-size: 360px; line-height: .98; letter-spacing: -0.045em; text-shadow: 0 28px 90px rgba(12,16,90,.7); }
+  #hook .ln { display: block; white-space: nowrap; }
+  #hook .w { display: inline-block; }
+  #hardWrap { display: inline-block; position: relative; }
+  #hardWrap .depth { position: absolute; left: 0; top: 0; color: #1a2288; pointer-events: none; }
+  #twist { left: 1920px; top: 1280px; white-space: nowrap; font-weight: 800; font-size: 620px; letter-spacing: -0.055em; line-height: 1; }
+  #twist .word { display: inline-block; }
+  #twist .y { color: #ffd23f; }
+  #twist .ghost { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 620px; letter-spacing: -0.055em; mix-blend-mode: screen; pointer-events: none; }
+  #twist .ghost.r { color: #ff4d6a; }
+  #twist .ghost.c { color: #4de4ff; }
+  .logo { left: 1920px; top: 1280px; width: 2600px; }
+  .ava { width: 920px; height: 920px; border-radius: 50%; overflow: hidden; border: 32px solid #fff; box-shadow: 0 70px 160px rgba(12,16,90,.5); }
+  #stage .ava img { position: relative; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .nm { font-weight: 700; font-size: 140px; letter-spacing: -0.02em; white-space: nowrap; }
+  #vs { left: 1920px; top: 1180px; font-weight: 800; font-size: 560px; letter-spacing: -0.04em; color: #ffd23f; text-shadow: 0 30px 90px rgba(12,16,90,.6); }
+  #finger { left: 0; top: 0; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.5); border: 12px solid rgba(255,255,255,.95); box-shadow: 0 22px 60px rgba(12,16,90,.45); pointer-events: none; z-index: 40; }
+  .ripple { width: 220px; height: 220px; border-radius: 50%; border: 18px solid #fff; }
+  .ring { border-radius: 50%; border: 36px solid rgba(255,255,255,.92); }
+  .optHero { background: transparent; box-shadow: none; overflow: visible; }
+  .optHero img { border-radius: 80px; box-shadow: 0 70px 160px rgba(12,16,90,.45); }
+  .trk { border-radius: 80px; }
+  .strike { height: 14px; background: #1a1b2e; transform-origin: 0 50%; border-radius: 7px; }
+  .tick { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; }
+  #stage .tick svg { position: relative; width: 96px; height: 96px; }
+  #plus { font-weight: 800; font-size: 280px; color: #fff; text-shadow: 0 20px 60px rgba(12,16,90,.45); }
+  #plus b { color: #4ade80; }
+  #youwin { left: 1920px; top: 820px; white-space: nowrap; font-weight: 800; font-size: 620px; letter-spacing: -0.05em; line-height: 1; text-shadow: 0 30px 100px rgba(12,16,90,.55); }
+  #youwin span { display: inline-block; }
+  .cf { border-radius: 7px; }
+  #pill { white-space: nowrap; font: 600 88px InterL, system-ui; background: #15172b; color: #fff; padding: 22px 56px 28px; border-radius: 90px; box-shadow: 0 30px 80px rgba(12,16,90,.4); }
+  #pill b { color: #ffd23f; font-weight: 600; }
+  #lb { width: 2200px; height: 1080px; font-family: InterL, system-ui; color: #11132a; }
+  #lb .hd { left: 90px; top: 64px; font: 800 120px Hanken, system-ui; letter-spacing: -0.02em; }
+  #lb .tm { right: 90px; top: 88px; font: 500 56px InterL; background: #c9cdfb; color: #2b3bcd; padding: 12px 36px 16px; border-radius: 60px; }
+  .row { left: 70px; width: 2060px; height: 320px; border-radius: 56px; border: 6px solid #e8e9f0; background: #fff; }
+  .row.me { background: #eef0ff; border-color: #343cc6; }
+  .row .rk { left: 50px; top: 0; font: 600 120px/318px InterL; width: 150px; text-align: center; }
+  .row .av { left: 240px; top: 54px; width: 210px; height: 210px; border-radius: 50%; overflow: hidden; }
+  #stage .row .av img { position: relative; width: 100%; height: 100%; display: block; }
+  .row .n { left: 500px; top: 0; font: 600 108px/318px InterL; }
+  .row .xp { right: 80px; top: 0; font: 500 96px/318px InterL; color: #6c6a85; }
+  #one { font: 800 110px Hanken; background: #ffd23f; color: #11132a; padding: 12px 40px 20px; border-radius: 70px; }
+  #bn { width: 2200px; height: 650px; border-radius: 56px; overflow: hidden; }
+  #glint { top: -120px; left: -500px; width: 280px; height: 900px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9), rgba(255,255,255,0)); transform: skewX(-20deg); }
+  .tier { width: 1400px; }
+  #tglow { width: 2100px; height: 2100px; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(190,230,255,.85), rgba(190,230,255,0) 100%); }
+  #flash { left: 0; top: 0; width: 3840px; height: 2560px; background: #fff; pointer-events: none; z-index: 50; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MedRoyale App Store ad — storyboard v3</h1>
+  <div class="sub">Muted 3:2 search-result video. Kinetic type on brand blue, then one component at a time filling the frame — a button, an option card, a sheet, a row, a badge — not a shrunk phone. Press play, scrub, or click a beat. “Search size” shrinks the player to roughly the App Store listing so you can check it reads with no sound.</div>
+  <div class="meta">
+    <div class="pill"><b>27.5s</b> loop</div>
+    <div class="pill"><b>3840×2560</b> · 3:2 · 30 fps</div>
+    <div class="pill">muted · no VO · Hanken on-screen type</div>
+    <div class="pill">bg <b>#343cc6</b> first and last frame</div>
+    <div class="pill"><a href="ad.html">v2 stills (ad.html)</a> kept for comparison</div>
+  </div>
+
+  <div class="player">
+    <div id="view">
+      <div id="stage">
+        <div id="glow" class="o0"></div>
+        <div id="rays" class="o0"></div>
+        <div id="cam">
+          <div id="pileWrap"></div>
+          <div id="hook" class="o0">
+            <span class="ln"><span class="w" id="w0">Learning</span> <span class="w" id="w1">medicine</span></span>
+            <span class="ln"><span class="w" id="w2">is</span> <span id="hardWrap"><span class="w" id="hard">hard.</span></span></span>
+          </div>
+          <div id="twist" class="o0">
+            <div class="ghost r o0" id="gR">1v1</div>
+            <div class="ghost c o0" id="gC">1v1</div>
+            <span class="word y" id="tw1">1v1</span> <span class="word" id="tw2">game?</span>
+          </div>
+          <img id="logo1" class="logo o0" src="v3/logo_hd.png" alt="">
+
+          <div id="capFind" class="cap o0">Find a<br>match</div>
+          <div id="find" class="hero o0" style="left:1920px;top:1420px;width:2480px;height:456px"><img class="shot" src="v3/c_find.png" style="width:2480px" alt=""></div>
+
+          <div id="avL" class="ava o0" style="left:1040px;top:1120px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+          <div id="avR" class="ava o0" style="left:2800px;top:1120px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+          <div id="nmL" class="nm o0" style="left:1040px;top:1760px">ikhsansdq</div>
+          <div id="nmR" class="nm o0" style="left:2800px;top:1760px">imeldaa</div>
+          <div id="vs" class="o0">VS</div>
+
+          <div id="capStem" class="cap two o0">One question.<br>Two ways to swipe.</div>
+          <div id="stem" class="hero o0" style="left:1920px;top:1500px;width:2400px;height:748px"><img class="shot" src="v3/c_qstem.png" style="width:2400px" alt=""></div>
+
+          <div id="capElim" class="cap two o0">Swipe left to<br>eliminate <span class="y">←</span></div>
+          <div id="optA" class="optHero o0" style="left:1920px;top:1480px;width:2400px;height:324px">
+            <div id="trkA" class="trk o0" style="left:0;top:0;width:2400px;height:324px;background:#fde4e4">
+              <div class="tick" style="right:80px;top:82px;background:#e5484d"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+            </div>
+            <img id="imgA" class="shot" src="v3/c_oA.png" style="width:2400px" alt="">
+            <div id="strike" class="strike o0" style="left:160px;top:155px;width:1680px"></div>
+          </div>
+
+          <div id="capAns" class="cap two o0">Swipe right<br>to answer <span class="y">→</span></div>
+          <div id="optB" class="optHero o0" style="left:1920px;top:1480px;width:2400px;height:324px">
+            <div id="trkB" class="trk o0" style="left:0;top:0;width:2400px;height:324px;background:#d9f2e3">
+              <div class="tick" style="left:80px;top:82px;background:#1f9d55"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </div>
+            <img id="imgB0" class="shot" src="v3/c_oB.png" style="width:2400px" alt="">
+            <img id="imgB1" class="shot o0" src="v3/c_oBg.png" style="left:0;top:0;width:2400px" alt="">
+            <div id="tickB" class="tick o0" style="right:70px;top:82px;background:#1f9d55"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div id="plus" class="o0" style="left:1920px;top:2100px"><b>+20</b></div>
+
+          <div id="cfWrap"></div>
+          <div id="youwin" class="o0"><span>Y</span><span>O</span><span>U</span>&nbsp;<span>W</span><span>I</span><span>N</span><span>!</span></div>
+          <div id="res" class="hero o0" style="left:1920px;top:1880px;width:2000px;height:1000px"><img class="shot" src="v3/c_result.png" style="width:2000px" alt=""></div>
+
+          <div id="capRev" class="cap two o0">Review every<br>question</div>
+          <div id="expl" class="hero o0" style="left:1920px;top:1500px;width:2400px;height:1234px">
+            <img class="shot" src="v3/c_expl.png" style="width:2400px" alt="">
+            <div id="mark" style="left:90px;top:470px;width:1120px;height:110px;background:#ffd23f;opacity:.42;mix-blend-mode:multiply;border-radius:16px;transform:scaleX(0);transform-origin:0 50%"></div>
+          </div>
+
+          <div id="capFc" class="cap two o0">Swipe up for<br>the answer <span class="y">↑</span></div>
+          <div id="fcPeek" class="hero o0" style="left:1920px;top:1500px;width:2400px;height:720px">
+            <img class="shot" src="v3/c_fcq.png" style="left:40px;top:70px;width:2320px" alt="">
+            <div style="left:0;top:430px;width:2400px;height:6px;background:#eceef3"></div>
+            <img class="shot" src="v3/c_fcpeek.png" style="left:0;top:450px;width:2400px" alt="">
+          </div>
+          <div id="fcOpen" class="hero o0" style="left:1920px;top:1360px;width:2400px;height:1680px">
+            <img class="shot" src="v3/c_fcq.png" style="left:40px;top:50px;width:2320px" alt="">
+            <div style="left:0;top:360px;width:2400px;height:6px;background:#eceef3"></div>
+            <img class="shot" src="v3/c_fcans.png" style="left:0;top:380px;width:2400px" alt="">
+            <img class="shot" src="v3/c_fcrate.png" style="left:40px;top:1280px;width:2320px" alt="">
+            <div id="easyp" class="o0" style="left:1780px;top:1288px;width:520px;height:232px;border-radius:48px;background:rgba(52,60,198,.18);border:10px solid #343cc6"></div>
+          </div>
+          <div id="capEasy" class="cap o0">Rate it: Easy</div>
+          <div id="pill" class="o0" style="left:1920px;top:2260px">Back in <b>2.2 months</b></div>
+
+          <div id="capLb" class="cap two o0">Climb the<br>leaderboard</div>
+          <div id="lb" class="hero o0" style="left:1920px;top:1480px">
+            <div class="hd">Weekly</div><div class="tm">Time remaining: 31h 04m</div>
+            <div id="rowA" class="row" style="top:280px"><div class="rk" id="rkA">1</div><div class="av"><img src="../assets/vs/imeldaa.png" alt=""></div><div class="n">imeldaa</div><div class="xp">75,900</div></div>
+            <div id="rowB" class="row me" style="top:640px"><div class="rk" id="rkB">2</div><div class="av"><img src="../assets/vs/ikhsan.png" alt=""></div><div class="n">ikhsansdq</div><div class="xp" id="xpB">74,510</div><div id="one" class="o0" style="right:70px;top:-70px">#1</div></div>
+          </div>
+
+          <div id="capBadge" class="cap two o0">Show off<br>your badges</div>
+          <div id="bn" class="hero o0" style="left:1920px;top:1500px"><img class="shot" src="v3/c_banner.png" style="width:2200px" alt=""><div id="glint"></div></div>
+
+          <div id="capDia" class="cap two o0">Make your way<br>to Diamond</div>
+          <div id="tglow" class="o0" style="left:1920px;top:1500px"></div>
+          <img class="tier o0" id="t0" src="../assets/tiers/stone.png" alt="" style="left:1920px;top:1500px">
+          <img class="tier o0" id="t1" src="../assets/tiers/bronze.png" alt="" style="left:1920px;top:1500px">
+          <img class="tier o0" id="t2" src="../assets/tiers/silver.png" alt="" style="left:1920px;top:1500px">
+          <img class="tier o0" id="t3" src="../assets/tiers/gold.png" alt="" style="left:1920px;top:1500px">
+          <img class="tier o0" id="t4" src="../assets/tiers/diamond.png" alt="" style="left:1920px;top:1500px">
+
+          <img id="logo2" class="logo o0" src="v3/logo_hd.png" alt="">
+          <div id="fxWrap"></div>
+          <div id="finger" class="o0"></div>
+        </div>
+        <div id="flash" class="o0"></div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <button id="play" class="on">Pause</button>
+      <input id="scrub" type="range" min="0" max="27.5" step="0.01" value="0" aria-label="Time">
+      <span id="tread">0.00 / 27.50</span>
+      <button id="slow">0.5×</button>
+      <button id="small">Search size</button>
+    </div>
+    <div class="beatbar" id="beatbar"></div>
+  </div>
+
+  <h2>What changed vs ad.html</h2>
+  <div class="note">
+    <ul>
+      <li><b>Moving preview, not 15 stills.</b> The whole 27.5s plays in the 3:2 stage. Stills in ad.html were the right story; they just sat there.</li>
+      <li><b>One component fills the frame.</b> Find match, each option, the explanation sheet, the flashcard, one leaderboard, the badge ribbon, the Diamond medallion. No full quiz screen. No left-kicker / right-card split that dies at search size.</li>
+      <li><b>Type then hero.</b> Each gameplay beat slams a Hanken line, then that line parks small at the top while the component springs into the middle. Mute-readable, not a caption stuck in the corner.</li>
+      <li><b>Impact instead of blur-wipes.</b> Cards tumble in on Z, get blown out by “1v1”, chromatic snap, zoom-through into the logo, avatars collide. No camera-blur between every beat (that read as a slideshow).</li>
+      <li><b>Loop is the same blue.</b> Logo exits to empty #343cc6, which is also frame 0.</li>
+    </ul>
+  </div>
+
+  <h2>Beats</h2>
+  <div class="beats" id="beats"></div>
+
+  <h2>Loop plan</h2>
+  <div class="note">
+    <table class="loop">
+      <tr><th>Time</th><th>What is on screen</th></tr>
+      <tr><td>24.90–25.45</td><td>White flash. Logo slams in from scale 1.7 → 1 (expo.out 0.55s). Shockwave ring. Soft rays. Full #343cc6, logo only.</td></tr>
+      <tr><td>25.45–26.70</td><td>Logo holds and breathes 1.00 → 1.03 (sine.inOut). No tagline.</td></tr>
+      <tr><td>26.70–27.20</td><td>Logo exits: scale 1.03 → 0.78, opacity 1 → 0 (power2.in 0.50s). Rays and glow fade with it.</td></tr>
+      <tr><td>27.20–27.50</td><td>Plain #343cc6, nothing else (~9 frames at 30 fps).</td></tr>
+      <tr><td>0.00–0.18</td><td>The same plain #343cc6. First frame equals last frame. At 0.18 “Learning” streaks in, so the logo shrinking away reads as handing off to the hook.</td></tr>
+    </table>
+    <ul style="margin-top:10px">
+      <li>Glow, rays, camera x/y/scale and every element rest at both 0.00 and 27.50. Ray rotation is a function of time and is invisible at both ends (opacity 0).</li>
+      <li>In the real build, a first-vs-last frame diff should fail the render if they differ.</li>
+    </ul>
+  </div>
+
+  <h2>What you need to decide</h2>
+  <div class="note"><ul id="decide"></ul></div>
+</div>
+
+<script src="v3/gsap.min.js"></script>
+<script>
+(() => {
+const DUR = 27.5;
+const T = {
+  hook: 0.18, twist: 2.55, reveal: 4.10, find: 5.70, vs: 7.55,
+  stem: 9.25, elim: 10.70, ans: 12.55, win: 14.50, review: 16.35,
+  flash: 18.05, lb: 20.70, badge: 22.55, dia: 23.70, end: 24.90
+};
+
+const BEATS = [
+  { k: 'hook', name: 'Hook: the pain', end: T.twist,
+    screen: 'Empty brand blue. “Learning medicine is hard.” builds word by word. Eight textbook / explanation cards tumble in from Z-depth and crowd the type.',
+    motion: 'Learning: x −900 → 0, expo.out 0.42s. medicine: scale 2.4 → 1, 0.16s later, expo.out 0.40s. is: y +160, rotate 8° → 0, power3.out 0.36s. hard.: 5 depth layers offset 0 → (12px, 16px) while the word scales 1.4 → 1, then 6 × ±16px shakes. Cards: from z −1400, rotateX/Y ±24°, scale 1.45, stagger 0.10s, expo.out 0.72s. Camera scale 1.00 → 1.10 (sine.inOut).',
+    text: '"Learning medicine is hard."',
+    out: 'Cards blast past the edges (z +900, spin ±52°, power3.in 0.38s) the instant “1v1” hits. Type squashes scaleY 0.08 and vanishes (power2.in 0.22s, 0.12s overlap).' },
+  { k: 'twist', name: 'Twist: 1v1 game?', end: T.reveal,
+    screen: 'Bare blue. “1v1” in yellow fills the frame, then “game?” snaps on.',
+    motion: '1v1: scale 3.1 → 1, expo.out 0.38s, chromatic ghosts (red/cyan) jitter 0.16s then snap to 0. Shockwave ring 0.2 → 21×. game?: y +240 → 0, 0.16s later, power3.out 0.36s. Glow up to 1.',
+    text: '"1v1 game?"',
+    out: 'Zoom-through: the line scales to 6.5 and fades (power2.in 0.42s) while the logo is already flying at camera (0.28s overlap).' },
+  { k: 'reveal', name: 'Reveal: MedRoyale', end: T.find,
+    screen: 'White MedRoyale logo, full #343cc6, slow rays. Logo only.',
+    motion: 'Flash 1 → 0 in 0.55s. Logo from scale 0.35, z −400 → 0, 1.0 (expo.out 0.7s). Ring. Rays to 0.32. Breath 1.00 → 1.04 (sine.inOut).',
+    text: 'Logo only',
+    out: 'Logo scales to 1.8, opacity 0 (power3.in 0.32s) as if we dive through it into Find match.' },
+  { k: 'find', name: 'Find a match', end: T.vs,
+    screen: 'Hanken “Find a match” slams, parks at the top. The Find match row is the hero, ~2480px wide, centred.',
+    motion: 'Caption: scale 1.48 → 1, expo.out 0.40s, then parks scale 0.34 / y −920 (power3.inOut 0.38s). Row: scale 0.55 → 1, y +280 → 0, expo.out 0.55s. Finger glides in. Tap at +1.14s: press 0.96 → 1.04 (power2.in 0.07 + power3.out 0.22). Ripple.',
+    text: '"Find a match"',
+    out: 'Row flies at camera (scale 1.7, opacity 0, power3.in 0.28s). Caption exits up.' },
+  { k: 'vs', name: 'VS', end: T.stem,
+    screen: 'ikhsansdq and imeldaa as huge ringed avatars. They collide. Yellow VS punches the gap. Names under.',
+    motion: 'Avatars from x ∓1700, rotate ∓18°, power4.out 0.48s, they meet. VS scale 0.15 → 1, back.out(2.8) 0.34s on the hit, camera shake ±28px, ring, rays 0.28. Names y +70 → 0, stagger 0.06s.',
+    text: '"VS" · "ikhsansdq" · "imeldaa"',
+    out: 'Avatars scale 0.4, y −700, fade (power3.in 0.32s). VS and names fade 0.22s earlier. Stem caption is already slamming (0.15s overlap).' },
+  { k: 'stem', name: 'The question', end: T.elim,
+    screen: 'Just the stem of the 72-year-old CHF question as one white card. No phone chrome, no option list.',
+    motion: 'Caption parks. Card from y +900, rotateX 16° → 0, expo.out 0.6s. Holds ~0.7s so the stem is readable at search size.',
+    text: '"One question. Two ways to swipe."',
+    out: 'Card slides down and fades (y +500, power3.in 0.28s) as the COPD option rises into the same slot.' },
+  { k: 'elim', name: 'Swipe left to eliminate', end: T.ans,
+    screen: 'One option card, full-width: “Chronic obstructive pulmonary disease”. Red ✕ track behind it.',
+    motion: 'Card from y +700, expo.out 0.45s. Caption parks. Card lifts scale 1.05. Finger drags it x −580 over 0.42s (power2.inOut). Snaps back (power3.out 0.28s). Strike scaleX 0 → 1 in 0.22s. Card dims.',
+    text: '"Swipe left to eliminate ←"',
+    out: 'Card x −400, opacity 0 (power3.in 0.25s). Answer caption already in.' },
+  { k: 'ans', name: 'Swipe right to answer', end: T.win,
+    screen: 'One option card: “Congestive cardiac failure”. Green ✓ track. Then a huge +20.',
+    motion: 'Same rise. Finger drags x +520, rotate 2.4°, 0.42s. Snaps back. Green state crossfades on, ✓ pops scale 0 → 1 (back.out 2.8). +20: scale 0.2 → 1, y −50 drift. Camera nudge 1.00 → 1.04 on the lock.',
+    text: '"Swipe right to answer →" then "+20"',
+    out: 'Card and +20 drop away (y +600, power3.in 0.3s) into YOU WIN.' },
+  { k: 'win', name: 'YOU WIN!', end: T.review,
+    screen: '“YOU WIN!” across the top. ikhsansdq result card (Score 72) below. Confetti. Rays.',
+    motion: 'Letters from scale 2.8, y −180, stagger 0.045s, back.out(2.2). 56 particles on a ballistic formula (seeded, seek-safe). Camera shake. Result card from y +500, scale 0.88, expo.out 0.55s.',
+    text: '"YOU WIN!"',
+    out: 'Letters y −500 fade. Result card x −1600 (power3.inOut 0.5s) while the explanation card is already coming from the right (0.28s overlap).' },
+  { k: 'review', name: 'Review every question', end: T.flash,
+    screen: 'Explanation sheet of the same question, tabs + the CCF paragraph. Close-up of the sheet, not the phone.',
+    motion: 'Caption parks. Sheet from x +1400, rotateY −18° → 0, expo.out 0.6s. Yellow marker scaleX 0 → 1 under the bold answer (power2.inOut 0.4s). Finger taps the Flashcard tab, ripple.',
+    text: '"Review every question"',
+    out: 'Sheet x −700, fade (power3.in 0.28s). Flashcard caption in.' },
+  { k: 'flash', name: 'Flashcard + Easy', end: T.lb,
+    screen: 'Review-mode flashcard: the X-ray question and a “Show answer” peek, then the answer list and Again/Hard/Good/Easy. Pill “Back in 2.2 months”.',
+    motion: 'Peek card from x +1200, rotateY −22° → 0, expo.out 0.5s. Finger swipes up. Scale-swap: peek scales 0.96 and fades, open card from y +280, scale 0.94 → 1 (expo.out 0.45s). Caption swaps to “Rate it: Easy”. Finger taps Easy (press + highlight). Pill from scale 0.4, y +80, back.out(2.2).',
+    text: '"Swipe up for the answer ↑" then "Rate it: Easy" then "Back in 2.2 months"',
+    out: 'Open card y +900, rotate 8°, fade (power3.in 0.3s).' },
+  { k: 'lb', name: 'Climb the leaderboard', end: T.badge,
+    screen: 'Weekly card, two rows only: 1 imeldaa 75,900 and 2 ikhsansdq 74,510 (highlighted).',
+    motion: 'Caption parks. Card from y +800, rotateX −14° → 0, expo.out 0.55s. Rows stagger x +240 → 0. XP counts 74,510 → 76,020. Rows swap (ikhsansdq y −360, imeldaa y +360, power3.inOut 0.42s). Yellow “#1” pops on the row (back.out 2.6).',
+    text: '"Climb the leaderboard" · "#1"',
+    out: 'Card x −1400, fade (power3.in 0.28s).' },
+  { k: 'badge', name: 'Show off your badges', end: T.dia,
+    screen: 'ikhsansdq “The Conqueror” banner with three Neurology badges, as one ribbon.',
+    motion: 'Caption parks. Banner clip-path inset(0 100% 0 0) → inset(0 0 0 0), x −160 → 0, power3.out 0.48s. White glint x 0 → 2600 in 0.45s.',
+    text: '"Show off your badges"',
+    out: 'Banner scale 0.7, fade (power2.in 0.22s) as the Stone medallion is already popping in the same centre.' },
+  { k: 'dia', name: 'Make your way to Diamond', end: T.end,
+    screen: 'One centred medallion: Stone → Bronze → Silver → Gold → Diamond.',
+    motion: 'Each flip rotationY 90° out / −90° in, 0.11s, every 0.18s. Diamond lands scale 1.22 → 1 (back.out 2.6), cold glow, ring, rays 0.3.',
+    text: '"Make your way to Diamond"',
+    out: 'Medallion and glow collapse to scale 0.25 (power2.in 0.22s), white flash, logo.' },
+  { k: 'end', name: 'Logo close → loop', end: DUR,
+    screen: 'White MedRoyale logo on full #343cc6. Nothing else.',
+    motion: 'Logo scale 1.7 → 1, expo.out 0.55s, ring, rays. Hold + breath 1.00 → 1.03. At 26.70 scale 0.78 and fade (power2.in 0.50s) with rays and glow.',
+    text: 'Logo only',
+    out: 'Plain blue 27.20–27.50, identical to 0.00–0.18, then Learning streaks in again.' },
+];
+
+const DECIDE = [
+  '<b>Yellow (#ffd23f)</b> on “1v1”, VS, arrows, +20 is green, “#1”. Not in the app palette. Keep for punch, or all-white / app-blue only?',
+  '<b>Question is three beats now</b> (stem, eliminate, answer) so each card fills the 3:2 frame. Costs ~3.3s vs one full quiz panel. Worth it for search size, or fold stem back into eliminate?',
+  '<b>Textbook is only in the hook pile.</b> Same call as before. Bring a textbook close-up back by cutting Find or VS?',
+  '<b>Leaderboard numbers.</b> Rows are rebuilt in HTML (the PNGs still show other usernames). XP 74,510 → 76,020 and the rank swap are invented for the ad. OK?',
+  '<b>PNGs are 2× (804px)</b> blown up ~3× at 3840. They will look soft in the real render. Export the used components from Figma at 6×, or rebuild the simple pills in HTML.',
+  '<b>Logo hold is 1.25s of readable logo</b> (25.45–26.70) before the exit. Longer hold = steal from swipe or flashcard.',
+  '<b>Search-size check.</b> Hit “Search size” and watch mute. If a line is unreadable, that beat needs a bigger crop or a shorter caption, not a smaller type size.',
+];
+
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const tl = gsap.timeline({ paused: true });
+const C = el => gsap.set(el, { xPercent: -50, yPercent: -50 });
+['#hook','#twist','.logo','#find','.ava','.nm','#vs','#youwin','#res','#expl','#fcPeek','#fcOpen','#pill','#lb','#bn','.tier','#tglow','#finger','#stem','#optA','#optB','#plus','.cap'].forEach(s => document.querySelectorAll(s).forEach(C));
+
+function prand(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+function ring(t, x, y, size = 2400, w = 36) {
+  const r = document.createElement('div'); r.className = 'ring o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px', width: '200px', height: '200px', borderWidth: w + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .9, scale: .2 }, { opacity: 0, scale: size / 200, duration: .65, ease: 'power2.out', immediateRender: false }, t);
+}
+function ripple(t, x, y) {
+  const r = document.createElement('div'); r.className = 'ripple o0';
+  Object.assign(r.style, { left: x + 'px', top: y + 'px' });
+  $('#fxWrap').appendChild(r); C(r);
+  tl.fromTo(r, { opacity: .85, scale: .35 }, { opacity: 0, scale: 3.2, duration: .5, ease: 'power2.out', immediateRender: false }, t);
+}
+function shake(t, amp = 26, n = 6, el = '#cam') {
+  for (let i = 0; i < n; i++) tl.to(el, { x: (i % 2 ? -1 : 1) * amp * (1 - i / n), y: (i % 2 ? 1 : -1) * amp * .45 * (1 - i / n), duration: .04, ease: 'none' }, t + i * .04);
+  tl.to(el, { x: 0, y: 0, duration: .05 }, t + n * .04);
+}
+function flash(t, peak = 1, d = .5) { tl.fromTo('#flash', { opacity: peak }, { opacity: 0, duration: d, ease: 'power2.out', immediateRender: false }, t); }
+function fingerAt(t, x, y) { tl.set('#finger', { left: x, top: y }, t); tl.fromTo('#finger', { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: .18, ease: 'power2.out', immediateRender: false }, t); }
+function fingerMove(t, x, y, d = .3, ease = 'power2.inOut') { tl.to('#finger', { left: x, top: y, duration: d, ease }, t); }
+function fingerTap(t) { tl.to('#finger', { scale: .78, duration: .07 }, t); tl.to('#finger', { scale: 1, duration: .12, ease: 'power2.out' }, t + .07); }
+function fingerOff(t) { tl.to('#finger', { opacity: 0, scale: 1.25, duration: .16 }, t); }
+const raysTo = (t, o, d = .4) => tl.to('#rays', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+const glowTo = (t, o, d = .5) => tl.to('#glow', { opacity: o, duration: d, ease: 'power1.inOut' }, t);
+
+function punchCap(sel, t, tOut, park, opts) {
+  const parked = opts && opts.alreadyParked;
+  if (parked) {
+    tl.fromTo(sel, { opacity: 0, scale: park.s, y: park.y + 50 }, { opacity: 1, scale: park.s, y: park.y, duration: .28, ease: 'power3.out', immediateRender: false }, t);
+    tl.fromTo(sel, { opacity: 1, y: park.y }, { opacity: 0, y: park.y - 140, duration: .22, ease: 'power2.in', immediateRender: false }, tOut);
+    return;
+  }
+  tl.fromTo(sel, { opacity: 0, scale: 1.48, y: 90 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'expo.out', immediateRender: false }, t);
+  if (park) tl.fromTo(sel, { scale: 1, y: 0 }, { scale: park.s, y: park.y, duration: .38, ease: 'power3.inOut', immediateRender: false }, t + .48);
+  tl.fromTo(sel, { opacity: 1, y: park ? park.y : 0 }, { opacity: 0, y: park ? park.y - 140 : -140, duration: .22, ease: 'power2.in', immediateRender: false }, tOut);
+}
+
+function depthHard() {
+  const wrap = $('#hardWrap');
+  const src = $('#hard');
+  for (let i = 5; i >= 1; i--) {
+    const d = document.createElement('span');
+    d.className = 'depth'; d.textContent = 'hard.';
+    d.style.zIndex = String(-i);
+    wrap.insertBefore(d, src);
+  }
+}
+
+// ---------- HOOK ----------
+{
+  const t = T.hook;
+  depthHard();
+  const P = [
+    [560, 480, -16, -22, 14], [3280, 520, 12, 18, -10],
+    [780, 2080, 10, -14, 20], [3080, 2060, -9, 16, -18],
+    [1920, 240, 5, 8, 6], [1920, 2320, -6, -10, -8],
+    [220, 1280, -22, 20, 12], [3620, 1280, 18, -18, -14]
+  ];
+  P.forEach(([x, y, r, rx, ry], i) => {
+    const d = document.createElement('div'); d.className = 'pile o0';
+    d.innerHTML = `<img src="v3/p_${i}.jpg" alt="">`;
+    d.style.left = x + 'px'; d.style.top = y + 'px';
+    $('#pileWrap').appendChild(d); C(d);
+    const dx = x - 1920, dy = y - 1280;
+    tl.fromTo(d,
+      { opacity: 0, x: dx * .35, y: dy * .35, z: -1400, rotationX: rx * 1.6, rotationY: ry * 1.6, rotation: r * 1.8, scale: 1.45 },
+      { opacity: .95, x: 0, y: 0, z: 0, rotationX: rx * .25, rotationY: ry * .25, rotation: r, scale: 1, duration: .72, ease: 'expo.out' },
+      t + .28 + i * .1);
+    tl.to(d, { x: dx * 1.85, y: dy * 1.85, z: 900, rotation: r + (i % 2 ? 52 : -52), opacity: 0, duration: .38, ease: 'power3.in' }, T.twist - .08);
+  });
+  tl.set('#hook', { opacity: 1 }, t);
+  tl.fromTo('#w0', { opacity: 0, x: -920, scale: 1.1 }, { opacity: 1, x: 0, scale: 1, duration: .42, ease: 'expo.out' }, t);
+  tl.fromTo('#w1', { opacity: 0, scale: 2.4, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'expo.out' }, t + .16);
+  tl.fromTo('#w2', { opacity: 0, y: 160, rotation: 8 }, { opacity: 1, y: 0, rotation: 0, duration: .36, ease: 'power3.out' }, t + .34);
+  const depths = [...document.querySelectorAll('#hardWrap .depth')];
+  depths.forEach((d, i) => {
+    const n = depths.length - i;
+    tl.fromTo(d, { opacity: 0, x: 0, y: 0 }, { opacity: 0.18 + i * 0.05, x: n * 12, y: n * 16, duration: .4, ease: 'power2.out' }, t + .48);
+  });
+  tl.fromTo('#hard', { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .4, ease: 'expo.out' }, t + .48);
+  shake(t + 1.05, 16, 6, '#hard');
+  tl.fromTo('#cam', { scale: 1 }, { scale: 1.1, duration: T.twist - t - .15, ease: 'sine.inOut' }, t);
+  glowTo(t + .4, .45, .8);
+  tl.fromTo('#hook', { scaleY: 1, scaleX: 1, opacity: 1 }, { scaleY: .08, scaleX: 1.18, opacity: 0, duration: .22, ease: 'power2.in', immediateRender: false }, T.twist - .12);
+  tl.to('#cam', { scale: 1, duration: .42, ease: 'power2.out' }, T.twist - .1);
+}
+
+// ---------- TWIST ----------
+{
+  const t = T.twist;
+  tl.set('#twist', { opacity: 1 }, t - .04);
+  tl.fromTo('#tw1', { opacity: 0, scale: 3.1 }, { opacity: 1, scale: 1, duration: .38, ease: 'expo.out' }, t - .04);
+  tl.set(['#gR', '#gC'], { opacity: .85 }, t - .04);
+  const gProxy = { amp: 1 };
+  tl.to(gProxy, { amp: 0, duration: .16, ease: 'none', onUpdate() {
+    const step = Math.floor(tl.time() / 0.02);
+    const a = gProxy.amp;
+    gsap.set('#gR', { x: (prand(step * 13) * 2 - 1) * 36 * a, y: (prand(step * 17) * 2 - 1) * 10 * a });
+    gsap.set('#gC', { x: (prand(step * 19) * 2 - 1) * 36 * a, y: (prand(step * 23) * 2 - 1) * 10 * a });
+  }}, t - .04);
+  tl.set(['#gR', '#gC'], { opacity: 0, x: 0, y: 0 }, t + .14);
+  ring(t, 1920, 1280, 4200, 44);
+  tl.fromTo('#tw2', { opacity: 0, y: 240 }, { opacity: 1, y: 0, duration: .36, ease: 'power3.out' }, t + .16);
+  glowTo(t, 1, .35);
+  tl.fromTo('#twist', { scale: 1, opacity: 1 }, { scale: 6.5, opacity: 0, duration: .42, ease: 'power2.in', immediateRender: false }, T.reveal - .28);
+}
+
+// ---------- REVEAL ----------
+{
+  const t = T.reveal;
+  flash(t - .1, 1, .55);
+  tl.fromTo('#logo1', { opacity: 0, scale: .35, z: -400 }, { opacity: 1, scale: 1, z: 0, duration: .7, ease: 'expo.out' }, t - .08);
+  raysTo(t - .08, .32, .3); ring(t - .04, 1920, 1280, 4600, 52);
+  tl.to('#logo1', { scale: 1.04, duration: .85, ease: 'sine.inOut' }, t + .7);
+  tl.fromTo('#logo1', { scale: 1.04, opacity: 1 }, { scale: 1.8, opacity: 0, duration: .32, ease: 'power3.in', immediateRender: false }, T.find - .28);
+  raysTo(T.find - .28, 0, .28); glowTo(T.find - .28, .25, .35);
+}
+
+// ---------- FIND ----------
+{
+  const t = T.find;
+  punchCap('#capFind', t, T.vs - .22, { s: .46, y: -820 });
+  tl.fromTo('#find', { opacity: 0, scale: .55, y: 280 }, { opacity: 1, scale: 1, y: 0, duration: .55, ease: 'expo.out' }, t + .52);
+  fingerAt(t + .78, 2680, 1680); fingerMove(t + .84, 1980, 1420, .28);
+  fingerTap(t + 1.14);
+  tl.to('#find', { scale: .96, duration: .07 }, t + 1.14);
+  tl.to('#find', { scale: 1.04, duration: .22, ease: 'power3.out' }, t + 1.21);
+  ripple(t + 1.16, 1980, 1420);
+  fingerOff(t + 1.42);
+  tl.fromTo('#find', { scale: 1.04, opacity: 1 }, { scale: 1.7, opacity: 0, duration: .28, ease: 'power3.in', immediateRender: false }, T.vs - .22);
+}
+
+// ---------- VS ----------
+{
+  const t = T.vs;
+  tl.fromTo('#avL', { opacity: 0, x: -1700, rotation: -18 }, { opacity: 1, x: 0, rotation: 0, duration: .48, ease: 'power4.out' }, t);
+  tl.fromTo('#avR', { opacity: 0, x: 1700, rotation: 18 }, { opacity: 1, x: 0, rotation: 0, duration: .48, ease: 'power4.out' }, t);
+  tl.fromTo('#vs', { opacity: 0, scale: .15 }, { opacity: 1, scale: 1, duration: .34, ease: 'back.out(2.8)' }, t + .32);
+  shake(t + .36, 28); ring(t + .36, 1920, 1180, 4000); raysTo(t + .34, .28, .2);
+  tl.fromTo(['#nmL', '#nmR'], { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .36, ease: 'power3.out', stagger: .06 }, t + .42);
+  const out = T.stem - .22;
+  tl.fromTo(['#avL', '#avR'], { scale: 1, y: 0, opacity: 1 }, { scale: .4, y: -700, opacity: 0, duration: .32, ease: 'power3.in', stagger: .04, immediateRender: false }, out);
+  tl.fromTo(['#vs', '#nmL', '#nmR'], { opacity: 1, scale: 1 }, { opacity: 0, scale: .7, duration: .22, ease: 'power2.in', immediateRender: false }, out);
+  raysTo(out, 0, .25);
+}
+
+// ---------- STEM ----------
+{
+  const t = T.stem;
+  punchCap('#capStem', t, T.elim - .18, { s: .42, y: -860 });
+  tl.fromTo('#stem', { opacity: 0, y: 900, rotationX: 16, transformPerspective: 2400 }, { opacity: 1, y: 0, rotationX: 0, duration: .6, ease: 'expo.out' }, t + .5);
+  tl.fromTo('#stem', { y: 0, opacity: 1 }, { y: 500, opacity: 0, duration: .28, ease: 'power3.in', immediateRender: false }, T.elim - .18);
+}
+
+// ---------- ELIM ----------
+{
+  const t = T.elim;
+  punchCap('#capElim', t, T.ans - .18, { s: .42, y: -860 });
+  tl.fromTo('#optA', { opacity: 0, y: 700 }, { opacity: 1, y: 0, duration: .45, ease: 'expo.out' }, t + .5);
+  tl.to('#optA', { scale: 1.05, duration: .22, ease: 'power3.out' }, t + .72);
+  tl.set('#trkA', { opacity: 1 }, t + .85);
+  fingerAt(t + .8, 3000, 1480); fingerMove(t + .92, 1920, 1480, .42);
+  tl.to('#optA', { x: -580, duration: .42, ease: 'power2.inOut' }, t + .92);
+  fingerOff(t + 1.36);
+  tl.to('#optA', { x: 0, duration: .28, ease: 'power3.out' }, t + 1.36);
+  tl.fromTo('#strike', { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .22, ease: 'power2.out' }, t + 1.52);
+  tl.to('#imgA', { opacity: .45, duration: .2 }, t + 1.62);
+  tl.to('#optA', { scale: 1, duration: .18 }, t + 1.62);
+  tl.fromTo('#optA', { x: 0, opacity: 1, scale: 1 }, { x: -400, opacity: 0, duration: .25, ease: 'power3.in', immediateRender: false }, T.ans - .16);
+}
+
+// ---------- ANSWER ----------
+{
+  const t = T.ans;
+  punchCap('#capAns', t, T.win - .22, { s: .42, y: -860 });
+  tl.fromTo('#optB', { opacity: 0, y: 700 }, { opacity: 1, y: 0, duration: .45, ease: 'expo.out' }, t + .48);
+  tl.to('#optB', { scale: 1.05, duration: .22, ease: 'power3.out' }, t + .7);
+  tl.set('#trkB', { opacity: 1 }, t + .82);
+  fingerAt(t + .78, 1100, 1480); fingerMove(t + .9, 2200, 1480, .42);
+  tl.to('#optB', { x: 520, rotation: 2.4, duration: .42, ease: 'power2.inOut' }, t + .9);
+  fingerOff(t + 1.34);
+  tl.to('#optB', { x: 0, rotation: 0, duration: .28, ease: 'power3.out' }, t + 1.34);
+  tl.to('#imgB1', { opacity: 1, duration: .14 }, t + 1.34);
+  tl.fromTo('#tickB', { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .32, ease: 'back.out(2.8)' }, t + 1.4);
+  tl.fromTo('#plus', { opacity: 0, scale: .2, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: .38, ease: 'back.out(2.4)' }, t + 1.48);
+  tl.to('#cam', { scale: 1.04, duration: .4, ease: 'power2.out' }, t + 1.4);
+  tl.to('#plus', { y: -50, duration: .5, ease: 'sine.out' }, t + 1.7);
+  tl.fromTo(['#optB', '#plus'], { y: 0, opacity: 1 }, { y: 600, opacity: 0, duration: .3, ease: 'power3.in', immediateRender: false }, T.win - .12);
+  tl.to('#cam', { scale: 1, duration: .35, ease: 'power2.out' }, T.win - .12);
+}
+
+// ---------- WIN ----------
+{
+  const t = T.win;
+  flash(t, .5, .4); raysTo(t, .36, .22); glowTo(t, 1, .28);
+  tl.set('#youwin', { opacity: 1 }, t + .06);
+  document.querySelectorAll('#youwin span').forEach((s, i) =>
+    tl.fromTo(s, { opacity: 0, scale: 2.8, y: -180 }, { opacity: 1, scale: 1, y: 0, duration: .38, ease: 'back.out(2.2)' }, t + .06 + i * .045));
+  shake(t + .22, 26); ring(t + .14, 1920, 820, 4200);
+  const cols = ['#ffd23f', '#ff5d8f', '#4ade80', '#ffffff', '#7dd3fc', '#ffffff'];
+  const field = $('#cfWrap');
+  const parts = [];
+  for (let i = 0; i < 56; i++) {
+    const c = document.createElement('div'); c.className = 'cf o0';
+    const w = 28 + prand(i * 3) * 32, h = 12 + prand(i * 5) * 14;
+    Object.assign(c.style, { left: '1920px', top: '860px', width: w + 'px', height: h + 'px', background: cols[i % cols.length] });
+    field.appendChild(c);
+    gsap.set(c, { opacity: 0, x: 0, y: 0 });
+    const a = prand(i * 7) * Math.PI * 2, sp = 900 + prand(i * 11) * 1400;
+    parts.push({ el: c, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7 - 420, spin: (prand(i * 13) * 2 - 1) * 540 });
+  }
+  const burst = { T: 0 };
+  tl.fromTo(burst, { T: 0 }, { T: 1, duration: 1.55, ease: 'none', immediateRender: false, onUpdate() {
+    const u = burst.T, g = 1600;
+    parts.forEach(p => {
+      const x = p.vx * u, y = p.vy * u + 0.5 * g * u * u;
+      const fade = (u <= 0.001 || u >= 0.999) ? 0 : (u > 0.78 ? 1 - (u - 0.78) / 0.22 : 1);
+      gsap.set(p.el, { x, y, rotation: p.spin * u, opacity: fade });
+    });
+  }}, t + .12);
+  tl.fromTo('#res', { opacity: 0, y: 500, scale: .88 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'expo.out' }, t + .18);
+  tl.fromTo('#youwin', { y: 0, opacity: 1 }, { y: -500, opacity: 0, duration: .4, ease: 'power2.in', immediateRender: false }, T.review - .42);
+  tl.fromTo('#res', { x: 0, opacity: 1 }, { x: -1600, opacity: 0, duration: .5, ease: 'power3.inOut', immediateRender: false }, T.review - .42);
+  raysTo(T.review - .4, 0, .4); glowTo(T.review - .4, .2, .5);
+}
+
+// ---------- REVIEW ----------
+{
+  const t = T.review;
+  punchCap('#capRev', t - .12, T.flash - .2, { s: .42, y: -860 });
+  tl.fromTo('#expl', { opacity: 0, x: 1400, rotationY: -18, transformPerspective: 2600 }, { opacity: 1, x: 0, rotationY: 0, duration: .6, ease: 'expo.out' }, t + .4);
+  tl.to('#mark', { scaleX: 1, duration: .4, ease: 'power2.inOut' }, t + .95);
+  fingerAt(t + 1.05, 2700, 1180); fingerMove(t + 1.1, 1920, 1070, .22);
+  fingerTap(t + 1.32); ripple(t + 1.34, 1920, 1070); fingerOff(t + 1.5);
+  tl.fromTo('#expl', { x: 0, opacity: 1 }, { x: -700, opacity: 0, duration: .28, ease: 'power3.in', immediateRender: false }, T.flash - .2);
+}
+
+// ---------- FLASHCARD ----------
+{
+  const t = T.flash;
+  punchCap('#capFc', t, t + 1.35, { s: .42, y: -860 });
+  tl.fromTo('#fcPeek', { opacity: 0, x: 1200, rotationY: -22, transformPerspective: 2400 }, { opacity: 1, x: 0, rotationY: 0, duration: .5, ease: 'expo.out' }, t + .48);
+  fingerAt(t + .85, 1920, 1780); fingerMove(t + .95, 1920, 1180, .38, 'power2.out');
+  tl.fromTo('#fcPeek', { y: 0, scale: 1, opacity: 1 }, { y: -120, scale: .96, opacity: 0, duration: .32, ease: 'power2.in', immediateRender: false }, t + .95);
+  tl.fromTo('#fcOpen', { opacity: 0, y: 280, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: 'expo.out' }, t + .98);
+  fingerOff(t + 1.35);
+  punchCap('#capEasy', t + 1.4, T.lb - .22, { s: .46, y: -820 }, { alreadyParked: true });
+  fingerAt(t + 1.7, 3100, 2100); fingerMove(t + 1.76, 2460, 1880, .22);
+  fingerTap(t + 1.98); ripple(t + 2.0, 2460, 1880);
+  tl.to('#easyp', { opacity: 1, duration: .1 }, t + 2.0);
+  tl.fromTo('#pill', { opacity: 0, scale: .4, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: .36, ease: 'back.out(2.2)' }, t + 2.08);
+  fingerOff(t + 2.18);
+  tl.fromTo(['#fcOpen', '#pill'], { y: 0, rotation: 0, opacity: 1 }, { y: 900, rotation: 8, opacity: 0, duration: .3, ease: 'power3.in', immediateRender: false }, T.lb - .22);
+}
+
+// ---------- LEADERBOARD ----------
+{
+  const t = T.lb;
+  punchCap('#capLb', t, T.badge - .2, { s: .42, y: -860 });
+  tl.fromTo('#lb', { opacity: 0, y: 800, rotationX: -14, transformPerspective: 2400 }, { opacity: 1, y: 0, rotationX: 0, duration: .55, ease: 'expo.out' }, t + .48);
+  tl.fromTo(['#rowA', '#rowB'], { opacity: 0, x: 240 }, { opacity: 1, x: 0, duration: .36, ease: 'power3.out', stagger: .08 }, t + .62);
+  tl.to('#rowB', { scale: 1.04, duration: .18, ease: 'power2.out' }, t + 1.15);
+  tl.to('#rowB', { y: -360, duration: .42, ease: 'power3.inOut' }, t + 1.2);
+  tl.to('#rowA', { y: 360, duration: .42, ease: 'power3.inOut' }, t + 1.2);
+  tl.to('#rowB', { scale: 1, duration: .18 }, t + 1.58);
+  tl.fromTo('#one', { opacity: 0, scale: 0, rotation: -16 }, { opacity: 1, scale: 1, rotation: 0, duration: .32, ease: 'back.out(2.6)' }, t + 1.62);
+  tl.fromTo('#lb', { x: 0, opacity: 1 }, { x: -1400, opacity: 0, duration: .28, ease: 'power3.in', immediateRender: false }, T.badge - .2);
+}
+
+// ---------- BADGES ----------
+{
+  const t = T.badge;
+  punchCap('#capBadge', t, T.dia - .18, { s: .42, y: -860 });
+  tl.fromTo('#bn', { opacity: 0, clipPath: 'inset(0% 100% 0% 0% round 56px)', x: -160 }, { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 56px)', x: 0, duration: .48, ease: 'power3.out' }, t + .48);
+  tl.fromTo('#glint', { x: 0 }, { x: 2600, duration: .45, ease: 'power2.inOut' }, t + .72);
+  tl.fromTo('#bn', { scale: 1, opacity: 1 }, { scale: .7, opacity: 0, duration: .22, ease: 'power2.in', immediateRender: false }, T.dia - .18);
+}
+
+// ---------- DIAMOND ----------
+{
+  const t = T.dia;
+  punchCap('#capDia', t, T.end - .12, { s: .42, y: -860 });
+  tl.fromTo('#t0', { opacity: 0, scale: .45 }, { opacity: 1, scale: 1, duration: .18, ease: 'power3.out', immediateRender: false }, t + .32);
+  [t + .46, t + .58, t + .70, t + .82].forEach((s, i) => {
+    tl.fromTo('#t' + i, { rotationY: 0, opacity: 1, transformPerspective: 2800 }, { rotationY: 90, opacity: 0, duration: .07, ease: 'power1.in', immediateRender: false }, s);
+    tl.fromTo('#t' + (i + 1), { opacity: 0, rotationY: -90, transformPerspective: 2800 }, { opacity: 1, rotationY: 0, duration: .1, ease: 'power1.out', immediateRender: false }, s + .06);
+  });
+  tl.fromTo('#t4', { scale: 1.2, opacity: 1 }, { scale: 1, opacity: 1, duration: .28, ease: 'back.out(2.4)', immediateRender: false }, t + .9);
+  tl.fromTo('#tglow', { opacity: 0, scale: .55 }, { opacity: 1, scale: 1, duration: .28, ease: 'power2.out', immediateRender: false }, t + .88);
+  ring(t + .9, 1920, 1500, 3600); raysTo(t + .88, .28, .2); glowTo(t + .88, .75, .28);
+  tl.fromTo(['#t4', '#tglow'], { scale: 1, opacity: 1 }, { scale: .25, opacity: 0, duration: .2, ease: 'power2.in', immediateRender: false }, T.end - .12);
+  raysTo(T.end - .1, 0, .14);
+}
+
+// ---------- END + LOOP ----------
+{
+  const t = T.end;
+  flash(t + .02, .9, .48);
+  tl.fromTo('#logo2', { opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1, duration: .55, ease: 'expo.out' }, t + .06);
+  ring(t + .08, 1920, 1280, 4600, 50); raysTo(t + .06, .3, .28); glowTo(t + .06, 1, .28);
+  tl.to('#logo2', { scale: 1.03, duration: .85, ease: 'sine.inOut' }, t + .62);
+  tl.fromTo('#logo2', { scale: 1.03, opacity: 1 }, { scale: .78, opacity: 0, duration: .5, ease: 'power2.in', immediateRender: false }, 26.7);
+  raysTo(26.7, 0, .5); glowTo(26.7, 0, .5);
+}
+
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function derived(t) {
+  gsap.set('#rays', { rotation: t * 12 });
+  const c0 = T.lb + 1.0, c1 = T.lb + 1.35;
+  const p = Math.min(1, Math.max(0, (t - c0) / (c1 - c0)));
+  const ease = 1 - Math.pow(1 - p, 3);
+  const xp = document.getElementById('xpB');
+  if (xp) xp.textContent = fmt(74510 + (76020 - 74510) * ease);
+  const sw = t >= T.lb + 1.45;
+  const a = document.getElementById('rkA'), b = document.getElementById('rkB');
+  if (a) a.textContent = sw ? '2' : '1';
+  if (b) b.textContent = sw ? '1' : '2';
+}
+
+const view = $('#view'), scrub = $('#scrub'), tread = $('#tread');
+const fit = () => { const w = view.clientWidth, h = view.clientHeight; const s = Math.min(w / 3840, h / 2560); stage.style.transform = `translate(${(w - 3840 * s) / 2}px, ${(h - 2560 * s) / 2}px) scale(${s})`; };
+new ResizeObserver(fit).observe(view);
+let time = 0, playing = true, speed = 1, last = null;
+function seek(t) {
+  time = ((t % DUR) + DUR) % DUR; tl.seek(time, false); derived(time);
+  scrub.value = time.toFixed(2); tread.textContent = time.toFixed(2) + ' / 27.50';
+  document.querySelectorAll('.beatbar div').forEach(d => d.classList.toggle('cur', time >= +d.dataset.a && time < +d.dataset.b));
+}
+function frame(now) { if (playing && last !== null) seek(time + Math.min(.1, (now - last) / 1000) * speed); last = now; requestAnimationFrame(frame); }
+const setPlay = p => { playing = p; $('#play').textContent = p ? 'Pause' : 'Play'; $('#play').classList.toggle('on', p); };
+$('#play').onclick = () => setPlay(!playing);
+$('#slow').onclick = e => { speed = speed === 1 ? .5 : 1; e.target.classList.toggle('on', speed !== 1); };
+$('#small').onclick = e => { view.classList.toggle('small'); e.target.classList.toggle('on'); };
+scrub.oninput = () => { setPlay(false); seek(+scrub.value); };
+window.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); setPlay(!playing); } });
+
+const bar = $('#beatbar'), list = $('#beats');
+BEATS.forEach((b) => {
+  const a = T[b.k], e = b.end;
+  const d = document.createElement('div'); d.dataset.a = a; d.dataset.b = e; d.textContent = b.name; d.title = b.name;
+  d.style.left = (a / DUR * 100) + '%'; d.style.width = ((e - a) / DUR * 100) + '%';
+  d.onclick = () => { seek(a + .001); setPlay(true); };
+  bar.appendChild(d);
+  const c = document.createElement('div'); c.className = 'b';
+  c.innerHTML = `<div class="swatch"></div><div class="in"><div class="hd"><span class="t">${a.toFixed(2)}–${e.toFixed(2)}s</span><h3>${b.name}</h3></div><dl><dt>On screen</dt><dd>${b.screen}</dd><dt>Motion</dt><dd>${b.motion}</dd><dt>Text</dt><dd>${b.text}</dd><dt>Out</dt><dd>${b.out}</dd></dl></div>`;
+  c.onclick = () => { seek(a + .001); setPlay(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  list.appendChild(c);
+});
+$('#decide').innerHTML = DECIDE.map(x => `<li>${x}</li>`).join('');
+
+const q = new URLSearchParams(location.search);
+if (q.has('still')) { document.body.classList.add('still'); playing = false; }
+Promise.all([document.fonts.ready, new Promise(r => document.readyState === 'complete' ? r() : window.addEventListener('load', r))]).then(() => {
+  fit(); seek(q.has('t') ? +q.get('t') : 0); document.body.dataset.ready = '1';
+  if (!q.has('still')) requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

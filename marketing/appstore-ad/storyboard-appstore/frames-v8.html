@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedRoyale Ad v8 Frames</title>
+<!-- Storyboard v8 key frames. STATIC POSES ONLY: no timeline, no animation, no video.
+     Open with ?f=1 ... ?f=20 to get one frame (stage 3840x2560 scaled to the window).
+     Every frame is a pure function of its entry in FRAMES below (no Math.random, no Date). -->
+<style>
+  @font-face { font-family: Hanken; font-weight: 600; src: url(../assets/fonts/hanken-600.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 700; src: url(../assets/fonts/hanken-700.woff2) format("woff2"); }
+  @font-face { font-family: Hanken; font-weight: 800; src: url(../assets/fonts/hanken-800.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 400; src: url(../assets/fonts/inter-400.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 500; src: url(../assets/fonts/inter-500.woff2) format("woff2"); }
+  @font-face { font-family: InterL; font-weight: 600; src: url(../assets/fonts/inter-600.woff2) format("woff2"); }
+
+  html, body { margin: 0; padding: 0; background: #0e1a64; overflow: hidden; }
+
+  /* ---------- stage (3840 x 2560) ---------- */
+  #stage { position: absolute; left: 0; top: 0; width: 3840px; height: 2560px; transform-origin: 0 0; overflow: hidden; background: #0e1a64; font-family: Hanken, system-ui; color: #fff; }
+  #stage div, #stage img { position: absolute; }
+  #stage span { position: relative; }
+  .o0 { opacity: 0; }
+
+  /* background light blobs (same family as v7, drift is a function of t with a 24s period) */
+  #blobs { left: 0; top: 0; width: 3840px; height: 2560px; overflow: hidden; }
+  .bl { border-radius: 50%; filter: blur(150px); }
+  #bl1 { width: 1900px; height: 1900px; background: #7c8cff; opacity: .7; }
+  #bl2 { width: 2100px; height: 2100px; background: #3f58e6; opacity: .9; }
+  #bl3 { width: 1500px; height: 1500px; background: #8fd0ff; opacity: .32; }
+  #bl4 { width: 1700px; height: 1700px; background: #2a3fd0; opacity: .85; }
+
+  #glow { left: 0; top: 0; width: 3840px; height: 2560px; background: radial-gradient(ellipse 50% 55% at 50% 50%, rgba(120,140,255,.75) 0%, rgba(120,140,255,0) 70%); }
+  #rays { left: 50%; top: 50%; width: 6400px; height: 6400px; margin: -3200px 0 0 -3200px;
+          background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.14) 0deg 7deg, rgba(255,255,255,0) 7deg 20deg);
+          -webkit-mask: radial-gradient(circle, #000 8%, transparent 50%); mask: radial-gradient(circle, #000 8%, transparent 50%); }
+
+  /* opening headline: two lines, Hanken Bold, glow */
+  #head { left: 0; top: 0; width: 3840px; height: 2560px; }
+  #head .ln { left: 0; width: 3840px; text-align: center; font-weight: 700; font-size: 330px; line-height: 1; letter-spacing: -0.035em; white-space: nowrap;
+              text-shadow: 0 0 70px rgba(170,205,255,.55), 0 0 160px rgba(120,150,255,.4); }
+  #l1 { top: 840px; }
+  #l2 { top: 1250px; color: #8fd0ff; }
+  #head .w { display: inline-block; }
+  /* underline lives outside the text so it can turn into the ring */
+  #ul { height: 22px; border-radius: 11px; background: #bfe6ff; box-shadow: 0 0 40px #8fd0ff, 0 0 110px rgba(143,208,255,.9); }
+  #dot { width: 600px; height: 600px; margin: -300px 0 0 -300px; left: 1920px; top: 1280px; border-radius: 50%;
+         background: radial-gradient(circle, #ffffff 0%, #cfeeff 10%, rgba(143,208,255,.6) 28%, rgba(143,208,255,0) 65%); }
+  #ring { left: 1920px; top: 1280px; border-radius: 50%; border: 8px solid rgba(220,240,255,.9); box-shadow: 0 0 40px rgba(143,208,255,.55); }
+  #logo { left: 770px; top: 1078px; width: 2300px; transform-origin: 50% 50%; }
+
+  /* captions (left or right of the phone) */
+  .cap { width: 1440px; top: 1280px; font-family: Hanken, system-ui; font-weight: 700; font-size: 196px; line-height: 1.0; letter-spacing: -0.03em; color: #fff;
+         text-shadow: 0 0 60px rgba(150,190,255,.45), 0 10px 40px rgba(8,12,70,.35); }
+  .cap b { color: #8fd0ff; font-weight: 700; }
+  .cap .ar { font-weight: 600; }
+  #capL { left: 240px; }
+  #capR { left: 2300px; }
+
+  /* ---------- phone rig ---------- */
+  #rig { left: 0; top: 0; width: 3840px; height: 2560px; perspective: 12000px; perspective-origin: 50% 50%; }
+  #buzz { left: 0; top: 0; width: 2200px; height: 4618px; transform-origin: 1100px 2309px; transform-style: preserve-3d; }
+  #phone { left: 0; top: 0; width: 2200px; height: 4618px; border-radius: 330px; background: #101117; box-shadow: inset 0 0 0 7px #3b3d4c, inset 0 0 0 16px #1b1c25, 0 120px 260px rgba(8,12,70,.65); }
+  #scrW { left: 70px; top: 70px; width: 2060px; height: 4478px; border-radius: 268px; overflow: hidden; background: #fff; }
+  .scr { left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; transform: scale(5.1244); font-family: InterL, system-ui; color: #111; overflow: hidden; }
+  .scr > img { left: 0; top: 0; width: 402px; height: 874px; }
+  /* real Figma status bar strip (402 x 52 pt) for the screens rebuilt in HTML */
+  .scr > img.sb { height: 52px; }
+  /* dynamic island: inside a scaled .scr layer so it is phone-sized (v7 bug: it sat unscaled in stage px) */
+  #islW { z-index: 6; overflow: visible; }
+  #islW .isl { left: 138px; top: 11px; width: 126px; height: 37px; border-radius: 19px; background: #000; }
+  .scr .hi { left: 134px; top: 856px; width: 134px; height: 5px; border-radius: 3px; background: #111; }
+  .scr .nm3 { top: 69px; font: 500 15px InterL; white-space: nowrap; }
+  .scr .sc3 { top: 92px; font: 500 12.5px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .av3 { top: 71px; width: 37px; height: 37px; border-radius: 9px; overflow: hidden; }
+  .scr .av3 img { position: relative; width: 100%; height: 100%; display: block; }
+  .scr .bar3 { left: 16px; top: 118px; width: 370px; height: 4px; border-radius: 2px; background: #121217; }
+  .scr .qr3 { top: 131px; font: 500 13px InterL; color: #6c6c89; white-space: nowrap; }
+  .scr .dv3 { left: 0; top: 159px; width: 402px; height: 1px; background: #ebebef; }
+  .scr .stem3 { left: 16px; top: 167px; width: 372px; font: 500 13.7px/20.3px InterL; letter-spacing: .07px; }
+  .scr .stem3 p { margin: 0 0 17px; }
+  .scr .op3 { left: 16px; width: 370px; height: 46px; border-radius: 11px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/44px InterL; }
+  .scr .op3 .ot { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .scr .op3 .st { position: absolute; left: 0; right: 0; top: 50%; height: 1.6px; background: #111; transform-origin: 0 50%; transform: scaleX(0); }
+  .scr .pc { top: 33px; width: 38px; height: 17px; border-radius: 9px; color: #fff; font: 500 11.3px/17px InterL; text-align: center; }
+  .scr .plus3 { left: 160px; top: 66px; font: 700 18px InterL; color: #fff; background: #219f60; padding: 2px 15px 4px; border-radius: 20px; }
+  .notif { left: 8px; top: 54px; width: 386px; height: 88px; border-radius: 24px; background: #f5f6fd; box-shadow: 0 10px 30px rgba(10,12,50,.35); font-family: InterL, system-ui; color: #121212; }
+  .notif .ic { left: 13px; top: 15px; width: 41px; height: 41px; border-radius: 10px; overflow: hidden; }
+  .notif .ic img { position: relative; width: 100%; height: 100%; display: block; }
+  .notif .ti { left: 66px; top: 12px; font: 600 14.3px InterL; white-space: nowrap; }
+  .notif .nw { right: 16px; top: 13px; font: 400 12px InterL; color: #8a8aa3; }
+  .notif .bd { left: 66px; top: 33px; width: 306px; font: 400 13.7px/17.3px InterL; }
+  /* explanation screen */
+  .scr .bk { left: 20px; top: 76px; width: 11px; height: 11px; border-left: 2.5px solid #111; border-bottom: 2.5px solid #111; transform: rotate(45deg); }
+  .scr .ttl { left: 56px; top: 70px; font: 700 21.5px Hanken, system-ui; letter-spacing: -.2px; white-space: nowrap; }
+  .scr .imp { left: 287px; top: 77px; width: 62px; height: 27px; border-radius: 14px; background: #f3f3f3; font: 500 14px/27px InterL; text-align: center; border: 1px solid #ececf0; box-sizing: border-box; }
+  .scr .kb { right: 22px; top: 82px; width: 4px; height: 4px; border-radius: 2px; background: #111; box-shadow: 0 8px #111, 0 16px #111; }
+  .scr .op4 { left: 16px; width: 370px; height: 50px; border-radius: 12px; background: #fff; border: 1px solid #ebebef; box-sizing: border-box; font: 500 15px/48px InterL; }
+  .scr .op4 span { position: absolute; left: 15px; top: 0; white-space: nowrap; }
+  .scr .sheet { left: 0; top: 619px; width: 402px; height: 270px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(0,0,0,.08); }
+  .scr .hd4 { left: 183px; top: 10px; width: 36px; height: 4px; border-radius: 2px; background: #c8c9d6; }
+  .scr .tab4 { top: 23px; height: 39px; border-radius: 13px; border: 1.5px solid #e6e7ee; box-sizing: border-box; font: 500 14.5px/36px InterL; text-align: center; background: #fff; }
+  .scr .tab4.on { background: #f3f3f5; border-color: #1a1a22; }
+  .scr .ex4 { left: 16px; top: 80px; width: 372px; font: 400 15px/18.4px InterL; }
+  .scr .ex4 b { font-weight: 600; }
+  #mark { left: 14px; top: 78px; width: 196px; height: 20px; background: #ffd23f; opacity: .55; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
+  /* review mode extras */
+  #easyH { left: 300px; top: 717px; width: 86px; height: 39px; border-radius: 11px; background: rgba(52,60,198,.14); border: 2px solid #343cc6; box-sizing: border-box; }
+  #easyP { left: 150px; top: 640px; white-space: nowrap; font: 600 15px InterL; background: #15172b; color: #fff; padding: 7px 18px 9px; border-radius: 26px; box-shadow: 0 10px 30px rgba(10,12,40,.35); }
+  #easyP b { color: #ffd23f; font-weight: 600; }
+  #finger { left: 326px; top: 720px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.55); border: 3px solid rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(12,16,90,.45); }
+  #glint2 { top: 0; width: 70px; height: 100px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); transform: skewX(-20deg); }
+  /* transition sheen across the glass while the screen swaps */
+  #sheen { left: 0; top: 0; width: 2060px; height: 4478px; z-index: 7; background: linear-gradient(105deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 65%); }
+
+  /* notification lifted out of the phone (big, readable at search-result size) */
+  #nbW { left: 0; top: 0; width: 402px; height: 160px; transform-origin: 0 0; overflow: visible; }
+  #nbW .notif { left: 0; top: 0; box-shadow: 0 16px 40px rgba(8,12,70,.45); }
+
+  /* recap pills (Figma export) */
+  .pl4 { left: 240px; width: 1700px; height: 250px; background-image: url(../assets/figma-28oct/pills.png); background-size: 1700px auto; background-repeat: no-repeat; filter: drop-shadow(0 18px 30px rgba(8,12,70,.35)); }
+
+  #cf { left: 0; top: 0; width: 3840px; height: 2560px; }
+  .cfp { border-radius: 6px; }
+  #flash { left: 0; top: 0; width: 3840px; height: 2560px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="blobs"><div id="bl1" class="bl"></div><div id="bl2" class="bl"></div><div id="bl3" class="bl"></div><div id="bl4" class="bl"></div></div>
+  <div id="glow" class="o0"></div>
+  <div id="rays" class="o0"></div>
+
+  <div id="head">
+    <div id="l1" class="ln"><span class="w">Medical</span> <span class="w">revision.</span></div>
+    <div id="l2" class="ln"><span id="l2t"><span class="w">Made</span> <span class="w">social.</span></span></div>
+  </div>
+  <div id="ul" class="o0"></div>
+  <div id="dot" class="o0"></div>
+  <div id="ring" class="o0"></div>
+  <img id="logo" class="o0" src="v3/logo_hd.png" alt="">
+
+  <div id="capL" class="cap o0"></div>
+  <div id="capR" class="cap o0"></div>
+
+  <div id="pills">
+    <div id="pl0" class="pl4 o0" style="top:700px;background-position:0 0"></div>
+    <div id="pl1" class="pl4 o0" style="top:963px;background-position:0 -263px"></div>
+    <div id="pl2" class="pl4 o0" style="top:1226px;background-position:0 -527px"></div>
+    <div id="pl3" class="pl4 o0" style="top:1489px;background-position:0 -790px"></div>
+  </div>
+
+  <div id="rig">
+    <div id="buzz" class="o0">
+      <div id="phone">
+        <div id="scrW">
+          <!-- question (rebuilt in HTML from Figma, sharp when zoomed) -->
+          <div id="scrQ" class="scr">
+            <img class="sb" src="../assets/figma-28oct/statusbar.png" alt="">
+            <div class="av3" style="left:16px"><img src="../assets/vs/ikhsan.png" alt=""></div>
+            <div class="nm3" style="left:64px">ikhsansdq</div>
+            <div class="sc3" id="s0" style="left:64px">Score: 0</div><div class="sc3 o0" id="s1" style="left:64px">Score: 20</div>
+            <div class="av3" style="right:16px"><img src="../assets/vs/imeldaa.png" alt=""></div>
+            <div class="nm3" style="right:64px">imeldaa</div>
+            <div class="sc3" style="right:64px">Score: 0</div>
+            <div class="bar3"></div>
+            <div class="qr3" style="left:16px">Question 1 | +20 score</div><div class="qr3" style="right:16px">Time left: 30s</div>
+            <div class="dv3"></div>
+            <div class="stem3"><p>A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+            <div id="oA" class="op3" style="top:290.4px"><span class="ot">Chronic obstructive pulmonary disease<i id="stA" class="st"></i></span></div>
+            <div id="oB" class="op3" style="top:343.6px"><span class="ot">Congestive cardiac failure</span></div>
+            <div id="oC" class="op3" style="top:398px"><span class="ot">Pulmonary fibrosis</span></div>
+            <div id="oD" class="op3" style="top:454.5px"><span class="ot">Pulmonary embolism</span></div>
+            <div id="oE" class="op3" style="top:507.6px"><span class="ot">Hepatocellular carcinoma</span></div>
+            <div id="pA" class="pc o0" style="background:#cc3939;left:340px;top:305px">16%</div>
+            <div id="pB" class="pc o0" style="background:#219f60;left:340px;top:358px">68%</div>
+            <div id="pD" class="pc o0" style="background:#555;left:340px;top:469px">3%</div>
+            <div id="pE" class="pc o0" style="background:#555;left:340px;top:522px">1%</div>
+            <div id="plus3" class="plus3 o0">+20</div>
+            <div class="hi"></div>
+          </div>
+          <!-- YOU WIN (Figma screen, username + flag patched) -->
+          <div id="scrWin" class="scr o0">
+            <img src="../assets/figma-28oct/win.png" alt="">
+            <div style="left:146px;top:141px;width:150px;height:34px;background:#171d29"></div>
+            <div style="left:148px;top:140px;font:600 25px/36px Hanken,system-ui;color:#fff;letter-spacing:-.2px;white-space:nowrap">ikhsansdq</div>
+            <div style="left:138px;top:251px;width:24px;height:20px;background:#171d29"></div>
+            <div style="left:140px;top:252px;font-size:16px;line-height:18px">&#x1F1EC;&#x1F1E7;</div>
+          </div>
+          <!-- explanation (rebuilt in HTML) -->
+          <div id="scrExp" class="scr o0">
+            <img class="sb" src="../assets/figma-28oct/statusbar.png" alt="">
+            <div class="bk"></div><div class="ttl">Question details</div><div class="imp">Improve</div><div class="kb"></div>
+            <div class="dv3" style="top:126px"></div>
+            <div class="stem3" style="top:145px"><p style="margin-bottom:14px">A 72-year-old woman presents with worsening breathlessness. She has a history of hypertension and haemochromatosis. She has a 30 pack-year smoking history. A chest x-ray shows upper lobe diversion.</p>Which is the most likely diagnosis?</div>
+            <div class="op4" style="top:277.8px;background:#f8d7da;border-color:#e36773"><span>Chronic obstructive pulmonary disease</span></div>
+            <div class="op4" style="top:335.7px;background:#dbece5;border-color:#198754"><span>Congestive cardiac failure</span></div>
+            <div class="op4" style="top:393.6px"><span>Pulmonary fibrosis</span></div>
+            <div class="op4" style="top:451.8px"><span>Pulmonary embolism</span></div>
+            <div class="op4" style="top:509.7px"><span>Hepatocellular carcinoma</span></div>
+            <div class="sheet">
+              <div class="hd4"></div>
+              <div class="tab4 on" style="left:16px;width:118px">Explanation</div>
+              <div class="tab4" style="left:141px;width:118px">Flashcard</div>
+              <div class="tab4" style="left:267px;width:119px">&#9711; (14)</div>
+              <div id="mark"></div>
+              <div class="ex4"><b>Congestive cardiac failure:</b> upper lobe diversion on chest x-ray is a classic feature of pulmonary venous hypertension due to left-sided heart failure. The patient&rsquo;s history of hypertension and haemochromatosis both predispose to cardiomyopathy, and her breathlessness is consistent with decompensated cardiac failure.</div>
+            </div>
+            <div class="hi"></div>
+          </div>
+          <!-- review mode (Figma screen) -->
+          <div id="scrRev" class="scr o0">
+            <img src="../assets/figma-28oct/review.png" alt="">
+            <div id="easyH" class="o0"></div>
+            <div id="easyP" class="o0">Back in <b>2.2 months</b></div>
+            <div id="finger" class="o0"></div>
+          </div>
+          <!-- profile (Figma screen) -->
+          <div id="scrProf" class="scr o0">
+            <img src="../assets/figma-28oct/profile.png" alt="">
+            <div style="left:0;top:262px;width:402px;height:100px;overflow:hidden"><div id="glint2" style="left:-140px"></div></div>
+          </div>
+          <div id="notifW" class="scr" style="overflow:visible;z-index:5">
+            <div id="notif" class="notif o0">
+              <div class="ic"><img src="../assets/figma-28oct/appicon.png" alt=""></div>
+              <div class="ti">ikhsansdq replied to your comment</div>
+              <div class="nw">now</div>
+              <div class="bd">Easy one to fall for. COPD causes pulmonary arterial hypertension, but upper lobe diversion points to the left heart.</div>
+            </div>
+          </div>
+          <div id="islW" class="scr"><div class="isl"></div></div>
+          <div id="sheen" class="o0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="nbW" class="o0">
+    <div class="notif">
+      <div class="ic"><img src="../assets/figma-28oct/appicon.png" alt=""></div>
+      <div class="ti">ikhsansdq replied to your comment</div>
+      <div class="nw">now</div>
+      <div class="bd">Easy one to fall for. COPD causes pulmonary arterial hypertension, but upper lobe diversion points to the left heart.</div>
+    </div>
+  </div>
+
+  <div id="cf"></div>
+  <div id="flash" class="o0"></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const DUR = 24; // loop length in seconds; blob drift has this period so frame 0 == frame DUR
+const S = 5.1244, PH_W = 2200, PH_H = 4618;
+
+// Phone poses. cx = phone centre x on stage; the phone point fy (iPhone points, 0..874) lands on stage y = Y.
+const R = { cx: 2700, s: 0.92, rz: -3, ry: -10, rx: 3 };   // phone on the right, caption left
+const L = { cx: 1170, s: 0.92, rz: 3, ry: 10, rx: 3 };     // phone on the left, caption right
+const P = (base, o) => Object.assign({}, base, o);
+
+const FRAMES = [
+  { id: '01-loop-start-blobs', t: 0 },
+  { id: '02-headline-blur-in', t: 0.7,
+    words: [[1, 0, 0], [1, 4, 10], [.55, 16, 40], [.15, 28, 60]] },
+  { id: '03-headline-hold', t: 1.8, words: 'on', ul: { w: 1 } },
+  { id: '04-underline-gathers', t: 2.55, words: [[.35, 18, -70], [.3, 20, -70], [.2, 24, -50], [.2, 24, -50]], ul: { w: .3, y: 1440, op: 1 }, dot: .5 },
+  { id: '05-ring-opens-logo-blooms', t: 2.95, dot: .55, ring: { d: 2700, op: .7, bw: 8 }, logo: { op: .75, s: .9, blur: 10 }, glow: .5 },
+  { id: '06-logo-hold', t: 3.6, logo: { op: 1, s: 1 }, glow: .45 },
+  { id: '07-logo-lifts-phone-rises', t: 4.4, logo: { op: .35, s: .62, y: -760, blur: 6 }, glow: .2,
+    ph: P(R, { fy: 120, Y: 2350, rx: 16, s: .9 }) },
+  { id: '08-notification-pops', t: 5.3, ph: P(R, { cx: 2760, fy: 300, Y: 1400 }), notif: 'big',
+    cap: ['L', 'Revise with<br><b>your mates.</b>', 330] },
+  { id: '09-slide-swap-mid', t: 6.5, ph: { cx: 1920, s: .86, rz: 0, ry: 16, rx: 3, fy: 380, Y: 1330, scr: 'Q', sheen: .55, blur: 7 } },
+  { id: '10-swipe-left-eliminate', t: 7.3, ph: P(L, { fy: 420, Y: 1290, scr: 'Q', q: { A: 1, pA: 1 } }),
+    cap: ['R', 'Swipe left<br>to <b>eliminate</b> <span class="ar">&larr;</span>'] },
+  { id: '11-swipe-right-answer', t: 8.7, ph: P(L, { fy: 420, Y: 1290, scr: 'Q', q: { A: 1, B: 1, pA: 1, pB: 1, pD: 1, pE: 1 } }),
+    cap: ['R', 'Swipe right<br>to <b>answer</b> <span class="ar">&rarr;</span>'] },
+  { id: '12-score-plus-20', t: 9.7, ph: P(L, { cx: 1120, fy: 110, Y: 980, scr: 'Q', q: { A: 1, B: 1, pA: 1, pB: 1, pD: 1, pE: 1, score: 1 } }),
+    cap: ['R', 'Right answer.<br><b>+20 points.</b>'] },
+  { id: '13-you-win', t: 11.2, ph: P(R, { fy: 300, Y: 1300, scr: 'Win' }), confetti: 1,
+    cap: ['L', 'Win the<br><b>1v1.</b>'] },
+  { id: '14-explanation-answers', t: 13.2, ph: P(L, { fy: 400, Y: 1250, scr: 'Exp' }),
+    cap: ['R', 'Review every<br><b>question.</b>'] },
+  { id: '15-explanation-marked', t: 14.5, ph: P(L, { fy: 720, Y: 1380, scr: 'Exp', mark: 1 }),
+    cap: ['R', 'Review every<br><b>question.</b>'] },
+  { id: '16-rate-easy', t: 16.1, ph: P(R, { fy: 700, Y: 1450, scr: 'Rev', easy: 1 }),
+    cap: ['L', 'Rate it.<br><b>Spaced</b><br>repetition.'] },
+  { id: '17-profile-badges', t: 18.2, ph: P(L, { fy: 250, Y: 1180, scr: 'Prof', glint: 1 }),
+    cap: ['R', 'Show off<br>your <b>badges.</b>'] },
+  { id: '18-recap-pills-in', t: 20.3, ph: P(R, { cx: 2840, s: .52, ry: -14, rz: -3, fy: 437, Y: 1290, scr: 'Prof' }), pills: [1, 1, .6, 0], pillX: [0, 0, -120, 0] },
+  { id: '19-recap-hold', t: 21.6, ph: P(R, { cx: 2840, s: .52, ry: -14, rz: -3, fy: 437, Y: 1290, scr: 'Prof' }), pills: [1, 1, 1, 1] },
+  { id: '20-exit-to-blobs', t: 23.2, ph: P(R, { cx: 2840, s: .5, ry: -14, rz: -3, fy: 437, Y: 2350, scr: 'Prof', op: .7, blur: 2 }), pills: [.3, .3, .3, .3], pillX: [-500, -440, -380, -320] },
+];
+window.FRAMES = FRAMES.map(f => ({ id: f.id, t: f.t }));
+
+function fit() {
+  const k = Math.min(innerWidth / 3840, innerHeight / 2560);
+  $('stage').style.transform = `scale(${k})`;
+}
+
+function blobs(t) {
+  const a = 2 * Math.PI * t / DUR;
+  const B = [[-300, -400, 160, 110], [2300, 1300, -180, -120], [1300, -800, 220, 90], [200, 1500, 140, -150]];
+  B.forEach(([x, y, dx, dy], i) => {
+    $('bl' + (i + 1)).style.transform = `translate(${x + dx * Math.sin(a + i)}px, ${y + dy * Math.cos(a + i * 1.7)}px)`;
+  });
+}
+
+function setOp(id, v) { $(id).style.opacity = v || 0; }
+
+function apply(fr) {
+  blobs(fr.t);
+
+  // headline words: [opacity, blur px, y px]
+  const words = document.querySelectorAll('#head .w');
+  const W = fr.words === 'on' ? [[1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 0]] : (fr.words || [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  words.forEach((w, i) => {
+    const [o, b, y] = W[i];
+    w.style.opacity = o;
+    w.style.filter = b ? `blur(${b}px)` : 'none';
+    w.style.transform = `translateY(${y}px) scale(${1 + b / 300})`;
+  });
+
+  // underline: measured under "Made social.", shrinks toward the centre for the match-cut
+  const ul = $('ul');
+  if (fr.ul) {
+    const full = $('l2t').getBoundingClientRect().width / ($('stage').getBoundingClientRect().width / 3840);
+    const w = full * fr.ul.w;
+    ul.style.width = w + 'px';
+    ul.style.left = (1920 - w / 2) + 'px';
+    ul.style.top = (fr.ul.y || 1590) + 'px';
+    ul.style.opacity = fr.ul.op == null ? 1 : fr.ul.op;
+  } else ul.style.opacity = 0;
+
+  setOp('dot', fr.dot);
+  const rg = $('ring');
+  if (fr.ring) {
+    const d = fr.ring.d;
+    Object.assign(rg.style, { width: d + 'px', height: d + 'px', marginLeft: -d / 2 + 'px', marginTop: -d / 2 + 'px', opacity: fr.ring.op, borderWidth: fr.ring.bw + 'px' });
+  } else rg.style.opacity = 0;
+
+  const lg = $('logo');
+  if (fr.logo) {
+    lg.style.opacity = fr.logo.op;
+    lg.style.transform = `translateY(${fr.logo.y || 0}px) scale(${fr.logo.s})`;
+    lg.style.filter = fr.logo.blur ? `blur(${fr.logo.blur}px) drop-shadow(0 0 60px rgba(143,208,255,.6))` : 'drop-shadow(0 0 30px rgba(143,208,255,.3))';
+  } else lg.style.opacity = 0;
+  setOp('glow', fr.glow);
+  setOp('rays', fr.rays);
+  $('rays').style.transform = `rotate(${fr.t * 6}deg)`;
+
+  // captions
+  ['capL', 'capR'].forEach(id => setOp(id, 0));
+  if (fr.cap) {
+    const c = $(fr.cap[0] === 'L' ? 'capL' : 'capR');
+    c.innerHTML = fr.cap[1];
+    c.style.opacity = 1;
+    c.style.top = (fr.cap[2] || 1280) + 'px';
+    c.style.transform = fr.cap[2] ? 'none' : 'translateY(-50%)';
+  }
+
+  // pills
+  for (let i = 0; i < 4; i++) {
+    const o = fr.pills ? fr.pills[i] : 0;
+    const x = fr.pillX ? fr.pillX[i] : 0;
+    $('pl' + i).style.opacity = o;
+    $('pl' + i).style.transform = `translateX(${x}px)`;
+  }
+
+  // phone
+  const bz = $('buzz');
+  const p = fr.ph;
+  if (p) {
+    const py = 70 + p.fy * S;
+    const cy = p.Y - p.s * (py - PH_H / 2);
+    bz.style.opacity = p.op == null ? 1 : p.op;
+    bz.style.transform = `translate(${p.cx - PH_W / 2}px, ${cy - PH_H / 2}px) scale(${p.s}) rotateZ(${p.rz || 0}deg) rotateY(${p.ry || 0}deg) rotateX(${p.rx || 0}deg)`;
+    bz.style.filter = p.blur ? `blur(${p.blur}px)` : 'none';
+    const scr = p.scr || 'Q';
+    ['Q', 'Win', 'Exp', 'Rev', 'Prof'].forEach(n => setOp('scr' + n, n === scr ? 1 : 0));
+    const q = p.q || {};
+    $('oA').style.cssText += q.A ? ';background:#f8d7da;border-color:#e36773' : ';background:#fff;border-color:#ebebef';
+    $('stA').style.transform = `scaleX(${q.A ? 1 : 0})`;
+    $('oB').style.cssText += q.B ? ';background:#dbece5;border-color:#198754' : ';background:#fff;border-color:#ebebef';
+    ['pA', 'pB', 'pD', 'pE'].forEach(k => setOp(k, q[k]));
+    setOp('s0', q.score ? 0 : 1); setOp('s1', q.score); setOp('plus3', q.score);
+    $('plus3').style.transform = q.score ? 'translateY(-10px)' : 'none';
+    $('mark').style.transform = `scaleX(${p.mark ? 1 : 0})`;
+    ['easyH', 'easyP', 'finger'].forEach(k => setOp(k, p.easy));
+    $('glint2').style.left = p.glint ? '180px' : '-140px';
+    setOp('sheen', p.sheen);
+    $('sheen').style.transform = `translateX(${p.sheen ? (p.sheen - .5) * 2400 : 0}px)`;
+    setOp('notif', fr.notif === 'in' ? 1 : 0);
+  } else bz.style.opacity = 0;
+
+  // notification lifted out of the phone
+  const nb = $('nbW');
+  if (fr.notif === 'big') {
+    const k = 5.4;
+    nb.style.opacity = 1;
+    nb.style.transform = `translate(170px, 1080px) scale(${k}) rotate(-1.5deg)`;
+  } else nb.style.opacity = 0;
+
+  // confetti: seeded LCG, same every render
+  const cf = $('cf');
+  cf.innerHTML = '';
+  if (fr.confetti) {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const cols = ['#ffd23f', '#8fd0ff', '#ff6b8b', '#ffffff', '#5ce1a5', '#b9a2ff'];
+    for (let i = 0; i < 110; i++) {
+      const d = document.createElement('div');
+      d.className = 'cfp';
+      const w = 28 + rnd() * 30, h = 12 + rnd() * 14;
+      Object.assign(d.style, { left: (1500 + rnd() * 2300) + 'px', top: (rnd() * 2500) + 'px', width: w + 'px', height: h + 'px',
+        background: cols[i % cols.length], transform: `rotate(${rnd() * 360}deg)`, opacity: .55 + rnd() * .45 });
+      cf.appendChild(d);
+    }
+  }
+  setOp('flash', fr.flash);
+}
+
+const n = Math.max(1, Math.min(FRAMES.length, parseInt(new URLSearchParams(location.search).get('f') || '1', 10)));
+fit();
+addEventListener('resize', () => { fit(); apply(FRAMES[n - 1]); });
+document.fonts.ready.then(() => { apply(FRAMES[n - 1]); document.title = 'v8 ' + FRAMES[n - 1].id; });
+})();
+</script>
+</body>
+</html>
