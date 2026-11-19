@@ -239,7 +239,8 @@ const server = http.createServer(async (req, res) => {
         .filter((v) => v.autoPost && !v.igMediaId && v.status !== 'posted' && v.status !== 'measured')
         .sort((a, b) => a.postAtUk.localeCompare(b.postAtUk))
         .map((v) => ({ videoId: v.videoId, hook: v.hookText, postAtUk: v.postAtUk, status: v.status }));
-      return json(res, 200, { ...(igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' }), armed });
+      // canArm: the button works whenever there is an Instagram token, even when this Mac's own poster is off (the cloud poster posts).
+      return json(res, 200, { ...(igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' }), armed, canArm: Boolean(igPublisher) });
     }
 
     // POST /api/instagram/arm { on } → "Upload otomatis": arm (or disarm) this UK week's approved videos; each is then posted at its post time.

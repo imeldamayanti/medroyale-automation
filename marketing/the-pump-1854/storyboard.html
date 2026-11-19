@@ -1,0 +1,317 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Pump Storyboard</title>
+<style>
+:root{--bg:#f4efe4;--fg:#1d1d24;--muted:#6b6658;--card:#fffdf7;--line:#ddd4bf}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--fg:#efe9da;--muted:#a59f8e;--card:#201e17;--line:#3a362b}}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+header{padding:28px 16px 8px;max-width:1240px;margin:auto}
+h1{font:900 34px/1.05 Georgia,serif;margin:0 0 6px} header p{margin:4px 0;color:var(--muted);max-width:820px}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:6px 6px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;padding:16px;max-width:1240px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.frame{aspect-ratio:9/16;position:relative;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  background-image:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.2px);background-size:6px 6px}
+.tc{position:absolute;top:8px;left:10px;font:600 11px ui-monospace,monospace;opacity:.8}
+.scene{font:italic 13px/1.35 Georgia,serif;opacity:.92}
+.hl{align-self:flex-start;background:#f6f1e4;color:#1d1d24;font:900 22px/1 Georgia,serif;padding:8px 10px;transform:rotate(-2deg);
+  clip-path:polygon(0 4%,100% 0,98% 100%,2% 94%);box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+.hl.small{font:600 11px system-ui;transform:none;opacity:.7}
+.ov{position:absolute;top:30px;left:10px;right:10px;background:#fff;color:#111;font:800 13px/1.25 system-ui;padding:8px;border-radius:4px}
+.tape{position:absolute;bottom:12px;right:14px;width:46px;height:14px;background:rgba(246,241,228,.55);transform:rotate(12deg)}
+.meta{padding:10px 12px 12px;font-size:13px} .row{margin-bottom:6px} .mv{background:#2044D8;color:#fff;border-radius:4px;padding:0 5px}
+.vo{margin:4px 0} .dim{color:var(--muted)} .em{color:var(--muted)} details{margin-top:6px} summary{cursor:pointer;color:#2044D8}
+details p{font-size:12px;color:var(--muted)}
+</style></head><body>
+<header>
+<h1>THE PUMP — London, 1854</h1>
+<p>IG trial reel · 9:16 · ~71s · arc <b>timeline</b> · ending <b>quick_cta</b> · made with the vox-director beat map (gate 1: approve this before any image is generated).</p>
+<p>Hook overlay (post, crisp text) at 0.5s: <b>“Every doctor blamed the air. Except one.”</b> Frames are placeholders: colour = beat background, italic = scene, label = baked headline.</p>
+<div class="chips"><span>theme bake-off: wpa-propaganda · newsprint-editorial · victorian-broadsheet (custom)</span><span>VO: ElevenLabs Verity</span><span>19 shots / 10 beats</span></div>
+</header>
+<main class="grid">
+<article class="card">
+  <div class="frame" style="background-color:#3d4a24;color:#f6f1e4">
+    <div class="tc">0.0–3.0s</div>
+    <div class="ov">Every doctor blamed the air. Except one.</div>
+    <div class="scene">a row of Victorian doctors in top hats holding handkerchiefs over their noses, a swirl of green paper fog, and one lone man in a dark coat turned the other way holding a folded street map, a torn gas-lamp silhouette</div>
+    <div class="hl">LONDON, 1854</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 1a</b> · WIDE · <span class="mv">push_in</span> · 3s</div>
+    <div class="vo">VO: “Every doctor in London blamed the air. Except one.”</div>
+    <div class="em"><b>Motion:</b> green fog scraps drift left to right, top hats bob, the lone man&#x27;s map flutters open</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat deep olive green paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a row of Victorian doctors in top hats holding handkerchiefs over their noses, a swirl of green paper fog, and one lone man in a dark coat turned the other way holding a folded street map, a torn gas-lamp silhouette. Include a torn-paper banner with a big bold cut-out English headline &#x27;LONDON, 1854&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#3d4a24;color:#f6f1e4">
+    <div class="tc">3.0–6.0s</div>
+    
+    <div class="scene">close cut-in on the folded paper street map in a gloved hand, a red ink circle drawn on one street corner</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 1b</b> · CLOSE · <span class="mv">pan</span> · 3s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> the map unfolds panel by panel, the red circle pulses like a heartbeat</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat deep olive green paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on the folded paper street map in a gloved hand, a red ink circle drawn on one street corner. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#26262a;color:#f6f1e4">
+    <div class="tc">6.0–9.5s</div>
+    
+    <div class="scene">a narrow Soho street of terraced houses at night, windows going dark one by one, a cart stacked with plain wooden coffins, a torn calendar strip reading AUGUST-SEPTEMBER 1854</div>
+    <div class="hl">500 DEAD</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 2a</b> · EST_WIDE · <span class="mv">pan</span> · 3.5s</div>
+    <div class="vo">VO: “Soho, 1854. Cholera kills more than five hundred people in just ten days.”</div>
+    <div class="em"><b>Motion:</b> windows black out in sequence, the coffin cart rolls forward, calendar pages tear off and fall</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat charcoal black paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a narrow Soho street of terraced houses at night, windows going dark one by one, a cart stacked with plain wooden coffins, a torn calendar strip reading AUGUST-SEPTEMBER 1854. Include a torn-paper banner with a big bold cut-out English headline &#x27;500 DEAD&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#26262a;color:#f6f1e4">
+    <div class="tc">9.5–13.0s</div>
+    
+    <div class="scene">close cut-in on a hand-drawn tally of black ink strokes on a ledger page, a big cut-out number 10 DAYS</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 2b</b> · DETAIL · <span class="mv">parallax</span> · 3.5s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> tally strokes stamp in one after another, ledger paper layers drift at different depths</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat charcoal black paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on a hand-drawn tally of black ink strokes on a ledger page, a big cut-out number 10 DAYS. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#7c8f4e;color:#f6f1e4">
+    <div class="tc">13.0–16.5s</div>
+    
+    <div class="scene">Victorian physicians in frock coats pointing up at a giant cut-out cloud of green fog shaped like a skull, a torn medical journal clipping reading MIASMA, scattered plague-doctor scraps</div>
+    <div class="hl">BAD AIR?</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 3a</b> · WIDE · <span class="mv">tilt</span> · 3.5s</div>
+    <div class="vo">VO: “Doctors are certain the cause is bad air, a poisonous fog they call miasma.”</div>
+    <div class="em"><b>Motion:</b> the fog cloud swells and drifts, pointing arms swing up, journal clipping flaps</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat sickly fog green paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): Victorian physicians in frock coats pointing up at a giant cut-out cloud of green fog shaped like a skull, a torn medical journal clipping reading MIASMA, scattered plague-doctor scraps. Include a torn-paper banner with a big bold cut-out English headline &#x27;BAD AIR?&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#7c8f4e;color:#f6f1e4">
+    <div class="tc">16.5–20.0s</div>
+    
+    <div class="scene">close cut-in on a nose pressed into a perfumed handkerchief, green fog curling around it</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 3b</b> · CLOSE · <span class="mv">push_in</span> · 3.5s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> fog curls wrap around the handkerchief, the handkerchief flutters</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat sickly fog green paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on a nose pressed into a perfumed handkerchief, green fog curling around it. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#e9dcc0;color:#1d1d24">
+    <div class="tc">20.0–24.0s</div>
+    
+    <div class="scene">an engraved-style Victorian physician (generic, not a portrait likeness) at a candlelit desk with a quill, a large street map of Soho spread out, small black bars stacking on houses, a chloroform bottle on the desk</div>
+    <div class="hl">THE MAP</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 4a</b> · MEDIUM · <span class="mv">parallax</span> · 4s</div>
+    <div class="vo">VO: “John Snow, an anaesthetist, doesn&#x27;t buy it. He walks the streets and marks every single death on a map.”</div>
+    <div class="em"><b>Motion:</b> the quill scratches, small black death bars pop onto the map one by one, the candle flame flickers</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat aged sepia cream paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): an engraved-style Victorian physician (generic, not a portrait likeness) at a candlelit desk with a quill, a large street map of Soho spread out, small black bars stacking on houses, a chloroform bottle on the desk. Include a torn-paper banner with a big bold cut-out English headline &#x27;THE MAP&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#e9dcc0;color:#1d1d24">
+    <div class="tc">24.0–28.0s</div>
+    
+    <div class="scene">extreme close cut-in of the map: black bars stacking higher and higher along one street</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 4b</b> · DETAIL · <span class="mv">pan</span> · 4s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> black bars stack upward like a growing bar chart, paper scraps slide in from the edge</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat aged sepia cream paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): extreme close cut-in of the map: black bars stacking higher and higher along one street. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#6e1c1c;color:#f6f1e4">
+    <div class="tc">28.0–31.0s</div>
+    
+    <div class="scene">a cast-iron Victorian street water pump standing alone at the centre, the death map radiating around it like a target, ripples of black bars pointing inward</div>
+    <div class="hl">ONE PUMP</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 5a</b> · EST_WIDE · <span class="mv">push_in</span> · 3s</div>
+    <div class="vo">VO: “The deaths cluster around one water pump. On Broad Street.”</div>
+    <div class="em"><b>Motion:</b> map rings tighten toward the pump, black bars slide inward, a single water drop falls from the spout</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat deep oxblood red paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a cast-iron Victorian street water pump standing alone at the centre, the death map radiating around it like a target, ripples of black bars pointing inward. Include a torn-paper banner with a big bold cut-out English headline &#x27;ONE PUMP&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#6e1c1c;color:#f6f1e4">
+    <div class="tc">31.0–34.0s</div>
+    
+    <div class="scene">close cut-in on the pump&#x27;s iron handle and spout, a torn street sign reading BROAD STREET</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 5b</b> · CLOSE · <span class="mv">element</span> · 3s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> the street sign slides in from the edge and slaps into place, the handle creaks down once</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat deep oxblood red paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on the pump&#x27;s iron handle and spout, a torn street sign reading BROAD STREET. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#c98a2b;color:#f6f1e4">
+    <div class="tc">34.0–38.0s</div>
+    
+    <div class="scene">a Victorian brewery yard with stacked wooden barrels, cheerful brewery workers raising tankards of beer, a crossed-out cup of pump water, foam scraps</div>
+    <div class="hl">THE BREWERY</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 6a</b> · WIDE · <span class="mv">pan</span> · 4s</div>
+    <div class="vo">VO: “Then the strange part. The brewery next door? Its workers drank beer, not pump water. Almost none of them died.”</div>
+    <div class="em"><b>Motion:</b> tankards clink and lift, barrels roll, foam bubbles pop and scatter</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat warm amber paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a Victorian brewery yard with stacked wooden barrels, cheerful brewery workers raising tankards of beer, a crossed-out cup of pump water, foam scraps. Include a torn-paper banner with a big bold cut-out English headline &#x27;THE BREWERY&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#c98a2b;color:#f6f1e4">
+    <div class="tc">38.0–42.0s</div>
+    
+    <div class="scene">close cut-in on a frothy tankard beside a glass of cloudy water with a red cross through it</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 6b</b> · CLOSE · <span class="mv">parallax</span> · 4s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> foam overflows the tankard rim, the red cross stamps onto the water glass</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat warm amber paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on a frothy tankard beside a glass of cloudy water with a red cross through it. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#4a5d78;color:#f6f1e4">
+    <div class="tc">42.0–45.0s</div>
+    
+    <div class="scene">a council of stern Victorian men around a table, the doctor pointing at the map, a giant iron pump handle lifted out of its socket</div>
+    <div class="hl">NO HANDLE</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 7a</b> · MEDIUM · <span class="mv">element</span> · 3s</div>
+    <div class="vo">VO: “Snow convinces the council to take the pump&#x27;s handle off.”</div>
+    <div class="em"><b>Motion:</b> the handle lifts out and swings away off frame, council heads turn</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat slate blue paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a council of stern Victorian men around a table, the doctor pointing at the map, a giant iron pump handle lifted out of its socket. Include a torn-paper banner with a big bold cut-out English headline &#x27;NO HANDLE&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#4a5d78;color:#f6f1e4">
+    <div class="tc">45.0–48.0s</div>
+    
+    <div class="scene">the handle-less pump alone, an empty socket, a torn notice reading BY ORDER 8 SEPT 1854</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 7b</b> · DETAIL · <span class="mv">push_in</span> · 3s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> the notice is pasted on and its corners curl, a last water drop dries up</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat slate blue paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): the handle-less pump alone, an empty socket, a torn notice reading BY ORDER 8 SEPT 1854. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#5b4632;color:#f6f1e4">
+    <div class="tc">48.0–51.5s</div>
+    
+    <div class="scene">a cross-section cut-away of a Victorian house basement: a washbasin of cloth nappies above, a brick cesspit, and the pump well right beside it, a dotted seep line between them</div>
+    <div class="hl">PATIENT ZERO</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 8a</b> · WIDE · <span class="mv">tilt</span> · 3.5s</div>
+    <div class="vo">VO: “The source? A baby&#x27;s nappies, washed into a cesspit just feet from the well.”</div>
+    <div class="em"><b>Motion:</b> the seep line crawls from cesspit to well, a nappy cloth sways on a line</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat muddy umber paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a cross-section cut-away of a Victorian house basement: a washbasin of cloth nappies above, a brick cesspit, and the pump well right beside it, a dotted seep line between them. Include a torn-paper banner with a big bold cut-out English headline &#x27;PATIENT ZERO&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#5b4632;color:#f6f1e4">
+    <div class="tc">51.5–55.0s</div>
+    
+    <div class="scene">close cut-in on cracked bricks with dark water seeping between pit and well</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 8b</b> · CLOSE · <span class="mv">parallax</span> · 3.5s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> dark water trickles through the cracks, brick layers drift at different depths</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat muddy umber paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): close cut-in on cracked bricks with dark water seeping between pit and well. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#b9583a;color:#f6f1e4">
+    <div class="tc">55.0–59.0s</div>
+    
+    <div class="scene">a brass Victorian microscope on a desk in Florence, terracotta rooftops behind, a lone scientist silhouette, comma-shaped bacteria cut-outs spilling from the eyepiece</div>
+    <div class="hl">FLORENCE, 1854</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 9a</b> · MEDIUM · <span class="mv">pan</span> · 4s</div>
+    <div class="vo">VO: “That same year, in Florence, Filippo Pacini saw the bacterium under a microscope. Nobody listened to him either.”</div>
+    <div class="em"><b>Motion:</b> comma-shaped bacteria wriggle out and drift across the frame, rooftops parallax behind</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat Italian terracotta paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a brass Victorian microscope on a desk in Florence, terracotta rooftops behind, a lone scientist silhouette, comma-shaped bacteria cut-outs spilling from the eyepiece. Include a torn-paper banner with a big bold cut-out English headline &#x27;FLORENCE, 1854&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#b9583a;color:#f6f1e4">
+    <div class="tc">59.0–63.0s</div>
+    
+    <div class="scene">a torn academic paper being ignored, a pile of unread journals gathering dust, the comma bacterium under a magnifying lens</div>
+    <div class="hl small">cut-in · no headline</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 9b</b> · WIDE · <span class="mv">pull_out</span> · 4s</div>
+    <div class="vo dim">VO continues…</div>
+    <div class="em"><b>Motion:</b> dust scraps settle on the journals, the magnifying lens slowly sweeps over the bacterium</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat Italian terracotta paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): a torn academic paper being ignored, a pile of unread journals gathering dust, the comma bacterium under a magnifying lens. No big headline in this shot (a small accent only); it is a cut-in detail. Aspect ratio 9:16.</p></details>
+  </div>
+</article>
+<article class="card">
+  <div class="frame" style="background-color:#2044D8;color:#f6f1e4">
+    <div class="tc">63.0–71.0s</div>
+    <div class="ov">Profuse &quot;rice-water&quot; diarrhoea. Organism?<br>A) Shigella  B) Vibrio cholerae<br>C) E. coli O157  D) C. difficile</div>
+    <div class="scene">two paper cut-out young doctors facing each other in scrubs with labels F2 and REGISTRAR, a big VS between them, a cut-out quiz card with four blank answer slots, a stopwatch, a comma-shaped bacterium sticker</div>
+    <div class="hl">YOUR TURN</div>
+    <div class="tape"></div>
+  </div>
+  <div class="meta">
+    <div class="row"><b>Beat 10a</b> · MEDIUM · <span class="mv">static</span> · 8s</div>
+    <div class="vo">VO: “Your turn. Profuse rice-water diarrhoea. Which organism? Comment your answer, then battle real doctors one-v-one on MedRoyale.”</div>
+    <div class="em"><b>Motion:</b> the stopwatch hand ticks, the VS pulses, answer slots pop in one by one, the two doctors lean in</div>
+    <details><summary>Image prompt</summary><p>1930s WPA / vintage travel silkscreen poster Palette: muted 3-color screenprint. Clearly layered hand-cut paper cut-outs with visible torn and scissor-cut edges, tape corners and soft real paper drop shadows, on a bold flat MedRoyale blue #2044D8 paper background. Halftone print dots, newspaper-clipping scraps, paper-stencil shapes, aged paper texture, slight print misregistration, scattered geometric paper accents (triangles, circles, zigzags, washi tape). Figures are PRINTED / illustrated cut-outs, NOT CGI, NOT a 3D render — keep print grain and paper imperfections. High-contrast, punchy, tactile, hand-assembled. Print finish: screenprint grain, flat ink. SCENE (as layered paper cut-outs): two paper cut-out young doctors facing each other in scrubs with labels F2 and REGISTRAR, a big VS between them, a cut-out quiz card with four blank answer slots, a stopwatch, a comma-shaped bacterium sticker. Include a torn-paper banner with a big bold cut-out English headline &#x27;YOUR TURN&#x27; in gothic / stencil caps and a small paper sticker accent. Keep the headline crisp and legible. Aspect ratio 9:16.</p></details>
+  </div>
+</article></main></body></html>
