@@ -143,3 +143,24 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 - `ready` needs the final MP4 on Drive (`finalDriveId`). A video approved before its last export has no Drive copy yet until "Send to Google Drive" is used or it is exported again.
 - Not verified against a real post yet: that @medroyaleuk may use `trial_params` through the API. The token has the publish scope (checked with `content_publishing_limit`). Poster Aamir also posts to this account: keep slot times apart.
 - Not built: a screen for the status, token refresh (long-lived tokens last about 60 days).
+
+## Auto-post without the Mac (cloud poster, built 2026-11-19)
+
+Instagram's API cannot schedule a post (checked: no scheduling parameter in the reference or changelog; a `scheduled_publish_time` makes the post go out at once). So something must be running at the post time. The poster is that something, on GitHub Actions, so the Mac can be off.
+
+- **Arm it.** On the Board, Scheduled column, press **Auto-post this week**: every approved video of this UK Monday-Sunday week gets `autoPost: true` (a video too far past its time is skipped). Nothing posts without it. **Turn off** disarms the week.
+- **Where it runs.** `.github/workflows/ig-poster.yml` runs `pnpm --filter ./apps/engine poster` every 10 minutes from 16:00 to 21:59 UTC (about 1,100 of the 2,000 free minutes of a private repo). GitHub can start a run a few minutes late, so a post may go out up to ~15 minutes after its time. For exact minutes use a real server instead (same command).
+- **How.** The poster reads the videos the Mac saved on Drive (`_data/<id>.json`, read only), downloads the exported MP4 (`finalDriveId`), posts it as a trial reel, and writes the result to Drive `_posted/<id>.json` (status, `igMediaId`, `permalink`, `error`). The Mac copies `_posted` back onto its records every minute (`pullPosted`), so the Board shows Posted. A result in `_posted` always wins over an older copy of the video, so a post is never repeated.
+- **Setup, once.**
+  1. The workflow file must be on the default branch (`main`): GitHub ignores schedules on other branches.
+  2. Secrets, from `web-editor/` (the values are read from `.env` and the Google login file and never printed):
+     ```bash
+     for k in IG_ACCESS_TOKEN GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_DRIVE_FOLDER_URL; do
+       grep -m1 "^$k=" .env | cut -d= -f2- | tr -d "\"'" | gh secret set "$k"
+     done
+     node -p "require('./.data/google-token.json').refreshToken" | gh secret set GOOGLE_REFRESH_TOKEN
+     ```
+  3. Test first: run the workflow by hand (Actions > Instagram poster > Run workflow). With no variable it is a dry run: it lists what it would post and posts nothing.
+  4. Go live: `gh variable set IG_AUTOPOST --body live`. Then set `IG_AUTOPOST=off` in the Mac's `.env` and restart the engine, so only one poster exists.
+- **Same command on the Mac:** `IG_AUTOPOST=dry-run pnpm --filter ./apps/engine poster` (uses the engine's own Google login).
+- **Watch for.** The Instagram token lasts about 60 days (renew it, then `gh secret set IG_ACCESS_TOKEN`). If the Google OAuth app is in "Testing" mode, its refresh token expires after 7 days (`invalid_grant` in the run log): publish the app or make it Internal.

@@ -11,6 +11,7 @@ import { parseRange } from './http';
 import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
 import { armWeek } from './autoPost';
+import { pullPosted } from './drivePostStore';
 import { IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
 import { createIgPublisher } from './igPublish';
 import { createIgSync } from './igSync';
@@ -417,10 +418,20 @@ void recoverStaleJobs().then(() =>
       // Copy what is already saved, then retry anything that failed every minute.
       void store.syncAll();
       void rawUploader?.enqueueMissing().then(() => rawUploader.flush());
+      // The cloud poster writes its results into Drive (_posted): copy them onto this Mac's records, so the Board shows "posted"
+      // and this Mac never posts the same video again.
+      let postedFolderId: string | null = null;
+      const pullResults = async () => {
+        if (!googleApi || !rootFolderId) return;
+        postedFolderId ??= await googleApi.drive.ensureFolder(rootFolderId, '_posted');
+        const changed = await pullPosted({ api: googleApi.drive, postedFolderId, store });
+        if (changed.length > 0) console.log(`posting results copied from Drive: ${changed.join(', ')}`);
+      };
       setInterval(() => {
         void store.flush();
         void rawUploader?.flush();
         void editedUploader?.flush(); // a send that failed is tried again
+        void pullResults().catch(() => undefined);
       }, 60_000).unref();
     }
   }),
