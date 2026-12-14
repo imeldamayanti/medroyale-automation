@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +51,25 @@ describe('ScheduleStep for a trial reel', () => {
     await waitFor(() => expect(renders).toHaveLength(1));
     expect(renders[0]).toMatchObject({ reelCode: 'ABC123', hookText: 'F3 vs F3. One goes home.', rank: 1, hookTop: 11, hookHeight: 15, hookSize: 7 });
     expect((await source.getVideo(v.videoId))!).toMatchObject({ hookText: 'F3 vs F3. One goes home.', hookSource: 'manual' });
+  });
+
+  it('draws the small picture with the same colour, box and size the engine will render', async () => {
+    fakeEngine();
+    const source = new MockDataSource({ latencyMs: 0 });
+    const v = await source.createTrialVideo({ ...input, trial: { ...input.trial, rank: 3 }, by: 'imelda' });
+    await source.approve(v.videoId, 'imelda', 'hook_pending');
+    renderWithData(wizard, { route: `/videos/${v.videoId}/schedule`, source });
+
+    const box = async () => (await within(await screen.findByTestId('trial-hook-preview')).findByText('Round of 16. No second chances.')) as HTMLElement;
+    // Rank 3 = third colour of the Blue palette (#FFD60A), the same index trialEdl gives the render.
+    expect((await box()).style.background).toBe('rgb(255, 214, 10)');
+    // (The text size is in cqw, which jsdom drops; trialEdl carrying the size is covered in the engine's export test.)
+    const edges = async () => { const s = (await box()).style; return [s.top, s.height]; };
+    expect(await edges()).toEqual(['11%', '15%']);
+    fireEvent.change(screen.getByLabelText(/Text size/), { target: { value: '8.5' } });
+    fireEvent.change(screen.getByLabelText(/Box starts at/), { target: { value: '14' } });
+    fireEvent.change(screen.getByLabelText(/Box is/), { target: { value: '18' } });
+    expect(await edges()).toEqual(['14%', '18%']);
   });
 
   it('fills the caption from the reel on Instagram and copies it', async () => {

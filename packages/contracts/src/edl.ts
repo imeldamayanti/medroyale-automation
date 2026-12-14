@@ -51,3 +51,23 @@ export const EdlSchema = z
   })
   .strict();
 export type Edl = z.infer<typeof EdlSchema>;
+
+/**
+ * The edit of a trial reel: the whole reel that is already on Instagram, no cuts, no players, no questions, only the new
+ * hook on top. The hook colour follows the plan slot so the four trials of a week do not all look the same.
+ * The engine renders this edit and the web preview draws it, so the picture a person adjusts is the one that is posted.
+ */
+export function trialEdl(seconds: number, hookText: string, rank: number, box: { top: number; height: number; size: number } = TRIAL_HOOK_BOX): Edl {
+  return EdlSchema.parse({
+    trimIn: 0,
+    trimOut: Math.round(seconds * 1000) / 1000,
+    cuts: [],
+    // The box covers the logo and title baked into the reel that is already on Instagram.
+    hook: { text: hookText, colorIndex: (Math.max(1, rank) - 1) % HOOK_PALETTE_SIZE, top: box.top, height: box.height, size: box.size },
+    players: { left: '', right: '' },
+    questions: [],
+    captions: [],
+    scoreEvents: [],
+    sfx: [],
+  });
+}

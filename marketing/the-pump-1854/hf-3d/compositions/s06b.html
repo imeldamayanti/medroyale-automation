@@ -1,0 +1,19 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #1f3438; }
+    #s06b-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #s06b-chap { position: absolute; left: 72px; top: 214px; font-family: "League Gothic"; font-size: 150px; line-height: 0.9;
+      letter-spacing: 0.04em; color: #f4e7c9; text-shadow: 0 4px 0 rgba(0,0,0,0.28), 0 0 40px rgba(0,0,0,0.35); }
+  </style>
+  <div data-hf-id="hf-jaog" id="root" data-composition-id="s06b" data-width="1080" data-height="1920">
+    <canvas data-hf-id="hf-m6w6" id="s06b-cv" width="1080" height="1920" data-layout-allow-overflow></canvas>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const f = window.Pump3D && window.Pump3D.shots["s06b"];
+      if (f) window.Pump3D.mount(document.getElementById("s06b-cv"), f);
+      window.__timelines["s06b"] = tl;
+    })();
+  </script>
+</template>

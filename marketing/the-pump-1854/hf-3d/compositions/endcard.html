@@ -1,0 +1,30 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f4f6fd; }
+    /* static end card: nothing animates; badges App Store first, same visible height 96 px, unscaled after layout */
+    #ec-icon { position: absolute; left: 430px; top: 470px; width: 220px; height: 220px; border-radius: 50px; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(32,68,216,0.25); }
+    #ec-icon img { width: 100%; height: 100%; display: block; }
+    #ec-word { position: absolute; left: 160px; top: 760px; width: 760px; }
+    #ec-line { position: absolute; left: 0; top: 920px; width: 1080px; text-align: center; font-family: "Nunito"; font-weight: 900; font-size: 66px; color: #2044d8; }
+    #ec-badges { position: absolute; left: 0; top: 1070px; width: 1080px; display: flex; justify-content: center; align-items: center; gap: 28px; }
+    #ec-apple { height: 96px; width: 287px; display: block; }
+    /* Google PNG is 646 x 250 with 41 px transparent padding: 142.9 px tall shows 96 px of badge; trim the padding with negative margins */
+    #ec-google { height: 142.9px; width: 369.2px; display: block; margin: -23.4px; }
+  </style>
+  <div data-hf-id="hf-00mi" id="root" data-composition-id="endcard" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-ayyp" id="ec-icon"><img data-hf-id="hf-t6vb" src="assets/brand/appicon.png" alt="MedRoyale app icon" /></div>
+    <img data-hf-id="hf-0gqy" id="ec-word" src="assets/brand/logo-blue.png" alt="MedRoyale" />
+    <div data-hf-id="hf-ijuh" id="ec-line">1v1 UKMLA battles</div>
+    <div data-hf-id="hf-urzy" id="ec-badges">
+      <img data-hf-id="hf-vpwf" id="ec-apple" src="assets/brand/apple/appstore-badge-black-en-us.svg" alt="Download on the App Store" />
+      <img data-hf-id="hf-ccgl" id="ec-google" src="assets/brand/google/googleplay-badge-en.png" alt="Get it on Google Play" />
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["endcard"] = tl;
+    })();
+  </script>
+</template>

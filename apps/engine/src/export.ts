@@ -1,4 +1,4 @@
-import { EdlSchema, HOOK_PALETTE_SIZE, TRIAL_HOOK_BOX, type Edl, type StyleId } from '@mr/contracts';
+import { EdlSchema, trialEdl, type Edl, type StyleId } from '@mr/contracts';
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { rawPath, videoDir } from './pipeline';
@@ -61,24 +61,8 @@ export async function readExportStatus(id: string): Promise<ExportStatus | null>
 
 let busy = false;
 
-/**
- * The edit of a trial reel: the whole reel that is already on Instagram, no cuts, no players, no questions, only the new
- * hook on top. The hook colour follows the plan slot so the four trials of a week do not all look the same.
- */
-export function trialEdl(seconds: number, hookText: string, rank: number, box: { top: number; height: number; size: number } = TRIAL_HOOK_BOX): Edl {
-  return EdlSchema.parse({
-    trimIn: 0,
-    trimOut: Math.round(seconds * 1000) / 1000,
-    cuts: [],
-    // The box covers the logo and title baked into the reel that is already on Instagram.
-    hook: { text: hookText, colorIndex: (Math.max(1, rank) - 1) % HOOK_PALETTE_SIZE, top: box.top, height: box.height, size: box.size },
-    players: { left: '', right: '' },
-    questions: [],
-    captions: [],
-    scoreEvents: [],
-    sfx: [],
-  });
-}
+// The trial edit lives in @mr/contracts: the web preview draws the same edit that is rendered here.
+export { trialEdl };
 
 export type TrialExport = {
   workDir: string;

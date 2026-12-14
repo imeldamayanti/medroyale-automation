@@ -1,0 +1,86 @@
+[
+  {
+    "text": "The",
+    "start": 0.06,
+    "end": 0.32,
+    "id": "w0"
+  },
+  {
+    "text": "sauce?",
+    "start": 0.32,
+    "end": 1.1,
+    "id": "w1"
+  },
+  {
+    "text": "A",
+    "start": 1.2,
+    "end": 1.26,
+    "id": "w2"
+  },
+  {
+    "text": "baby's",
+    "start": 1.31,
+    "end": 1.83,
+    "id": "w3"
+  },
+  {
+    "text": "nappies",
+    "start": 1.93,
+    "end": 2.33,
+    "id": "w4"
+  },
+  {
+    "text": "washed",
+    "start": 2.56,
+    "end": 2.94,
+    "id": "w5"
+  },
+  {
+    "text": "into",
+    "start": 2.94,
+    "end": 3.16,
+    "id": "w6"
+  },
+  {
+    "text": "a",
+    "start": 3.16,
+    "end": 3.2,
+    "id": "w7"
+  },
+  {
+    "text": "cesspit",
+    "start": 3.25,
+    "end": 3.81,
+    "id": "w8"
+  },
+  {
+    "text": "just",
+    "start": 3.93,
+    "end": 4.17,
+    "id": "w9"
+  },
+  {
+    "text": "feet",
+    "start": 4.39,
+    "end": 4.63,
+    "id": "w10"
+  },
+  {
+    "text": "from",
+    "start": 4.71,
+    "end": 4.9,
+    "id": "w11"
+  },
+  {
+    "text": "the",
+    "start": 4.9,
+    "end": 5.07,
+    "id": "w12"
+  },
+  {
+    "text": "well.",
+    "start": 5.08,
+    "end": 5.38,
+    "id": "w13"
+  }
+]

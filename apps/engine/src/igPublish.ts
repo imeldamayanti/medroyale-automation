@@ -1,10 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import type { Video } from '@mr/contracts';
+import type { HostedVideo, MediaHost } from './blobHost';
 import type { VideoStore } from './store';
 
 /**
  * Auto-post: posts a `ready` video to Instagram as a trial reel when its time has come (Instagram API with Instagram Login,
- * Content Publishing: create a resumable container, upload the MP4, wait until Instagram has processed it, publish).
+ * Content Publishing: put the MP4 on a temporary public link (`host`), create a container with that `video_url`, wait until
+ * Instagram has processed it, publish, take the link down).
  *
  * Safety rules, all on purpose:
  *  - `off` does nothing, `dry-run` (the default) only says what it would post, `live` posts. Going live is a switch in .env.
@@ -43,6 +45,8 @@ export type PublishDeps = {
   mode: PublishMode;
   /** The exported MP4 of a video, or null when there is none on this Mac. */
   findFile: (v: Video) => Promise<{ path: string; size: number } | null>;
+  /** Where the MP4 goes so Instagram can fetch it (`video_url`). Without one, the resumable upload is tried (this app's API refuses it). */
+  host?: MediaHost;
   readBytes?: (file: string) => Promise<Uint8Array<ArrayBuffer>>;
   fetchFn?: typeof fetch;
   now?: () => Date;
@@ -113,21 +117,25 @@ export function createIgPublisher(d: PublishDeps) {
   async function postOne(v: Video, file: { path: string; size: number }): Promise<Decision> {
     const base = { videoId: v.videoId, hook: v.hookText, postAtUk: v.postAtUk };
     let published = false;
+    let hosted: HostedVideo | null = null;
     await save(v.videoId, v, { status: 'posting', error: undefined });
     try {
       const uid = await userId();
-      const container = await post(`${uid}/media`, {
-        media_type: 'REELS',
-        upload_type: 'resumable',
-        caption: v.caption,
-        trial_params: JSON.stringify({ graduation_strategy: v.trialStrategy }),
-      });
-      const up = await fetchFn(String(container.uri), {
-        method: 'POST',
-        headers: { Authorization: `OAuth ${d.token}`, offset: '0', file_size: String(file.size) },
-        body: await readBytes(file.path),
-      });
-      if (!up.ok) throw new Error(`The video upload to Instagram failed (${up.status})`);
+      const common = { media_type: 'REELS', caption: v.caption, trial_params: JSON.stringify({ graduation_strategy: v.trialStrategy }) };
+      let container: Record<string, unknown>;
+      if (d.host) {
+        // This app's Reels publishing wants a link to the video (the resumable upload answers "video_url is required").
+        hosted = await d.host.upload(file, v.videoId);
+        container = await post(`${uid}/media`, { ...common, video_url: hosted.url });
+      } else {
+        container = await post(`${uid}/media`, { ...common, upload_type: 'resumable' });
+        const up = await fetchFn(String(container.uri), {
+          method: 'POST',
+          headers: { Authorization: `OAuth ${d.token}`, offset: '0', file_size: String(file.size) },
+          body: await readBytes(file.path),
+        });
+        if (!up.ok) throw new Error(`The video upload to Instagram failed (${up.status})`);
+      }
       await waitUntilProcessed(String(container.id));
       // From here on a failure is unclear: the post may have gone up.
       published = true;
@@ -148,6 +156,9 @@ export function createIgPublisher(d: PublishDeps) {
       await save(v.videoId, v, { status: 'ready', error: reason });
       log(`${v.videoId} not posted: ${reason}`);
       return { ...base, action: 'failed', detail: reason };
+    } finally {
+      // The public link is only for Instagram to fetch the video: take it down whatever happened.
+      if (hosted) await hosted.remove().catch((e: unknown) => log(`${v.videoId}: the temporary video link was not removed: ${clean(e)}`));
     }
   }
 

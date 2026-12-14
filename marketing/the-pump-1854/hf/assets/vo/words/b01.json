@@ -1,0 +1,56 @@
+[
+  {
+    "text": "Every",
+    "start": 0.05,
+    "end": 0.45,
+    "id": "w0"
+  },
+  {
+    "text": "doctor",
+    "start": 0.45,
+    "end": 0.99,
+    "id": "w1"
+  },
+  {
+    "text": "in",
+    "start": 0.99,
+    "end": 1.17,
+    "id": "w2"
+  },
+  {
+    "text": "London",
+    "start": 1.17,
+    "end": 1.71,
+    "id": "w3"
+  },
+  {
+    "text": "blamed",
+    "start": 1.71,
+    "end": 2.24,
+    "id": "w4"
+  },
+  {
+    "text": "the",
+    "start": 2.24,
+    "end": 2.51,
+    "id": "w5"
+  },
+  {
+    "text": "air,",
+    "start": 2.51,
+    "end": 2.87,
+    "id": "w6"
+  },
+  {
+    "text": "except",
+    "start": 2.9,
+    "end": 3.27,
+    "id": "w7"
+  },
+  {
+    "text": "one.",
+    "start": 3.37,
+    "end": 3.68,
+    "id": "w8"
+  }
+]

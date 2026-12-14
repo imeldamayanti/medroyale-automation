@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pump 3D look test</title>
+<style>
+  :root { --bg: #f3f1ec; --ink: #1c1b19; --mute: #6b675f; --line: #dcd7cc; --card: #ffffff; --blue: #2044d8; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --ink: #f1eee8; --mute: #a39e94; --line: #2e2c29; --card: #1f1e1c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Inter", system-ui, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .lede { color: var(--mute); margin: 0 0 28px; max-width: 760px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  figure img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+  figcaption { padding: 14px 16px 18px; }
+  .tag { font-weight: 800; font-size: 20px; }
+  .tag b { color: var(--blue); margin-right: 6px; }
+  dl { margin: 10px 0 0; display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; font-size: 14px; }
+  dt { color: var(--mute); }
+  dd { margin: 0; }
+  .note { margin-top: 32px; padding: 16px 18px; border-left: 3px solid var(--blue); background: var(--card); border-radius: 0 10px 10px 0; font-size: 15px; }
+  .note p { margin: 0 0 8px; }
+  .note p:last-child { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Pump 3D · Gate 1: pick a look</h1>
+  <p class="lede">Shot 5a ("The deaths cluster around one water pump"), key pose at 1.9 s into the shot (film 26.78 s), rendered by HyperFrames + three.js.
+    Same set, camera, characters and text in all three; only light, fog, palette and material change.</p>
+
+  <div class="grid">
+    <figure>
+      <img src="stills-v2/frame-00-at-1.9s.png" alt="Look A: Broad Street at night, warm gaslight on the pump, teal fog, matte clay toys" />
+      <figcaption>
+        <div class="tag"><b>A</b>Gaslight Clay</div>
+        <dl>
+          <dt>Light</dt><dd>Night. Warm gaslight spot on the pump, cool moon rim</dd>
+          <dt>Fog</dt><dd>Teal-slate #1f3438, medium</dd>
+          <dt>Material</dt><dd>Matte clay (roughness 0.82)</dd>
+          <dt>Feel</dt><dd>Warm vs cold, storybook-noir</dd>
+        </dl>
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="stills-v2/frame-01-at-4.06s.png" alt="Look B: moonlit street, verdigris pump, glossy vinyl toys" />
+      <figcaption>
+        <div class="tag"><b>B</b>Moonlit Vinyl</div>
+        <dl>
+          <dt>Light</dt><dd>Night. Cold moonlight key with real shadows</dd>
+          <dt>Fog</dt><dd>Verdigris #2c4744, thin</dd>
+          <dt>Material</dt><dd>Glossy vinyl (clearcoat 0.85)</dd>
+          <dt>Feel</dt><dd>Sickly, eerie, collectible-toy</dd>
+        </dl>
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="stills-v2/frame-02-at-6.22s.png" alt="Look C: dusk pea-souper, ochre fog, felt toys" />
+      <figcaption>
+        <div class="tag"><b>C</b>Pea-souper Felt</div>
+        <dl>
+          <dt>Light</dt><dd>Dusk. Low sun backlights the street through fog</dd>
+          <dt>Fog</dt><dd>Ochre #b99a63, thick</dd>
+          <dt>Material</dt><dd>Felt / wool (sheen 1.0)</dd>
+          <dt>Feel</dt><dd>Soft, historical, sepia-warm</dd>
+        </dl>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <p><b>Same in every look:</b> the black coffin tiles stacked at each door are Snow's death bars made physical: tallest by the pump, shrinking with distance. The pump is scaled ×1.3 so it reads as the hero; its handle is a separate part for beat 7.</p>
+    <p><b>In motion (2.16 s):</b> the camera cranes down 8.4 → 5.6 m while the tiles drop in, nearest the pump first.</p>
+    <p><b>Quiz + end card:</b> land in MedRoyale blue #2044D8 whichever look wins. Mixing is possible too (e.g. A's light with B's material).</p>
+  </div>
+</main>
+</body>
+</html>

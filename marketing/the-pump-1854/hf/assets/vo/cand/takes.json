@@ -1,0 +1,282 @@
+{
+ "b01": {
+  "text": "Every doctor in London blamed the air. Except one.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 3.78,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b01-t1.wav",
+    "start": 0.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 3.77,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b01-t2.wav",
+    "start": 0.15
+   }
+  ]
+ },
+ "b02": {
+  "text": "Soho, 1854. Cholera kills more than five hundred people in just ten days.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 6.74,
+    "room": 6.6,
+    "fits": false,
+    "src": "assets/vo/cand/b02-t1.wav",
+    "start": 6.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 6.62,
+    "room": 6.6,
+    "fits": false,
+    "src": "assets/vo/cand/b02-t2.wav",
+    "start": 6.15
+   }
+  ]
+ },
+ "b03": {
+  "text": "Doctors are certain the cause is bad air, a poisonous fog they call miasma.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 5.52,
+    "room": 6.6,
+    "fits": true,
+    "src": "assets/vo/cand/b03-t1.wav",
+    "start": 13.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 5.68,
+    "room": 6.6,
+    "fits": true,
+    "src": "assets/vo/cand/b03-t2.wav",
+    "start": 13.15
+   }
+  ]
+ },
+ "b04": {
+  "text": "John Snow, an anaesthetist, doesn't buy it. He walks the streets and marks every single death on a map.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 7.15,
+    "room": 7.6,
+    "fits": true,
+    "src": "assets/vo/cand/b04-t1.wav",
+    "start": 20.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 7.21,
+    "room": 7.6,
+    "fits": true,
+    "src": "assets/vo/cand/b04-t2.wav",
+    "start": 20.15
+   }
+  ]
+ },
+ "b05": {
+  "text": "The deaths cluster around one water pump. On Broad Street.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 4.12,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b05-t1.wav",
+    "start": 28.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 3.92,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b05-t2.wav",
+    "start": 28.15
+   }
+  ]
+ },
+ "b06": {
+  "text": "Then the strange part. The brewery next door? Its workers drank beer, not pump water. Almost none of them died.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 8.32,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b06-t1.wav",
+    "start": 34.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 8.06,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b06-t2.wav",
+    "start": 34.15
+   },
+   {
+    "take": 3,
+    "model": "eleven_multilingual_v2",
+    "speed": 1.15,
+    "dur": 6.08,
+    "room": 7.6,
+    "fits": true,
+    "src": "assets/vo/cand/b06-t3.wav",
+    "start": 34.15
+   }
+  ]
+ },
+ "b07": {
+  "text": "Snow convinces the council to take the pump's handle off.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 3.49,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b07-t1.wav",
+    "start": 42.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 3.38,
+    "room": 5.6,
+    "fits": true,
+    "src": "assets/vo/cand/b07-t2.wav",
+    "start": 42.15
+   }
+  ]
+ },
+ "b08": {
+  "text": "The source? A baby's nappies, washed into a cesspit just feet from the well.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 5.41,
+    "room": 6.6,
+    "fits": true,
+    "src": "assets/vo/cand/b08-t1.wav",
+    "start": 48.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 5.48,
+    "room": 6.6,
+    "fits": true,
+    "src": "assets/vo/cand/b08-t2.wav",
+    "start": 48.15
+   }
+  ]
+ },
+ "b09": {
+  "text": "That same year, in Florence, Filippo Pacini saw the bacterium under a microscope. Nobody listened to him either.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 7.65,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b09-t1.wav",
+    "start": 55.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 7.62,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b09-t2.wav",
+    "start": 55.15
+   }
+  ]
+ },
+ "b10": {
+  "text": "Your turn. Profuse rice-water diarrhoea. Which organism? Comment your answer, then battle real doctors one-v-one on Med Royale.",
+  "takes": [
+   {
+    "take": 1,
+    "model": "eleven_v4",
+    "speed": 1.0,
+    "dur": 9.26,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b10-t1.wav",
+    "start": 63.15
+   },
+   {
+    "take": 2,
+    "model": "eleven_v4",
+    "speed": 1.06,
+    "dur": 9.05,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b10-t2.wav",
+    "start": 63.15
+   },
+   {
+    "take": 3,
+    "model": "eleven_multilingual_v2",
+    "speed": 1.06,
+    "dur": 8.41,
+    "room": 7.6,
+    "fits": false,
+    "src": "assets/vo/cand/b10-t3.wav",
+    "start": 63.15
+   },
+   {
+    "take": 4,
+    "model": "eleven_multilingual_v2",
+    "speed": 1.2,
+    "dur": 6.78,
+    "room": 7.6,
+    "fits": true,
+    "src": "assets/vo/cand/b10-t4.wav",
+    "start": 63.15
+   }
+  ]
+ }
+}

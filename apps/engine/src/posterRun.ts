@@ -1,11 +1,12 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_FOLDER_URL, GOOGLE_TOKEN_FILE, IG_ACCESS_TOKEN, IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_FOLDER_URL, GOOGLE_TOKEN_FILE, BLOB_READ_WRITE_TOKEN, IG_ACCESS_TOKEN, IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
 import { createDrivePostStore } from './drivePostStore';
 import { createGoogle } from './google';
 import { createGoogleApi } from './googleApi';
 import { folderIdFromUrl } from './googleStore';
+import { createBlobHost } from './blobHost';
 import { createIgPublisher } from './igPublish';
 import { downloadDriveFile, refreshTokenProvider } from './posterKit';
 
@@ -45,6 +46,7 @@ async function main(): Promise<number> {
       store: createDrivePostStore({ api: api.drive, dataFolderId, postedFolderId }),
       mode: IG_AUTOPOST,
       maxLateMs: IG_MAX_LATE_HOURS * 3600_000,
+      host: BLOB_READ_WRITE_TOKEN ? createBlobHost(BLOB_READ_WRITE_TOKEN) : undefined,
       // Only a real post needs the file: a dry-run must not download 60 MB on every pass.
       findFile: async (v) => {
         if (!v.finalDriveId) return null;

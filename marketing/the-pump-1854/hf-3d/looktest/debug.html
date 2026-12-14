@@ -1,0 +1,11 @@
+<!doctype html><html><body style="margin:0;background:#111">
+<canvas id="c" width="1080" height="1920" style="width:405px;height:720px"></canvas>
+<script src="../assets/js/pump3d.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const shot = q.get("s") || "s02a", t = parseFloat(q.get("t") || "1");
+  window.__err = [];
+  window.addEventListener("error", (e) => window.__err.push(String(e.message)));
+  Pump3D.mount(document.getElementById("c"), Pump3D.shots[shot], { start: 0, dur: 99 });
+  window.__hf.buildReady.pump3d.then(() => { try { window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: t, waitUntil() {} } })); window.__ok = 1; } catch (e) { window.__err.push(String(e.stack)); } });
+</script></body></html>

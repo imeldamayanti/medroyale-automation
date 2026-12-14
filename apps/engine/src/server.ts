@@ -12,7 +12,8 @@ import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
 import { armWeek } from './autoPost';
 import { pullPosted } from './drivePostStore';
-import { IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
+import { BLOB_READ_WRITE_TOKEN, IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
+import { createBlobHost } from './blobHost';
 import { createIgPublisher } from './igPublish';
 import { createIgSync } from './igSync';
 import { HookRewriteSchema, rewriteHooks } from './hookWriter';
@@ -123,6 +124,7 @@ const igPublisher = IG_ACCESS_TOKEN
       store,
       mode: IG_AUTOPOST,
       maxLateMs: IG_MAX_LATE_HOURS * 3600_000,
+      host: BLOB_READ_WRITE_TOKEN ? createBlobHost(BLOB_READ_WRITE_TOKEN) : undefined,
       findFile: async (v) => {
         const key = v.engineId ?? (v.trial ? v.videoId : undefined);
         const file = key ? await findExport(key) : null;
@@ -410,6 +412,7 @@ void recoverStaleJobs().then(() =>
   server.listen(PORT, '127.0.0.1', () => {
     console.log(`engine on http://127.0.0.1:${PORT} · data in ${DATA_DIR}`);
     if (igPublisher) {
+      if (IG_AUTOPOST === 'live' && !BLOB_READ_WRITE_TOKEN) console.log('instagram auto-post: BLOB_READ_WRITE_TOKEN is missing in web-editor/.env, so a real post will fail with "video_url is required"');
       console.log(`instagram auto-post: ${IG_AUTOPOST}${IG_AUTOPOST === 'dry-run' ? ' (only says what it would post; set IG_AUTOPOST=live in .env to post)' : ''}`);
       const pass = () => void igPublisher.tick().catch((e: unknown) => console.log(`instagram auto-post pass failed: ${e instanceof Error ? e.message.split(IG_ACCESS_TOKEN).join('[token]') : e}`));
       pass();

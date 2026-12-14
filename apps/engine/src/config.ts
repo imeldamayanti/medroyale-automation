@@ -33,6 +33,8 @@ export const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN ?? '';
  */
 export const IG_AUTOPOST = (['off', 'dry-run', 'live'] as const).find((m) => m === process.env.IG_AUTOPOST) ?? 'dry-run';
 export const IG_MAX_LATE_HOURS = Number(process.env.IG_MAX_LATE_HOURS ?? 3);
+/** Instagram fetches the Reel from a temporary public link (Vercel Blob). The token is a secret: never logged or sent to the browser. */
+export const BLOB_READ_WRITE_TOKEN = process.env.BLOB_READ_WRITE_TOKEN ?? '';
 export const AUTOMATION_WORK_DIR = process.env.AUTOMATION_WORK_DIR ?? path.resolve(here, '../../../../automation/work');
 /** Google login as the office account (OAuth Desktop client). The secret is private: never logged or sent to the browser. */
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? '';

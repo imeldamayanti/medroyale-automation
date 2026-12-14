@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    /* who is who: tags over the two doctors (static, 2D, crisp) */
+    .qz-tag { position: absolute; top: 400px; font-family: "League Gothic"; font-size: 72px; letter-spacing: 0.06em; color: #ffffff;
+      text-shadow: 0 4px 0 rgba(10,20,80,0.45); }
+    #qz-f2 { left: 150px; }
+    #qz-reg { right: 150px; }
+    #qz-vs { position: absolute; top: 414px; left: 0; width: 1080px; text-align: center; font-family: "League Gothic"; font-size: 56px; color: #c9d4ff; }
+    /* quiz card: x 72-952, y 860-1420; every option identical in style, size and timing */
+    #qz-card { position: absolute; left: 72px; top: 860px; width: 880px; padding: 38px 44px 40px; background: #ffffff; border-radius: 30px;
+      box-shadow: 0 18px 0 rgba(10,24,110,0.35); }
+    #qz-q { font-family: "Nunito"; font-weight: 900; font-size: 54px; line-height: 1.12; color: #111a3d; margin-bottom: 26px; }
+    .qz-opt { display: flex; align-items: center; height: 84px; font-family: "Nunito"; font-weight: 800; font-size: 46px; color: #111a3d; }
+    .qz-l { flex: none; width: 62px; height: 62px; border-radius: 31px; background: #2044d8; color: #ffffff; font-weight: 900; font-size: 38px;
+      display: flex; align-items: center; justify-content: center; margin-right: 24px; }
+  </style>
+  <div data-hf-id="hf-7oxi" id="root" data-composition-id="quiz" data-width="1080" data-height="1920">
+    <div data-hf-id="hf-8yv6" class="qz-tag" id="qz-f2">F2</div>
+    <div data-hf-id="hf-ov37" id="qz-vs">VS</div>
+    <div data-hf-id="hf-4cm3" class="qz-tag" id="qz-reg">REGISTRAR</div>
+    <div data-hf-id="hf-tlyr" id="qz-card">
+      <div data-hf-id="hf-vtrc" id="qz-q">Profuse “rice-water” diarrhoea.<br data-hf-id="hf-x5px" />Organism?</div>
+      <div data-hf-id="hf-k7ck" class="qz-opt"><span data-hf-id="hf-z26u" class="qz-l">A</span>Shigella</div>
+      <div data-hf-id="hf-e6iy" class="qz-opt"><span data-hf-id="hf-zghv" class="qz-l">B</span>V. cholerae</div>
+      <div data-hf-id="hf-0qrd" class="qz-opt"><span data-hf-id="hf-zusw" class="qz-l">C</span>E. coli O157</div>
+      <div data-hf-id="hf-9aft" class="qz-opt"><span data-hf-id="hf-x2np" class="qz-l">D</span>C. difficile</div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(["#qz-f2", "#qz-reg", "#qz-vs"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2, ease: "power4.out" }, 0.25);
+      // the whole card lands at once (no option arrives before another)
+      tl.fromTo("#qz-card", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.75);
+      window.__timelines["quiz"] = tl;
+    })();
+  </script>
+</template>

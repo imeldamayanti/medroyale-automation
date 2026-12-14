@@ -1,0 +1,82 @@
+{
+ "b01": {
+  "src": "assets/vo/b01.wav",
+  "start": 0.15,
+  "dur": 3.771,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b02": {
+  "src": "assets/vo/b02.wav",
+  "start": 4.32,
+  "dur": 6.622,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b03": {
+  "src": "assets/vo/b03.wav",
+  "start": 11.34,
+  "dur": 5.68,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b04": {
+  "src": "assets/vo/b04.wav",
+  "start": 17.42,
+  "dur": 7.208,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b05": {
+  "src": "assets/vo/b05.wav",
+  "start": 25.03,
+  "dur": 3.917,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b06": {
+  "src": "assets/vo/b06.wav",
+  "start": 29.35,
+  "dur": 8.063,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b07": {
+  "src": "assets/vo/b07.wav",
+  "start": 37.81,
+  "dur": 3.375,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b08": {
+  "src": "assets/vo/b08.wav",
+  "start": 41.59,
+  "dur": 5.478,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b09": {
+  "src": "assets/vo/b09.wav",
+  "start": 47.47,
+  "dur": 7.621,
+  "take": 2,
+  "model": "eleven_v4",
+  "dummy": false
+ },
+ "b10": {
+  "src": "assets/vo/b10.wav",
+  "start": 55.49,
+  "dur": 8.406,
+  "take": 3,
+  "model": "eleven_multilingual_v2",
+  "dummy": false
+ }
+}

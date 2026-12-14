@@ -1,0 +1,118 @@
+"""Writes one sub-composition per 3D shot (compositions/sNN.html) and the root index.html from one shot table.
+Shot times come from assets/timing.json (beat start, len, cut) so they always match the VO cut.
+Overlays that are hand-written (hook, quiz, end card, captions) are mounted here too, if their file exists.
+Usage (from hf-3d/): python3 -I tools/gen_comps.py"""
+import json, os
+
+HF = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+T = json.load(open(os.path.join(HF, "assets", "timing.json")))
+TOTAL = T["total"]
+
+# beat -> (chapter title on shot a, factory a, factory b)
+BEATS = {
+    1: (None, "s01a", "s01b"),            # beat 1's title is the kicker above the hook (compositions/hook.html)
+    2: ("500 DEAD", "s02a", "s02b"),
+    3: ("BAD AIR?", "s03a", "s03b"),
+    4: ("THE MAP", "s04a", "s04b"),
+    5: ("ONE PUMP", "s05a", "s05b"),
+    6: ("THE BREWERY", "s06a", "s06b"),
+    7: ("NO HANDLE", "s07a", "s07b"),
+    8: ("PATIENT ZERO", "s08a", "s08b"),
+    9: ("FLORENCE, 1854", "s09a", "s09b"),
+    10: ("YOUR TURN", "s10", None),
+}
+
+shots = []
+for n, (title, fa, fb) in BEATS.items():
+    b = T[f"b{n:02d}"]
+    s, ln, cut = b["start"], b["len"], b["cut"]
+    if fb:
+        shots.append((fa, s, round(cut, 3), title))
+        shots.append((fb, round(s + cut, 3), round(ln - cut, 3), None))
+    else:
+        shots.append((fa, s, ln, title))
+
+TPL = """<template>
+  <style>
+    #root {{ position: absolute; inset: 0; overflow: hidden; background: #1f3438; }}
+    #{id}-cv {{ position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }}
+    #{id}-chap {{ position: absolute; left: 72px; top: 214px; font-family: "League Gothic"; font-size: 150px; line-height: 0.9;
+      letter-spacing: 0.04em; color: #f4e7c9; text-shadow: 0 4px 0 rgba(0,0,0,0.28), 0 0 40px rgba(0,0,0,0.35); }}
+  </style>
+  <div id="root" data-composition-id="{id}" data-width="1080" data-height="1920">
+    <canvas id="{id}-cv" width="1080" height="1920" data-layout-allow-overflow></canvas>{chap}
+  </div>
+  <script>
+    (() => {{
+      const tl = gsap.timeline({{ paused: true }});
+      const f = window.Pump3D && window.Pump3D.shots["{id}"];
+      if (f) window.Pump3D.mount(document.getElementById("{id}-cv"), f);{chapTween}
+      window.__timelines["{id}"] = tl;
+    }})();
+  </script>
+</template>
+"""
+
+hosts = []
+for sid, start, dur, title in shots:
+    chap = f'\n    <div id="{sid}-chap">{title}</div>' if title else ""
+    tween = (f'\n      // chapter title lands in 6 frames with the cut, then holds still\n'
+             f'      tl.fromTo("#{sid}-chap", {{ y: 26, opacity: 0 }}, {{ y: 0, opacity: 1, duration: 0.2, ease: "power4.out" }}, 0.03);') if title else ""
+    open(os.path.join(HF, "compositions", f"{sid}.html"), "w").write(TPL.format(id=sid, chap=chap, chapTween=tween))
+    hosts.append(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{start}" '
+                 f'data-duration="{dur}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>')
+
+# hand-written overlays: (file, start, dur, track, kind)
+ec = T["endcard"]
+OVER = [
+    ("hook", 0.0, 3.5, 3, "graphics"),
+    ("quiz", 55.34, 7.21, 4, "graphics"),
+    ("endcard", ec["start"], ec["len"], 2, "graphics"),
+    ("captions", 0.0, TOTAL, 5, "captions"),
+]
+n_over = 0
+for name, start, dur, track, kind in OVER:
+    if os.path.exists(os.path.join(HF, "compositions", f"{name}.html")):
+        n_over += 1
+        hosts.append(f'      <div id="{name}" data-composition-id="{name}" data-composition-src="compositions/{name}.html" data-start="{start}" '
+                     f'data-duration="{dur}" data-track-index="{track}" data-track-kind="{kind}" data-width="1080" data-height="1920"></div>')
+
+audio = []
+if os.path.exists(os.path.join(HF, "assets", "audio", "mix.wav")):
+    audio.append(f'      <audio id="mix" class="clip" src="assets/audio/mix.wav" data-start="0" data-duration="{TOTAL}" data-track-index="10" data-volume="1"></audio>')
+else:
+    vo = json.load(open(os.path.join(HF, "assets", "vo", "vo.json")))
+    for k, v in sorted(vo.items()):
+        audio.append(f'      <audio id="vo-{k}" class="clip" src="assets/vo/{k}.wav" data-start="{v["start"]}" data-duration="{v["dur"]}" data-track-index="10" data-volume="1"></audio>')
+
+INDEX = f"""<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/js/gsap.min.js"></script>
+    <script src="assets/js/pump3d.js"></script>
+    <style>
+      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+      html, body {{ margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #1f3438; }}
+      #root {{ position: relative; width: 1080px; height: 1920px; }}
+    </style>
+  </head>
+  <body>
+    <!-- The Pump (London, 1854), 3D cartoon cut, look A Gaslight Clay. Generated by tools/gen_comps.py from assets/timing.json:
+         edit the shot table there, not this file. Shots: src/shots/*.js (bundled to assets/js/pump3d.js). -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1080" data-height="1920">
+{chr(10).join(hosts)}
+{chr(10).join(audio)}
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {{}};
+      window.__timelines["main"] = gsap.timeline({{ paused: true }});
+    </script>
+  </body>
+</html>
+"""
+open(os.path.join(HF, "index.html"), "w").write(INDEX)
+print(len(shots), "shots,", n_over, "overlays,", len(audio), "audio clips")
+for sid, start, dur, title in shots:
+    print(f"  {sid:5s} {start:6.2f} +{dur:5.2f}  key {start + dur * 0.75:6.2f}  {title or ''}")

@@ -1,0 +1,74 @@
+[
+  {
+    "text": "Soho",
+    "start": 0.15,
+    "end": 0.63,
+    "id": "w0"
+  },
+  {
+    "text": "1854,",
+    "start": 0.63,
+    "end": 2.69,
+    "id": "w1"
+  },
+  {
+    "text": "cholera",
+    "start": 2.75,
+    "end": 3.05,
+    "id": "w2"
+  },
+  {
+    "text": "kills",
+    "start": 3.18,
+    "end": 3.44,
+    "id": "w3"
+  },
+  {
+    "text": "more",
+    "start": 3.44,
+    "end": 3.69,
+    "id": "w4"
+  },
+  {
+    "text": "than",
+    "start": 3.69,
+    "end": 3.74,
+    "id": "w5"
+  },
+  {
+    "text": "500",
+    "start": 3.95,
+    "end": 4.52,
+    "id": "w6"
+  },
+  {
+    "text": "people",
+    "start": 4.62,
+    "end": 5,
+    "id": "w7"
+  },
+  {
+    "text": "in",
+    "start": 5,
+    "end": 5.18,
+    "id": "w8"
+  },
+  {
+    "text": "just",
+    "start": 5.18,
+    "end": 5.41,
+    "id": "w9"
+  },
+  {
+    "text": "10",
+    "start": 5.59,
+    "end": 6.1,
+    "id": "w10"
+  },
+  {
+    "text": "days.",
+    "start": 6.1,
+    "end": 6.48,
+    "id": "w11"
+  }
+]

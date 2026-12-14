@@ -1,0 +1,110 @@
+[
+  {
+    "text": "That",
+    "start": 0.02,
+    "end": 0.21,
+    "id": "w0"
+  },
+  {
+    "text": "same",
+    "start": 0.35,
+    "end": 0.66,
+    "id": "w1"
+  },
+  {
+    "text": "year,",
+    "start": 0.66,
+    "end": 1.15,
+    "id": "w2"
+  },
+  {
+    "text": "in",
+    "start": 1.15,
+    "end": 1.26,
+    "id": "w3"
+  },
+  {
+    "text": "Florence,",
+    "start": 1.39,
+    "end": 2.15,
+    "id": "w4"
+  },
+  {
+    "text": "Filippo",
+    "start": 2.25,
+    "end": 2.71,
+    "id": "w5"
+  },
+  {
+    "text": "Pacini",
+    "start": 2.71,
+    "end": 3.19,
+    "id": "w6"
+  },
+  {
+    "text": "saw",
+    "start": 3.32,
+    "end": 3.44,
+    "id": "w7"
+  },
+  {
+    "text": "the",
+    "start": 3.44,
+    "end": 3.63,
+    "id": "w8"
+  },
+  {
+    "text": "bacterium",
+    "start": 3.63,
+    "end": 4.21,
+    "id": "w9"
+  },
+  {
+    "text": "under",
+    "start": 4.26,
+    "end": 4.71,
+    "id": "w10"
+  },
+  {
+    "text": "a",
+    "start": 4.71,
+    "end": 4.75,
+    "id": "w11"
+  },
+  {
+    "text": "microscope.",
+    "start": 4.81,
+    "end": 5.88,
+    "id": "w12"
+  },
+  {
+    "text": "Nobody",
+    "start": 5.91,
+    "end": 6.26,
+    "id": "w13"
+  },
+  {
+    "text": "listened",
+    "start": 6.26,
+    "end": 6.76,
+    "id": "w14"
+  },
+  {
+    "text": "to",
+    "start": 6.76,
+    "end": 6.86,
+    "id": "w15"
+  },
+  {
+    "text": "him,",
+    "start": 6.95,
+    "end": 7.14,
+    "id": "w16"
+  },
+  {
+    "text": "either.",
+    "start": 7.27,
+    "end": 7.6,
+    "id": "w17"
+  }
+]

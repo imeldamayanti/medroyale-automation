@@ -101,6 +101,59 @@ describe('createIgPublisher', () => {
     expect(graph.calls.some((c) => c.url.endsWith('/ig-user/media_publish'))).toBe(true);
   });
 
+  describe('with a host for the video (video_url)', () => {
+    const fakeHost = (over: { uploadFails?: boolean; removeFails?: boolean } = {}) => {
+      const removed: string[] = [];
+      const uploaded: string[] = [];
+      const host = {
+        upload: vi.fn(async (_file: { path: string; size: number }, name: string) => {
+          if (over.uploadFails) throw new Error('blob store is down');
+          uploaded.push(name);
+          return { url: 'https://store.public.blob.example/reels/t-1-abc.mp4', remove: async () => { if (over.removeFails) throw new Error('delete failed'); removed.push('https://store.public.blob.example/reels/t-1-abc.mp4'); } };
+        }),
+      };
+      return { host, removed, uploaded };
+    };
+
+    it('gives Instagram a video_url instead of the resumable upload, publishes, and takes the link down', async () => {
+      const store = memoryStore(video({ trialStrategy: 'SS_PERFORMANCE' }));
+      const graph = fakeGraph();
+      const { host, removed, uploaded } = fakeHost();
+      const out = await make(store, graph, 'live', { host }).tick();
+      expect(out).toMatchObject([{ videoId: 't-1', action: 'posted' }]);
+      expect(uploaded).toEqual(['t-1']);
+      const form = new URLSearchParams(graph.calls.find((c) => c.url.endsWith('/ig-user/media'))!.body);
+      expect(form.get('video_url')).toBe('https://store.public.blob.example/reels/t-1-abc.mp4');
+      expect(form.get('upload_type')).toBeNull();
+      expect(form.get('media_type')).toBe('REELS');
+      expect(JSON.parse(form.get('trial_params')!)).toEqual({ graduation_strategy: 'SS_PERFORMANCE' });
+      expect(graph.calls.some((c) => c.url.startsWith('https://rupload.example/'))).toBe(false);
+      expect(store.all()[0]).toMatchObject({ status: 'posted', igMediaId: 'media-9' });
+      expect(removed).toEqual(['https://store.public.blob.example/reels/t-1-abc.mp4']);
+    });
+
+    it('takes the link down when Instagram cannot process the video, and puts the video back to ready', async () => {
+      const store = memoryStore(video());
+      const { host, removed } = fakeHost();
+      const out = await make(store, fakeGraph({ containerStatus: 'ERROR' }), 'live', { host }).tick();
+      expect(out).toMatchObject([{ action: 'failed' }]);
+      expect(store.all()[0]).toMatchObject({ status: 'ready' });
+      expect(removed).toHaveLength(1);
+    });
+
+    it('does not post when the link cannot be made, and a link that cannot be removed does not undo a post', async () => {
+      const store = memoryStore(video());
+      const graph = fakeGraph();
+      const down = await make(store, graph, 'live', { host: fakeHost({ uploadFails: true }).host }).tick();
+      expect(down).toMatchObject([{ action: 'failed', detail: 'blob store is down' }]);
+      expect(store.all()[0]).toMatchObject({ status: 'ready', error: 'blob store is down' });
+      expect(graph.calls.some((c) => c.url.endsWith('/ig-user/media'))).toBe(false);
+
+      const ok = await make(memoryStore(video()), fakeGraph(), 'live', { host: fakeHost({ removeFails: true }).host }).tick();
+      expect(ok).toMatchObject([{ action: 'posted' }]);
+    });
+  });
+
   it('marks the video as posting while it is on its way, so a second pass cannot post it twice', async () => {
     const store = memoryStore(video());
     const seen: string[] = [];

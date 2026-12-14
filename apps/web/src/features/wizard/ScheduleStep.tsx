@@ -1,4 +1,4 @@
-import { findHookConflict, hookWordCount, MAX_HOOK_WORDS, TRIAL_HOOK_BOX } from '@mr/contracts';
+import { findHookConflict, hookWordCount, MAX_HOOK_WORDS, TRIAL_HOOK_BOX, trialEdl } from '@mr/contracts';
 import { useEffect, useState } from 'react';
 import { useData } from '../../data/DataProvider';
 import { Banner, Button, Card, CardHeader, Icon, Segmented, StatusChip } from '../../components/ui';
@@ -125,10 +125,11 @@ export function ScheduleStep({ video, readOnly, onDone }: StepProps) {
               <input id="trial-hook" className="field" value={hookText} onChange={(e) => setHookText(e.target.value)} placeholder="Type a hook…" aria-invalid={!!hookProblem || undefined} />
             </div>
             {hookProblem && <Banner tone="warn" role="alert">{hookProblem}</Banner>}
-            <p className="small muted">Covers the title already in the video. The small picture is only a guide: press Render again below after a change, and the real reel plays there.</p>
+            <p className="small muted">Covers the title already in the video. The small picture shows the reel as it will be rendered: press Render again below after a change, and the real reel plays there.</p>
             <div className="row g8" style={{ alignItems: 'flex-start' }}>
-              <div aria-hidden style={{ position: 'relative', width: 108, aspectRatio: '9 / 16', flex: 'none', borderRadius: 8, overflow: 'hidden', background: video.poster ? `center / cover url(${video.poster})` : 'var(--n200, #ddd)' }}>
-                <div style={{ position: 'absolute', top: `${hookTop}%`, height: `${hookHeight}%`, left: '7.5%', right: '6.5%', borderRadius: 4, background: '#64D2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 3, boxSizing: 'border-box', fontSize: hookSize * 1.08, fontWeight: 800, lineHeight: 1.15, textAlign: 'center', color: '#111', overflow: 'hidden' }}>{hookText}</div>
+              {/* The same edit and the same Overlay the engine renders: colour by plan slot, size and box from the sliders. */}
+              <div data-testid="trial-hook-preview" aria-hidden style={{ flex: 'none' }}>
+                <PhonePreview poster={video.poster} edl={trialEdl(video.durationS ?? 1, hookText, video.trial!.rank, { top: hookTop, height: hookHeight, size: hookSize })} styleId={video.styleId} time={0} width={132} />
               </div>
               <div className="stack" style={{ gap: 10, flex: 1 }}>
                 <div className="field-wrap">

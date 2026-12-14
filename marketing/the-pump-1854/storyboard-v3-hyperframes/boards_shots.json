@@ -1,0 +1,162 @@
+[
+ {
+  "beat": 1,
+  "key": "1a",
+  "start": 0.0,
+  "dur": 3,
+  "move": "push_in",
+  "size": "WIDE"
+ },
+ {
+  "beat": 1,
+  "key": "1b",
+  "start": 3.0,
+  "dur": 3,
+  "move": "pan",
+  "size": "CLOSE"
+ },
+ {
+  "beat": 2,
+  "key": "2a",
+  "start": 6.0,
+  "dur": 3.5,
+  "move": "pan",
+  "size": "EST_WIDE"
+ },
+ {
+  "beat": 2,
+  "key": "2b",
+  "start": 9.5,
+  "dur": 3.5,
+  "move": "parallax",
+  "size": "DETAIL"
+ },
+ {
+  "beat": 3,
+  "key": "3a",
+  "start": 13.0,
+  "dur": 3.5,
+  "move": "tilt",
+  "size": "WIDE"
+ },
+ {
+  "beat": 3,
+  "key": "3b",
+  "start": 16.5,
+  "dur": 3.5,
+  "move": "push_in",
+  "size": "CLOSE"
+ },
+ {
+  "beat": 4,
+  "key": "4a",
+  "start": 20.0,
+  "dur": 4,
+  "move": "parallax",
+  "size": "MEDIUM"
+ },
+ {
+  "beat": 4,
+  "key": "4b",
+  "start": 24.0,
+  "dur": 4,
+  "move": "pan",
+  "size": "DETAIL"
+ },
+ {
+  "beat": 5,
+  "key": "5a",
+  "start": 28.0,
+  "dur": 3,
+  "move": "push_in",
+  "size": "EST_WIDE"
+ },
+ {
+  "beat": 5,
+  "key": "5b",
+  "start": 31.0,
+  "dur": 3,
+  "move": "element",
+  "size": "CLOSE"
+ },
+ {
+  "beat": 6,
+  "key": "6a",
+  "start": 34.0,
+  "dur": 4,
+  "move": "pan",
+  "size": "WIDE"
+ },
+ {
+  "beat": 6,
+  "key": "6b",
+  "start": 38.0,
+  "dur": 4,
+  "move": "parallax",
+  "size": "CLOSE"
+ },
+ {
+  "beat": 7,
+  "key": "7a",
+  "start": 42.0,
+  "dur": 3,
+  "move": "element",
+  "size": "MEDIUM"
+ },
+ {
+  "beat": 7,
+  "key": "7b",
+  "start": 45.0,
+  "dur": 3,
+  "move": "push_in",
+  "size": "DETAIL"
+ },
+ {
+  "beat": 8,
+  "key": "8a",
+  "start": 48.0,
+  "dur": 3.5,
+  "move": "tilt",
+  "size": "WIDE"
+ },
+ {
+  "beat": 8,
+  "key": "8b",
+  "start": 51.5,
+  "dur": 3.5,
+  "move": "parallax",
+  "size": "CLOSE"
+ },
+ {
+  "beat": 9,
+  "key": "9a",
+  "start": 55.0,
+  "dur": 4,
+  "move": "pan",
+  "size": "MEDIUM"
+ },
+ {
+  "beat": 9,
+  "key": "9b",
+  "start": 59.0,
+  "dur": 4,
+  "move": "pull_out",
+  "size": "WIDE"
+ },
+ {
+  "beat": 10,
+  "key": "10a",
+  "start": 63.0,
+  "dur": 6.5,
+  "move": "static",
+  "size": "MEDIUM"
+ },
+ {
+  "beat": 10,
+  "key": "10b",
+  "start": 69.5,
+  "dur": 1.5,
+  "move": "static",
+  "size": "END"
+ }
+]

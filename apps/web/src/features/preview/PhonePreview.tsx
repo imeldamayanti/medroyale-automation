@@ -78,6 +78,9 @@ export function PhonePreview({ src, poster, edl, styleId, hookColorIndex, time, 
           }}
           style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#000' }}
         />
+      ) : poster ? (
+        // No file to play (e.g. a trial reel that lives on Instagram): its picture is the frame, the overlay is drawn on it.
+        <img data-testid="preview-poster" src={poster} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
       ) : (
         <div data-testid="preview-placeholder" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#8a8178', fontSize: 12, textAlign: 'center', padding: 20 }}>
           No sample video yet

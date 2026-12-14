@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #1a1a1a; }
+    #lb-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* chapter title: League Gothic 150 px, +4% tracking, left at x 72, cap top ~y 230 */
+    #lb-chap { position: absolute; left: 72px; top: 214px; font-family: "League Gothic"; font-size: 150px; line-height: 0.9;
+      letter-spacing: 0.04em; color: #f4e7c9; text-shadow: 0 4px 0 rgba(0,0,0,0.28), 0 0 40px rgba(0,0,0,0.35); }
+    /* subtitle: Nunito 800 50 px, two balanced lines, box bottom at y 1560 */
+    #lb-sub { position: absolute; left: 90px; width: 840px; bottom: 360px; text-align: center; font-family: "Nunito"; font-weight: 800;
+      font-size: 50px; line-height: 1.18; color: #fff8ea; text-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 0 26px rgba(0,0,0,0.55); }
+  </style>
+  <div data-hf-id="hf-gul7" id="root" data-composition-id="look-b" data-width="1080" data-height="1920">
+    <canvas data-hf-id="hf-bi7h" id="lb-cv" width="1080" height="1920" data-layout-allow-overflow></canvas>
+    <div data-hf-id="hf-rkbs" id="lb-chap">ONE PUMP</div>
+    <div data-hf-id="hf-6rza" id="lb-sub">The deaths cluster around<br data-hf-id="hf-x5px" />one water pump.</div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      window.Pump3D.mount(document.getElementById("lb-cv"), window.Pump3D.shots.s05a, { look: "B" });
+      window.__timelines["look-b"] = tl;
+    })();
+  </script>
+</template>
