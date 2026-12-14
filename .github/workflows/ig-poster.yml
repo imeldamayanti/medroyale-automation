@@ -1,19 +1,21 @@
-# The Instagram poster, on a schedule, so videos go out at their post time without the Mac being on.
+# The Instagram poster, so videos go out at their post time without the Mac being on.
 # One pass (apps/engine/src/posterRun.ts): reads the videos the Mac saved on Drive, posts every armed ("Auto-post this week"),
 # approved, ready video whose time has come, and writes the result to Drive (_posted). The Mac copies the results back.
 #
-# GitHub only runs scheduled workflows from the default branch, so this file has to be on main.
+# What starts it: Upstash QStash, at each armed video's post time (apps/engine/src/wakeups.ts books one call per post time
+# on GitHub's workflow_dispatch). No cron checking every few minutes. The daily schedule below is only a backup.
+# GitHub only runs workflows (dispatch and schedule) from the default branch's copy of this file, so it has to be on main.
 # Secrets (Settings > Secrets and variables > Actions): IG_ACCESS_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 # GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_URL. Variable IG_AUTOPOST: dry-run (default) or live. See docs/HANDOVER.md.
 name: Instagram poster
 
 on:
-  schedule:
-    # Posts go out between 01:00 and 03:00 WITA = 17:00 to 19:00 UTC (18:00 UK is 17:00 UTC in summer, 18:00 UTC in winter).
-    # Every 5 minutes from 17:00 to 19:55 UTC: 36 runs a day, ~1,100 minutes a month, inside the 2,000 free minutes of a private
-    # repo. GitHub may start a run a few minutes late. If posts ever move outside this window, change the hours here.
-    - cron: '*/5 17-19 * * *'
+  # QStash calls this at each post time (and anyone can run it by hand: Actions > Instagram poster > Run workflow).
   workflow_dispatch:
+  schedule:
+    # Backup, once a day, in case a wake-up was missed: 19:30 UTC = 03:30 WITA, after the 01:00-03:00 WITA posts.
+    # A video more than IG_MAX_LATE_HOURS (3) past its time is never posted, so this catches posts from 16:30 UTC on.
+    - cron: '30 19 * * *'
 
 # One pass at a time: two overlapping passes must never post the same video twice.
 concurrency:

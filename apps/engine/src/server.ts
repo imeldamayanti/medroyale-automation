@@ -12,8 +12,9 @@ import { createNotion, loadPlanData, PlanRowsSchema } from './notion';
 import { createGoogle } from './google';
 import { armWeek } from './autoPost';
 import { pullPosted } from './drivePostStore';
-import { IG_AUTOPOST, IG_MAX_LATE_HOURS } from './config';
+import { GH_DISPATCH_TOKEN, IG_AUTOPOST, IG_MAX_LATE_HOURS, POSTER_REF, POSTER_REPO, POSTER_WORKFLOW, QSTASH_TOKEN, QSTASH_URL } from './config';
 import { createIgPublisher } from './igPublish';
+import { createQStash, createWaker, dispatchTarget } from './wakeups';
 import { createIgSync } from './igSync';
 import { HookRewriteSchema, rewriteHooks } from './hookWriter';
 import { createGoogleApi } from './googleApi';
@@ -130,6 +131,18 @@ const igPublisher = IG_ACCESS_TOKEN
       },
     })
   : null;
+/** Wake-ups: QStash runs the cloud poster at each armed video's post time (no cron checking every few minutes). */
+const waker =
+  QSTASH_TOKEN && GH_DISPATCH_TOKEN
+    ? createWaker({
+        file: path.join(DATA_DIR, 'qstash-wakeups.json'),
+        qstash: createQStash({ token: QSTASH_TOKEN, baseUrl: QSTASH_URL }),
+        target: dispatchTarget({ repo: POSTER_REPO, workflow: POSTER_WORKFLOW, ref: POSTER_REF, token: GH_DISPATCH_TOKEN }),
+        maxLateMs: IG_MAX_LATE_HOURS * 3600_000,
+        videos: async () => (await store.list()).map((s) => s.video),
+        log: (m) => console.log([QSTASH_TOKEN, GH_DISPATCH_TOKEN].reduce((t, s) => t.split(s).join('[token]'), m)),
+      })
+    : null;
 const NO_IG_SYNC = 'Refresh needs IG_ACCESS_TOKEN and NOTION_TOKEN in web-editor/.env. Add them and restart the engine.';
 const NOT_CONNECTED = 'Notion is not connected. Put NOTION_TOKEN in web-editor/.env and restart the engine.';
 
@@ -240,7 +253,7 @@ const server = http.createServer(async (req, res) => {
         .sort((a, b) => a.postAtUk.localeCompare(b.postAtUk))
         .map((v) => ({ videoId: v.videoId, hook: v.hookText, postAtUk: v.postAtUk, status: v.status }));
       // canArm: the button works whenever there is an Instagram token, even when this Mac's own poster is off (the cloud poster posts).
-      return json(res, 200, { ...(igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' }), armed, canArm: Boolean(igPublisher) });
+      return json(res, 200, { ...(igPublisher ? igPublisher.status() : { mode: 'off', lastTickAt: null, decisions: [], note: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env.' }), armed, canArm: Boolean(igPublisher), wakeups: waker ? waker.status() : null });
     }
 
     // POST /api/instagram/arm { on } → "Upload otomatis": arm (or disarm) this UK week's approved videos; each is then posted at its post time.
@@ -248,6 +261,8 @@ const server = http.createServer(async (req, res) => {
       if (!igPublisher) return json(res, 503, { error: 'Auto-post needs IG_ACCESS_TOKEN in web-editor/.env. Add it and restart the engine.' });
       const result = await armWeek({ store, now: new Date(), maxLateMs: IG_MAX_LATE_HOURS * 3600_000, on: (await readJson(req)).on !== false });
       void igPublisher.tick().catch(() => undefined);
+      // Book (or cancel) the cloud poster's wake-ups now, not at the next minute.
+      void waker?.sync().catch(() => undefined);
       return json(res, 200, result);
     }
 
@@ -414,6 +429,14 @@ void recoverStaleJobs().then(() =>
       const pass = () => void igPublisher.tick().catch((e: unknown) => console.log(`instagram auto-post pass failed: ${e instanceof Error ? e.message.split(IG_ACCESS_TOKEN).join('[token]') : e}`));
       pass();
       setInterval(pass, 60_000).unref();
+    }
+    if (waker) {
+      // Keeps QStash in step with the videos (re-scheduled, disarmed, posted). Reads local records only; it calls QStash
+      // just when a booking has to change.
+      console.log(`poster wake-ups: QStash → ${POSTER_REPO} ${POSTER_WORKFLOW}`);
+      const sync = () => void waker.sync().catch((e: unknown) => console.log(`poster wake-up sync failed: ${e instanceof Error ? e.message : e}`));
+      sync();
+      setInterval(sync, 60_000).unref();
     }
     if (googleStore) {
       // Copy what is already saved, then retry anything that failed every minute.

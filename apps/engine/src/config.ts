@@ -33,6 +33,18 @@ export const IG_ACCESS_TOKEN = process.env.IG_ACCESS_TOKEN ?? '';
  */
 export const IG_AUTOPOST = (['off', 'dry-run', 'live'] as const).find((m) => m === process.env.IG_AUTOPOST) ?? 'dry-run';
 export const IG_MAX_LATE_HOURS = Number(process.env.IG_MAX_LATE_HOURS ?? 3);
+/**
+ * Wake-ups for the cloud poster (wakeups.ts): one Upstash QStash call per post time runs the GitHub poster workflow at that
+ * moment, instead of a cron checking every few minutes. Both tokens are secrets: never logged or sent to the browser.
+ * QSTASH_URL is the one the Upstash console shows next to the token. GH_DISPATCH_TOKEN = fine-grained GitHub token,
+ * this repo only, permission "Actions: Read and write".
+ */
+export const QSTASH_TOKEN = process.env.QSTASH_TOKEN ?? '';
+export const QSTASH_URL = process.env.QSTASH_URL ?? 'https://qstash.upstash.io';
+export const GH_DISPATCH_TOKEN = process.env.GH_DISPATCH_TOKEN ?? '';
+export const POSTER_REPO = process.env.POSTER_REPO ?? 'imeldamayanti/medroyale-automation';
+export const POSTER_WORKFLOW = process.env.POSTER_WORKFLOW ?? 'ig-poster.yml';
+export const POSTER_REF = process.env.POSTER_REF ?? 'main';
 export const AUTOMATION_WORK_DIR = process.env.AUTOMATION_WORK_DIR ?? path.resolve(here, '../../../../automation/work');
 /** Google login as the office account (OAuth Desktop client). The secret is private: never logged or sent to the browser. */
 export const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID ?? '';

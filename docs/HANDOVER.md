@@ -149,10 +149,10 @@ Three runtimes share one contracts package. See `ARCHITECTURE.md`.
 Instagram's API cannot schedule a post (checked: no scheduling parameter in the reference or changelog; a `scheduled_publish_time` makes the post go out at once). So something must be running at the post time. The poster is that something, on GitHub Actions, so the Mac can be off.
 
 - **Arm it.** On the Board, Scheduled column, press **Auto-post this week**: every approved video of this UK Monday-Sunday week gets `autoPost: true` (a video too far past its time is skipped). Nothing posts without it. **Turn off** disarms the week.
-- **Where it runs.** `.github/workflows/ig-poster.yml` runs `pnpm --filter ./apps/engine poster` every 5 minutes from 17:00 to 19:55 UTC, which is 01:00 to 03:55 WITA, the hours posts go out (about 1,100 of the 2,000 free minutes of a private repo). GitHub can start a run a few minutes late, so a post may go out up to ~10 minutes after its time. If post times move outside 01:00-03:00 WITA, change the hours in the workflow. For exact minutes use a real server instead (same command).
+- **Where it runs.** `.github/workflows/ig-poster.yml` runs `pnpm --filter ./apps/engine poster`. It no longer checks every few minutes: Upstash QStash starts it at each post time (see "Wake-ups with QStash" below), so a post goes out about 1 minute after its time (GitHub runner start). A cron once a day at 19:30 UTC (03:30 WITA) is only a backup for a missed wake-up.
 - **How.** The poster reads the videos the Mac saved on Drive (`_data/<id>.json`, read only), downloads the exported MP4 (`finalDriveId`), posts it as a trial reel, and writes the result to Drive `_posted/<id>.json` (status, `igMediaId`, `permalink`, `error`). The Mac copies `_posted` back onto its records every minute (`pullPosted`), so the Board shows Posted. A result in `_posted` always wins over an older copy of the video, so a post is never repeated.
 - **Setup, once.**
-  1. The workflow file must be on the default branch (`main`): GitHub ignores schedules on other branches.
+  1. The workflow file must be on the default branch (`main`): GitHub ignores schedules and dispatches on other branches.
   2. Secrets, from `web-editor/` (the values are read from `.env` and the Google login file and never printed):
      ```bash
      for k in IG_ACCESS_TOKEN GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_DRIVE_FOLDER_URL; do
@@ -164,3 +164,17 @@ Instagram's API cannot schedule a post (checked: no scheduling parameter in the 
   4. Go live: `gh variable set IG_AUTOPOST --body live`. Then set `IG_AUTOPOST=off` in the Mac's `.env` and restart the engine, so only one poster exists.
 - **Same command on the Mac:** `IG_AUTOPOST=dry-run pnpm --filter ./apps/engine poster` (uses the engine's own Google login).
 - **Watch for.** The Instagram token lasts about 60 days (renew it, then `gh secret set IG_ACCESS_TOKEN`). If the Google OAuth app is in "Testing" mode, its refresh token expires after 7 days (`invalid_grant` in the run log): publish the app or make it Internal.
+
+### Wake-ups with QStash (built 2026-11-22)
+
+Instagram cannot schedule, so instead of a cron that checks every few minutes, the engine books ONE timed call per post time with Upstash QStash (free plan: 1,000 messages a day, delays up to 7 days, which a Monday-Sunday armed week fits). At that moment QStash calls GitHub's `workflow_dispatch` for `ig-poster.yml`, and one poster pass posts everything due.
+
+- **Code.** `apps/engine/src/wakeups.ts` (tests: `wakeups.test.ts`), wired in `server.ts`. Bookings are kept in `.data/qstash-wakeups.json` (`{ "<post time, ISO UTC>": "<QStash message id>" }`). Two videos in the same slot share one wake-up.
+- **When it syncs.** Right after **Auto-post this week** / **Turn off**, and every minute while the engine runs (local records only; it calls QStash only when a booking must change): armed → booked, re-scheduled → old one cancelled + new one booked, disarmed/posted → cancelled. An armed video already past its time (within `IG_MAX_LATE_HOURS`) gets a wake-up at once. A wake-up that fires for nothing is harmless: the pass finds nothing due.
+- **The Mac must be on when arming or re-scheduling** (that is when bookings change). It does not need to be on at post time.
+- **Status.** `GET /api/instagram/post-status` → `wakeups: { booked: [times], lastError }` (null when not set up).
+- **Setup, once.**
+  1. Upstash account (free) → QStash → copy `QSTASH_TOKEN` and `QSTASH_URL` into `web-editor/.env`.
+  2. GitHub → Settings → Developer settings → Fine-grained tokens → repository `medroyale-automation` only, permission **Actions: Read and write**, nothing else → `GH_DISPATCH_TOKEN` in `.env`. QStash keeps this token to make the call, which is why its scope is that small. It expires: renew it and restart the engine (bookings made before keep the old token, so re-arm the week).
+  3. The workflow change must be on `main` (GitHub only dispatches the default branch's workflow).
+  4. Restart the engine. The log says `poster wake-ups: QStash → ...`; press **Auto-post this week** and check `wakeups.booked` in the status. The Upstash console (QStash → Messages/Logs) shows each booked call.
