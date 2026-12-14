@@ -6,7 +6,7 @@ This page lists everything Imelda made for MedRoyale: where it lives, what state
 
 ## Do these first (before the end of December)
 
-1. **Merge the landing video sources into the website repo.** Pull request [Medroyale/medroyale-landing-page#125](https://github.com/Medroyale/medroyale-landing-page/pull/125) adds the sources of the two animated videos on medroyale.co.uk, with a step-by-step guide. Until it is merged, nobody but Imelda can change those videos (section 1).
+1. **Get access to this repo for whoever will edit the website videos.** The sources of the two animated videos on medroyale.co.uk, with a step-by-step guide, are in [marketing/landing-videos/](marketing/landing-videos/README.md) (section 1).
 2. **Take over the accounts** in the table below.
 3. **Ask Imelda for any other finished video file you want to keep.** Rendered MP4s of the marketing videos exist only on her Mac and are not backed up anywhere (her decision).
 
@@ -14,8 +14,8 @@ This page lists everything Imelda made for MedRoyale: where it lives, what state
 
 | Account | What it is used for | Whose name today | What to do |
 | --- | --- | --- | --- |
-| GitHub `Medroyale/medroyale-landing-page` | The website medroyale.co.uk and, after #125, the sources of its animated videos | Office organisation | Nothing to move. Imelda only has access as a maintainer; remove her when she leaves. |
-| GitHub repo `imeldamayanti/medroyale-automation` (private) | Sources of all the marketing videos (folder `marketing/`, versions as git tags) | Imelda (personal) | **Stays on Imelda's GitHub for now** (her decision). Ask her for access, or for a transfer to the `Medroyale` GitHub organisation later. |
+| GitHub `Medroyale/medroyale-landing-page` | The website medroyale.co.uk (code and the finished video files) | Office organisation | Nothing to move. Imelda only has access as a maintainer; remove her when she leaves. |
+| GitHub repo `imeldamayanti/medroyale-automation` (private) | Sources of the website's animated videos (`marketing/landing-videos/`) and of all the marketing videos (`marketing/`, versions as git tags) | Imelda (personal) | **Stays on Imelda's GitHub for now** (her decision). Ask her for access, or for a transfer to the `Medroyale` GitHub organisation later. |
 | Vercel "Imelda's projects" | Test copies of the website: `medroyale-landing-page`, `medroyale-landing-page-preview`, `medroyale-landing-hero-testing`, plus `medroyale-web-editor-demo` | Imelda | The live website is **not** here: it runs on the office Vercel account. Nothing needs to move; these can be deleted. |
 | ElevenLabs | The voiceover in the marketing videos (voice "Verity") | Imelda | Use an office account and key for new voiceovers. |
 | Notion (Imelda's own workspace) | "MedRoyale PRD" (a copy, because Imelda is only a guest in the office workspace) and the page "[Claude] Content ideas with Imelda" with the tables `Assignments (1)` and `IG Sources` used for the weekly trial reel plan | Imelda | Export or duplicate these pages into the office workspace before she leaves. |
@@ -28,7 +28,7 @@ Imelda made the two animated videos on medroyale.co.uk:
 - **The home hero card:** the app walkthrough in the blue card at the top of the home page, 56.8 s with music. It is the only home hero since card A won the A/B/C test (3 Dec 2026).
 - **The /download-app phone:** a 3D phone showing find a match → swipe to answer → filter the leaderboard, a 12 s silent loop.
 
-**Everything needed to change them is in pull request [#125](https://github.com/Medroyale/medroyale-landing-page/pull/125)**, folder `dev/hero-video-source/` in the website repo. It holds:
+**Everything needed to change them is in this repo, folder [marketing/landing-videos/](marketing/landing-videos/README.md).** The website repo only holds the finished files. The folder holds:
 
 - the HyperFrames projects (HTML that renders to video);
 - the app screens, fonts, music and the raw screen recording;
@@ -37,7 +37,7 @@ Imelda made the two animated videos on medroyale.co.uk:
 
 Anyone comfortable with a terminal can follow it. A developer on the website team is the natural owner.
 
-Unfinished hero work is saved on branches in the website repo. None of it is merged or reviewed, and the README lists what each branch holds:
+Unfinished hero work is saved on branches in the website repo `Medroyale/medroyale-landing-page`. None of it is merged or reviewed, and the README lists what each branch holds:
 
 - `wip/handover-hero-card-2k`
 - `wip/handover-hero-web`
