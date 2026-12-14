@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Hanken"; src: url("assets/fonts/hanken-800.woff2") format("woff2"); font-weight: 800; }
+      @font-face { font-family: "JBMono"; src: url("assets/fonts/mono-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-500.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/inter-600.woff2") format("woff2"); font-weight: 600; }
+
+      :root { --bg: #343cc6; --primary-hi: #bcd2ff; --green: #16a34a; --ink: #f5f6fb; --muted: #a3a9c9; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+      #root { width: 100%; height: 100%; position: relative; overflow: hidden; font-family: "Hanken", sans-serif; color: var(--ink); }
+
+      /* background */
+      #bg { display: none; position: absolute; inset: 0; background: transparent; }
+      #bg-glow { display: none; position: absolute; left: -260px; top: 520px; width: 1600px; height: 1600px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(43,59,205,.55) 0%, rgba(43,59,205,.18) 38%, rgba(11,13,22,0) 68%); }
+      #bg-glow2 { display: none; position: absolute; left: 520px; top: -380px; width: 1000px; height: 1000px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,108,255,.28) 0%, rgba(11,13,22,0) 65%); }
+      #bg-grid { display: none; position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+        background-size: 72px 72px; background-position: center center;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 80%); }
+
+      /* phone */
+      #stage { position: absolute; inset: 0; perspective: 2200px; --sh: 620px; --so: 0;
+        -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,calc(1 - .97 * var(--so))) 0, rgba(0,0,0,calc(1 - .9 * var(--so))) calc(var(--sh) * .58), #000 var(--sh));
+        mask-image: linear-gradient(180deg, rgba(0,0,0,calc(1 - .97 * var(--so))) 0, rgba(0,0,0,calc(1 - .9 * var(--so))) calc(var(--sh) * .58), #000 var(--sh)); }
+      #phone { position: absolute; left: 236px; top: 500px; width: 607px; height: 1291px; border-radius: 86px;
+        background: linear-gradient(160deg, #3a3f55 0%, #1a1d29 30%, #11131c 70%, #2c3142 100%); padding: 12px;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.07) inset;
+        transform-origin: 50% 50%; }
+      #screen-mask { position: relative; width: 583px; height: 1267px; border-radius: 74px; overflow: hidden; background: #fff; }
+      #screen { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform: scale(1.4502); transform-origin: 0 0; }
+      #glare { position: absolute; inset: 0; border-radius: 74px; background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.05) 100%); }
+      .scr { position: absolute; left: 0; top: 0; width: 402px; height: 874px; overflow: hidden; background: #ffffff; }
+      .scr > img.full { position: absolute; left: 0; top: 0; width: 402px; }
+      .swap { position: absolute; left: 0; top: 0; width: 402px; opacity: 0; }
+      #tick-ring { position: absolute; left: 161px; top: 316px; width: 80px; height: 34px; border-radius: 17px; border: 2px solid var(--primary-hi); opacity: 0; }
+      #opt-cover { position: absolute; left: 13px; top: 394.5px; width: 376px; height: 56px; background: #ffffff; opacity: 0; }
+      #plus20 { position: absolute; left: 150px; top: 88px; font-weight: 800; font-size: 20px; color: var(--green); opacity: 0; }
+      #hist-list { position: absolute; left: 16px; top: 142px; width: 371px; height: 568px; overflow: hidden; }
+      #hist-list img { position: absolute; left: 0; width: 371px; opacity: 0; }
+
+      .sb-bat { position: absolute; left: 344px; top: 26px; width: 25px; height: 13px; border: 1.2px solid rgba(17,17,17,.4); border-radius: 4px; }
+      .sb-bat::before { content: ""; position: absolute; left: 1.5px; top: 1.5px; right: 1.5px; bottom: 1.5px; background: #111; border-radius: 2px; }
+      .sb-bat::after { content: ""; position: absolute; right: -3.5px; top: 4px; width: 1.5px; height: 4px; background: rgba(17,17,17,.4); border-radius: 0 1px 1px 0; }
+      .sb-time { opacity: 0; position: absolute; left: 16px; top: 21px; width: 108px; text-align: center; font: 600 17px/22px "Inter", sans-serif; color: #111; letter-spacing: -0.02em; }
+      /* touch */
+      #touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #touch-dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(15,18,34,.55); box-shadow: 0 4px 14px rgba(15,18,34,.25), 0 0 0 3px rgba(255,255,255,.9); }
+      .ripple { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(43,59,205,.8); opacity: 0; }
+
+      /* breakout layer — elements lifted out of the phone (stage px) */
+      #pop { position: absolute; inset: 0; pointer-events: none; }
+      #bo-opt { position: absolute; left: 0; top: 0; width: 371px; height: 51px; transform-origin: 0 0; opacity: 0; }
+      #bo-opt .card { position: absolute; left: 0; top: 0; width: 371px; height: 51px; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+      #bo-opt .crop { position: absolute; left: 0; top: 0; width: 371px; height: 51px; background-repeat: no-repeat; }
+      #bo-neutral { background-image: url("assets/figma-light/qA.png"); background-size: 402px auto; background-position: -15.5px -396.5px; }
+      #bo-green { clip-path: inset(0 100% 0 0); }
+      #bo-green .g { position: absolute; inset: 0; background: #fff; }
+      #bo-green .t { position: absolute; inset: 0; background: url("assets/figma-light/qB.png") no-repeat -15.5px -396.5px / 402px auto; }
+      #bo-check { position: absolute; right: 12px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff;
+        font: 800 16px/24px "Inter", sans-serif; text-align: center; opacity: 0; }
+      #bo-hint { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: rgba(255,255,255,.94); padding: 4px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(15,18,34,.18); text-align: center; font: 600 15px/22px "Inter", sans-serif; color: var(--green); white-space: nowrap; opacity: 0; letter-spacing: .08em; text-transform: uppercase; }
+      #bo-touch { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+      #bo-touch .dot { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 6px 20px rgba(0,0,0,.5), 0 0 0 5px rgba(43,59,205,.55); }
+      #bo-trail { position: absolute; left: 0; top: -3px; height: 6px; width: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7)); }
+      #bo-win { position: absolute; left: 0; top: 0; width: 370px; transform-origin: 0 0; opacity: 0; }
+      #burst { position: absolute; left: 540px; top: 560px; width: 0; height: 0; }
+      .spark { position: absolute; width: 14px; height: 14px; border-radius: 4px; left: -7px; top: -7px; opacity: 0; }
+      #bo-card { position: absolute; left: 0; top: 0; width: 371px; transform-origin: 0 0; opacity: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+
+      /* eliminate (swipe left) */
+      #bo-elim { position: absolute; left: 0; top: 0; width: 371px; height: 51px; transform-origin: 0 0; opacity: 0; }
+      #bo-elim .track { position: absolute; inset: 0; border-radius: 12px; background: #e8e8ed; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+      #bo-elim .x { position: absolute; right: 20px; top: 12px; width: 26px; height: 26px; }
+      #bo-elim .slide { position: absolute; left: 0; top: 0; width: 371px; height: 51px; border-radius: 12px; overflow: hidden;
+        background: url("assets/figma-light/qA.png") no-repeat -15.5px -338.5px / 402px auto; box-shadow: 0 2px 10px rgba(15,18,34,.12); }
+      #bo-elim .dim { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      #bo-elim .strike { position: absolute; left: 12.5px; top: 24.5px; height: 1.5px; width: 0; background: #111; border-radius: 1px; }
+      #bo-elim .undo { position: absolute; right: 12px; bottom: 6px; width: 20px; height: 20px; opacity: 0; }
+      #bo-hint2 { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: rgba(255,255,255,.94); padding: 4px 14px; border-radius: 999px; box-shadow: 0 6px 18px rgba(15,18,34,.18); text-align: center; font: 600 15px/22px "Inter", sans-serif; color: #dc2626; white-space: nowrap; opacity: 0; letter-spacing: .08em; text-transform: uppercase; }
+      #elim-cover { position: absolute; left: 13px; top: 336.5px; width: 376px; height: 56px; background: #ffffff; opacity: 0; }
+      #q-elim { position: absolute; left: 15.5px; top: 338.5px; width: 371px; height: 51px; border-radius: 12px; overflow: hidden; opacity: 0;
+        background: url("assets/figma-light/qB.png") no-repeat -15.5px -338.5px / 402px auto; }
+      #q-elim .dim { display: none; }
+      #q-elim .strike { display: none; }
+
+      /* Step 05–08 (release 6): details sheet (explanation / comments), flashcard sheet, add to review mode */
+      #flip { position: absolute; left: 16px; top: 496px; width: 181px; height: 48px; border-radius: 12px; opacity: 0;
+        background: url("assets/figma-light/hist-rm2.png") no-repeat -16px -496px / 402px 874px; }
+      #dim { position: absolute; left: 0; top: 0; width: 402px; height: 768px; background: #000; opacity: 0; }
+      #dimd { position: absolute; left: 0; top: 0; width: 402px; height: 768px; background: #000; opacity: 0; }
+      #sheetwrap, #sheetwrap2 { position: absolute; left: 0; top: 0; width: 402px; height: 768px; overflow: hidden; pointer-events: none; }
+      #sheet-d { position: absolute; left: 0; top: 158px; width: 402px; height: 610px; }
+      #sheet-d .sl { position: absolute; left: 0; top: 0; width: 402px; height: 610px; border-radius: 14px 14px 0 0; background-repeat: no-repeat; background-size: 402px 874px; background-position: 0 -158px; }
+      #sl-e { background-image: url("assets/figma-light/expl-open.png"); }
+      #sl-c { background-image: url("assets/figma-light/comm-open.png"); opacity: 0; }
+      #sheet-h { position: absolute; left: 0; top: 300px; width: 402px; height: 468px; border-radius: 14px 14px 0 0; background: url("assets/figma-light/hf-open.png") no-repeat 0 -300px / 402px 874px; }
+
+      /* Step 15–17: leaderboards, university filter, profile */
+      #dim2 { position: absolute; left: 0; top: 0; width: 402px; height: 874px; background: #000; opacity: 0; }
+      #sheet-u, #sheet-ub { position: absolute; left: 0; top: 286px; width: 402px; height: 588px; background-repeat: no-repeat; background-position: 0 -286px; background-size: 402px 874px; }
+      #sheet-u { background-image: url("assets/figma-light/uni-a.png"); }
+      #sheet-ub { background-image: url("assets/figma-light/uni-b.png"); opacity: 0; }
+      #pick { position: absolute; left: 16px; top: 156px; width: 370px; height: 40px; border-radius: 8px; background: rgba(43,59,205,.14); opacity: 0; }
+
+      #typed { position: absolute; left: 24px; top: 373px; width: 318px; height: 52px; background: #ebebef; opacity: 0; font: 500 16px/52px "Inter", sans-serif; color: #111; padding-left: 8px; white-space: nowrap; }
+      #typed .tc { opacity: 0; }
+      #caret { display: inline-block; width: 1.5px; height: 20px; background: #2b3bcd; margin-left: 1px; vertical-align: -4px; }
+      #bo-badges { position: absolute; left: 0; top: 0; width: 214px; height: 66px; border-radius: 14px; transform-origin: 0 0; opacity: 0;
+        background: url("assets/figma-light/profile-m.png") no-repeat -6px -278px / 402px 874px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+      #iris { display: none; position: absolute; left: 440px; top: 885px; width: 200px; height: 200px; border-radius: 50%; background: #343cc6; opacity: 0; transform: scale(0); }
+      .tile { position: absolute; left: 440px; top: 742px; width: 200px; height: 435px; border-radius: 26px; overflow: hidden; background-color: #fff; background-repeat: no-repeat; background-size: 100% auto; background-position: 0 0; box-shadow: 0 24px 60px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.14); opacity: 0; }
+
+      /* End card v3: feature cards slam in, implode into the logo */
+      .fcard { position: absolute; width: 280px; height: 370px; border-radius: 22px; padding: 6px; opacity: 0; background: linear-gradient(160deg, var(--a), var(--b)); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 36px var(--g); }
+      .fcard .art { width: 268px; height: 286px; border-radius: 16px; background-color: #fff; background-size: cover; background-position: center top; }
+      .fcard .lab { height: 72px; line-height: 72px; text-align: center; font-family: "Hanken", sans-serif; font-weight: 800; font-size: 27px; letter-spacing: .05em; color: #0b1440; }
+      .fcard .fl { position: absolute; inset: 0; border-radius: 22px; background: #fff; opacity: 0; }
+      #fin-bg { display: none; position: absolute; inset: -40px; opacity: 0; background: #343cc6; }
+      #streaks { position: absolute; left: -560px; top: -100px; width: 2200px; height: 2200px; opacity: 0; }
+      #core { display: none; position: absolute; left: 290px; top: 750px; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(124,231,255,.7) 25%, rgba(43,59,205,0) 70%); opacity: 0; }
+      #lg-glow { display: none; position: absolute; left: 40px; top: 560px; width: 1000px; height: 800px; border-radius: 50%; background: radial-gradient(ellipse, rgba(124,231,255,.35) 0%, rgba(43,59,205,.25) 35%, rgba(4,10,36,0) 70%); opacity: 0; }
+      #lg { position: absolute; left: 160px; top: 896px; width: 760px; height: 128px; opacity: 0; }
+      #lg img, .lg-tint, #lg-shine { position: absolute; left: 0; top: 0; width: 760px; height: 128px; }
+      .lg-tint, #lg-shine { -webkit-mask: url("assets/figma/logo.png") center / contain no-repeat; mask: url("assets/figma/logo.png") center / contain no-repeat; }
+      .lg-tint { mix-blend-mode: screen; opacity: 0; }
+      #lg-r { background: #ff2d55; }
+      #lg-c { background: #22d3ee; }
+      #lg-shine { background-image: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.95) 50%, rgba(255,255,255,0) 60%); background-size: 300% 100%; background-position: 150% 0%; }
+      .rg { position: absolute; left: 390px; top: 810px; width: 300px; height: 300px; border-radius: 50%; border: 10px solid #7ce7ff; opacity: 0; }
+      #rg-b { border: 6px solid #ffffff; }
+      .fs { position: absolute; left: 510px; top: 930px; width: 60px; height: 60px; opacity: 0; }
+
+      /* Step 04 v2: YOU WIN stays inside the phone */
+      #bo-win, #cap4, #burst { display: none; }
+
+      /* Step 18: tier climb (ported from the 15s promo) */
+      #tiers { opacity: 0; }
+      #t-bg { display: none; position: absolute; inset: -40px; background: radial-gradient(circle at 50% 52%, #133092 0%, #0a1a5c 38%, #040a24 80%); }
+      .t-rays { position: absolute; left: -660px; top: -200px; width: 2400px; height: 2400px; border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 60%); mask-image: radial-gradient(circle, #000 0%, transparent 60%); }
+      #t-rays { background: repeating-conic-gradient(from 0deg, rgba(157,180,255,.16) 0deg 6deg, transparent 6deg 18deg); }
+      #t-raysd { background: repeating-conic-gradient(from 0deg, rgba(124,231,255,.35) 0deg 5deg, transparent 5deg 15deg); opacity: 0; }
+      #t-wrap { position: absolute; left: 130px; top: 590px; width: 820px; height: 820px; }
+      .t-badge { position: absolute; left: 0; top: 0; width: 820px; height: 820px; object-fit: contain; }
+      #t-diamond { filter: drop-shadow(0 0 40px rgba(124,231,255,.7)); }
+      #t-label { position: absolute; left: 0; right: 0; top: 1440px; height: 72px; overflow: hidden; text-align: center; }
+      .t-tl { position: absolute; left: 0; right: 0; top: 0; height: 72px; line-height: 72px; padding-left: .42em; font-family: "JBMono", monospace; font-weight: 500; font-size: 56px; letter-spacing: .42em; color: #fff; }
+      #t-streak { position: absolute; left: 110px; right: 110px; top: 1580px; height: 120px; display: flex; justify-content: space-between; align-items: center; }
+      #t-line { position: absolute; left: 60px; right: 60px; top: 57px; height: 6px; background: rgba(255,255,255,.15); border-radius: 3px; }
+      #t-fill { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #fff; border-radius: 3px; transform-origin: 0 50%; }
+      .t-dot { position: relative; width: 116px; height: 116px; border-radius: 50%; background: #0e1d5e; border: 4px solid rgba(255,255,255,.2); color: rgba(255,255,255,.55); font-family: "Hanken", sans-serif; font-weight: 800; font-size: 42px; display: flex; align-items: center; justify-content: center; }
+      .t-dot i { position: absolute; left: -4px; top: -4px; width: 116px; height: 116px; border-radius: 50%; opacity: 0; }
+      .t-dot span { position: relative; z-index: 2; }
+      #t-cap { position: absolute; left: 0; right: 0; top: 1745px; text-align: center; font-family: "Inter", sans-serif; font-weight: 500; font-size: 36px; color: #a9b6e0; }
+      #t-flash { display: none; position: absolute; inset: 0; background: #cff6ff; opacity: 0; }
+      #t-shock { position: absolute; left: 340px; top: 800px; width: 400px; height: 400px; border-radius: 50%; border: 14px solid #7ce7ff; opacity: 0; }
+      .t-spark { position: absolute; left: 510px; top: 970px; width: 60px; height: 60px; }
+
+      /* Step 09–11: review mode, rate Easy */
+      #easy-on { position: absolute; left: 301px; top: 718px; width: 85px; height: 38px; border-radius: 10px; background: #111; color: #fff; font: 500 14px/38px "Inter", sans-serif; text-align: center; opacity: 0; }
+      /* Step 10 swipe-up, matched to the real app recording: the sheet itself rises, the rating row fades in */
+      #s-ra { height: 768px; background: transparent; }
+      #rsheet { position: absolute; left: 0; top: 174px; width: 402px; height: 506px; border-radius: 14px 14px 0 0; background: url("assets/figma-light/rm-ans.png") no-repeat 0 -174px / 402px 874px; }
+      #rrate { position: absolute; left: 0; top: 680px; width: 402px; height: 88px; background: url("assets/figma-light/rm-ans.png") no-repeat 0 -680px / 402px 874px; opacity: 0; }
+      #tip { position: absolute; left: 196px; top: 646px; width: 190px; height: 32px; border-radius: 16px; background: #16a34a; color: #fff; font: 600 13px/32px "Inter", sans-serif; text-align: center; opacity: 0; box-shadow: 0 6px 16px rgba(22,163,74,.35); }
+
+      /* captions */
+      #scrim { display: none; position: absolute; left: 0; right: 0; top: 0; height: 620px; background: linear-gradient(180deg, rgba(11,13,22,.97) 0%, rgba(11,13,22,.9) 58%, rgba(11,13,22,0) 100%); opacity: 0; }
+      #captions { position: absolute; left: 0; right: 0; top: 150px; height: 300px; }
+      .cap { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+      .kick { font-family: "Inter", sans-serif; font-weight: 600; font-size: 26px; letter-spacing: .32em; color: var(--primary-hi); text-transform: uppercase; display: inline-flex; align-items: center; gap: 18px; }
+      .kick i { display: inline-block; width: 44px; height: 2px; background: var(--primary-hi); opacity: .7; }
+      .head { margin-top: 26px; font-weight: 800; font-size: 96px; line-height: 1.02; letter-spacing: -0.035em; }
+      .head .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 4px 22px; margin-bottom: -12px; }
+      .head .m > span { display: inline-block; }
+      .head .acc { color: var(--primary-hi); }
+      #flash { display: none; position: absolute; inset: 0; background: #fff; opacity: 0; }
+      /* rays are drawn by the 16:9 layer (medroyale-card-rays-16x9) so they can span the whole frame */
+      #t-rays, #t-raysd { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-54jc" id="root" data-composition-id="main" data-start="0" data-duration="56.75" data-width="1080" data-height="1920">
+      <div data-hf-id="hf-ujed" id="bg" class="clip" data-start="0" data-duration="56.75" data-track-index="0">
+        <div data-hf-id="hf-isbq" id="bg-glow"></div><div data-hf-id="hf-0fgo" id="bg-glow2"></div><div data-hf-id="hf-r3kh" id="bg-grid"></div>
+      </div>
+
+      <div data-hf-id="hf-pqrx" id="stage" class="clip" data-start="0" data-duration="56.75" data-track-index="1">
+        <div data-hf-id="hf-5iuv" id="phone">
+          <div data-hf-id="hf-r11q" id="screen-mask">
+            <div data-hf-id="hf-ccvt" id="screen">
+              <div data-hf-id="hf-g2my" class="scr" data-layout-allow-overflow="" id="s-home"><img data-hf-id="hf-gljn" class="full" src="assets/figma-light/home-12.png" alt="Home"></div>
+              <div data-hf-id="hf-fcgm" class="scr" data-layout-allow-overflow="" id="s-find">
+                <img data-hf-id="hf-ked7" class="full" src="assets/figma-light/find3.png" alt="Finding match">
+                <img data-hf-id="hf-851c" class="swap" id="f4" src="assets/figma-light/find4.png" alt="">
+                <img data-hf-id="hf-e266" class="swap" id="f5" src="assets/figma-light/find5.png" alt="">
+                <img data-hf-id="hf-eyqs" class="swap" id="f6" src="assets/figma-light/find6.png" alt="">
+                <img data-hf-id="hf-bgdy" class="swap" id="f7" src="assets/figma-light/find7.png" alt="">
+                <div data-hf-id="hf-up51" id="tick-ring"></div><div data-hf-id="hf-7ttp" class="sb-bat"></div>
+              </div>
+              <div data-hf-id="hf-cqtg" class="scr" data-layout-allow-overflow="" id="s-q">
+                <img data-hf-id="hf-v8tf" class="full" src="assets/figma-light/qA.png" alt="Question">
+                <img data-hf-id="hf-fmz9" class="swap" id="qB" src="assets/figma-light/qB.png" alt="">
+                <div data-hf-id="hf-oa1q" id="opt-cover"></div>
+                <div data-hf-id="hf-c1ki" id="elim-cover"></div>
+                <div data-hf-id="hf-nv3e" id="q-elim"><div data-hf-id="hf-y8te" class="dim"></div><div data-hf-id="hf-ofni" class="strike"></div></div>
+                <div data-hf-id="hf-8xtm" id="plus20">+20</div>
+              </div>
+              <div data-hf-id="hf-c6bv" class="scr" data-layout-allow-overflow="" id="s-res">
+                <img data-hf-id="hf-q6rh" class="full" src="assets/figma-light/result-base.png" alt="Result"><div data-hf-id="hf-03gw" class="sb-bat" style="left:158px"></div><div data-hf-id="hf-4o2n" class="sb-time" style="left:14px;width:90px">9:41</div>
+                <img data-hf-id="hf-ddh5" class="swap" style="left:16px;top:333px;width:370px" id="res-pill1" src="assets/figma-light/res-pill1.png" alt="">
+                <img data-hf-id="hf-0vo0" class="swap" style="left:16px;top:499px;width:370px" id="res-pill2" src="assets/figma-light/res-pill2.png" alt="">
+                <img data-hf-id="hf-puw4" class="swap" style="left:16px;top:390px;width:370px" id="res-win-in" src="assets/figma-light/res-win.png" alt="">
+              </div>
+              <div data-hf-id="hf-l0qv" class="scr" data-layout-allow-overflow="" id="s-hist">
+                <img data-hf-id="hf-x79e" class="full" src="assets/figma-light/history-base-new.png" alt="Question history">
+                <div data-hf-id="hf-lnc9" id="hist-list" data-layout-allow-overflow="">
+                  <img data-hf-id="hf-ojjl" id="h1" style="top:0" src="assets/figma-light/hist-n1.png" alt="">
+                  <img data-hf-id="hf-nmyq" id="h2" style="top:218px" src="assets/figma-light/hist-n2.png" alt="">
+                  <img data-hf-id="hf-o3hm" id="h3" style="top:436px" src="assets/figma-light/hist-n3.png" alt="">
+                </div>
+              </div>
+              <div data-hf-id="hf-4sof" class="scr" data-layout-allow-overflow="" id="s-hist2"><img data-hf-id="hf-55i5" class="full" src="assets/figma-light/hist-clean.png" alt="Question history"><div data-hf-id="hf-yero" id="flip"></div></div>
+              <div data-hf-id="hf-9pw6" class="scr" data-layout-allow-overflow="" id="s-det"><img data-hf-id="hf-o6jn" class="full" src="assets/figma-light/qd72.png" alt="Question details"></div>
+              <div data-hf-id="hf-7bxv" id="dimd"></div>
+              <div data-hf-id="hf-hdcq" id="sheetwrap"><div data-hf-id="hf-ww7d" id="sheet-d"><div data-hf-id="hf-v39k" class="sl" id="sl-e"></div><div data-hf-id="hf-n71i" class="sl" id="sl-c"></div></div></div>
+              <div data-hf-id="hf-6pf9" id="dim"></div>
+              <div data-hf-id="hf-yyv8" id="sheetwrap2"><div data-hf-id="hf-9i79" id="sheet-h"></div></div>
+              <div data-hf-id="hf-20ec" class="scr" data-layout-allow-overflow="" id="s-home2"><img data-hf-id="hf-pa43" class="full" src="assets/figma-light/home-12.png" alt="Home"></div>
+              <div data-hf-id="hf-iduj" class="scr" data-layout-allow-overflow="" id="s-rn"><img data-hf-id="hf-gnid" class="full" src="assets/figma-light/rm-front.png" alt="Review mode"></div>
+              <div data-hf-id="hf-mbyk" class="scr" data-layout-allow-overflow="" id="s-ra"><div data-hf-id="hf-2azy" id="rsheet"></div><div data-hf-id="hf-9s7j" id="rrate"></div>
+                <div data-hf-id="hf-7lu9" id="easy-on">Easy</div><div data-hf-id="hf-0hmj" id="tip">Back in 2.2 months</div></div>
+              <div data-hf-id="hf-9ig9" class="scr" data-layout-allow-overflow="" id="s-hist4"><img data-hf-id="hf-qykd" class="full" src="assets/figma-light/hist-rm2.png" alt="Question history"></div>
+              <div data-hf-id="hf-so7e" class="scr" data-layout-allow-overflow="" id="s-tb1"><img data-hf-id="hf-pzhk" class="full" src="assets/figma-light/tb-chf-hist.png" alt="Textbook: Chronic heart failure (opened from Question history)"></div>
+              <div data-hf-id="hf-388o" class="scr" data-layout-allow-overflow="" id="s-list1"><img data-hf-id="hf-wful" class="full" src="assets/figma-light/tb-list1.png" alt="Textbook list"></div>
+              <div data-hf-id="hf-uxot" class="scr" data-layout-allow-overflow="" id="s-cardio"><img data-hf-id="hf-uoc9" class="full" src="assets/figma-light/tb-cardio.png" alt="Cardiology topics"></div>
+              <div data-hf-id="hf-oq3d" class="scr" data-layout-allow-overflow="" id="s-tb2"><img data-hf-id="hf-8k3c" class="full" src="assets/figma-light/tb-ahf.png" alt="Textbook: Acute heart failure"></div>
+              <div data-hf-id="hf-88po" class="scr" data-layout-allow-overflow="" id="s-lbw"><img data-hf-id="hf-9t03" class="full" src="assets/figma-light/lb-weekly.png" alt="Leaderboards"></div>
+              <div data-hf-id="hf-bdb9" id="dim2"></div>
+              <div data-hf-id="hf-b1qo" id="sheet-u"></div>
+              <div data-hf-id="hf-aqoy" id="sheet-ub"><div data-hf-id="hf-3bby" id="pick"></div></div>
+              <div data-hf-id="hf-mkbn" id="typed"><span data-hf-id="hf-v8m5" class="tc">m</span><span data-hf-id="hf-00ah" class="tc">a</span><span data-hf-id="hf-wfj8" class="tc">n</span><span data-hf-id="hf-0swj" class="tc">c</span><i data-hf-id="hf-xedq" id="caret"></i></div>
+              <div data-hf-id="hf-6paa" class="scr" data-layout-allow-overflow="" id="s-lba"><img data-hf-id="hf-aiss" class="full" src="assets/figma-light/lb-applied-m.png" alt="Leaderboards, University of Manchester"></div>
+              <div data-hf-id="hf-u1hq" class="scr" data-layout-allow-overflow="" id="s-prof"><img data-hf-id="hf-ap3x" class="full" src="assets/figma-light/profile-m.png" alt="Profile"></div>
+              <div data-hf-id="hf-ktmq" id="touch"><div data-hf-id="hf-ganz" class="ripple" id="rp1"></div><div data-hf-id="hf-5f6c" class="ripple" id="rp2"></div><div data-hf-id="hf-cwms" id="touch-dot"></div></div>
+            </div>
+            <div data-hf-id="hf-m8d6" id="glare"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-hf-id="hf-3teb" id="scrim" class="clip" data-start="0" data-duration="56.75" data-track-index="3"></div>
+
+      <div data-hf-id="hf-kdqh" id="iris" class="clip" data-start="0" data-duration="56.75" data-track-index="8"></div>
+
+      <div data-hf-id="hf-0wlj" id="pop" class="clip" data-start="0" data-duration="56.75" data-track-index="2">
+        <div data-hf-id="hf-x0u1" id="bo-opt" data-layout-allow-overflow="">
+          <div data-hf-id="hf-vn2y" class="card"><div data-hf-id="hf-h6v3" class="crop" id="bo-neutral"></div><div data-hf-id="hf-tgof" class="crop" id="bo-green"><div data-hf-id="hf-80mv" class="g"></div><div data-hf-id="hf-i7y4" class="t"></div></div><div data-hf-id="hf-mp74" id="bo-check">✓</div></div>
+          <div data-hf-id="hf-jjc9" id="bo-hint">Swipe right to answer →</div>
+        </div>
+        <div data-hf-id="hf-9vjn" id="bo-elim" data-layout-allow-overflow="">
+          <div data-hf-id="hf-64lp" class="track"><svg data-hf-id="hf-lfhy" class="x" viewBox="0 0 26 26"><path data-hf-id="hf-v4im" d="M5 5 L21 21 M21 5 L5 21" stroke="#e03a3a" stroke-width="3.2" stroke-linecap="round" fill="none" /></svg></div>
+          <div data-hf-id="hf-1zdz" class="slide"><div data-hf-id="hf-cphi" class="dim"></div><div data-hf-id="hf-g5ya" class="strike"></div>
+            <svg data-hf-id="hf-yora" class="undo" viewBox="0 0 24 24"><path data-hf-id="hf-aqby" d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg></div>
+          <div data-hf-id="hf-9lew" id="bo-hint2">← Swipe left to eliminate</div>
+        </div>
+        <div data-hf-id="hf-swne" id="bo-touch"><div data-hf-id="hf-fx87" id="bo-trail"></div><div data-hf-id="hf-lu65" class="dot"></div></div>
+        <img data-hf-id="hf-bvjv" id="bo-win" src="assets/figma-light/res-win.png" alt="You win">
+        <div data-hf-id="hf-eftt" id="burst"></div>
+        <div data-hf-id="hf-ue2d" id="bo-badges"></div>
+        <img data-hf-id="hf-8wpo" id="bo-card" src="assets/figma-light/hist1.png" alt="">
+      </div>
+
+      <div data-hf-id="hf-gb7i" id="tiers" class="clip" data-start="0" data-duration="56.75" data-track-index="7">
+        <div data-hf-id="hf-rg9x" id="t-bg"></div>
+        <div data-hf-id="hf-v8iq" id="t-rays" class="t-rays"></div>
+        <div data-hf-id="hf-8a9u" id="t-raysd" class="t-rays"></div>
+        <div data-hf-id="hf-2qje" id="t-shock"></div>
+        <div data-hf-id="hf-1su8" id="t-wrap">
+          <img data-hf-id="hf-kfhb" id="t-stone" class="t-badge" src="assets/tiers/stone.png" alt="">
+          <img data-hf-id="hf-pqr3" id="t-bronze" class="t-badge" src="assets/tiers/bronze.png" alt="">
+          <img data-hf-id="hf-gjj3" id="t-silver" class="t-badge" src="assets/tiers/silver.png" alt="">
+          <img data-hf-id="hf-c1ez" id="t-gold" class="t-badge" src="assets/tiers/gold.png" alt="">
+          <img data-hf-id="hf-4f0t" id="t-diamond" class="t-badge" src="assets/tiers/diamond.png" alt="">
+        </div>
+        <div data-hf-id="hf-vjey" id="t-sparks"></div>
+        <div data-hf-id="hf-h4ko" id="t-label" data-layout-allow-occlusion="" data-layout-allow-overlap="">
+          <div data-hf-id="hf-bwj5" class="t-tl" id="t-tl0" data-layout-allow-occlusion="">STONE</div>
+          <div data-hf-id="hf-1kjs" class="t-tl" id="t-tl1" data-layout-allow-occlusion="" style="color:#e6a36b">BRONZE</div>
+          <div data-hf-id="hf-w8b4" class="t-tl" id="t-tl2" data-layout-allow-occlusion="" style="color:#dfe6f2">SILVER</div>
+          <div data-hf-id="hf-gbbc" class="t-tl" id="t-tl3" data-layout-allow-occlusion="" style="color:#ffd35a">GOLD</div>
+          <div data-hf-id="hf-ngg6" class="t-tl" id="t-tl4" data-layout-allow-occlusion="" style="color:#7ce7ff">DIAMOND</div>
+        </div>
+        <div data-hf-id="hf-bin6" id="t-streak">
+          <div data-hf-id="hf-y17u" id="t-line"><div data-hf-id="hf-6lun" id="t-fill"></div></div>
+          <div data-hf-id="hf-xtul" class="t-dot" id="t-d0"><i data-hf-id="hf-qxrb" style="background:#8b95a8"></i><span data-hf-id="hf-hs2e">3</span></div>
+          <div data-hf-id="hf-x26s" class="t-dot" id="t-d1"><i data-hf-id="hf-eblh" style="background:#c9773f"></i><span data-hf-id="hf-fsj9">6</span></div>
+          <div data-hf-id="hf-5q2n" class="t-dot" id="t-d2"><i data-hf-id="hf-hf7r" style="background:#8d99b3"></i><span data-hf-id="hf-2xa8">10</span></div>
+          <div data-hf-id="hf-1rym" class="t-dot" id="t-d3"><i data-hf-id="hf-s38f" style="background:#9a7000"></i><span data-hf-id="hf-0xr3">15</span></div>
+          <div data-hf-id="hf-afuh" class="t-dot" id="t-d4"><i data-hf-id="hf-siby" style="background:#0a6f94"></i><span data-hf-id="hf-qd23">20</span></div>
+        </div>
+        <div data-hf-id="hf-gyfg" id="t-cap">Cardiology questions right, in a row</div>
+        <div data-hf-id="hf-7y5m" id="t-flash"></div>
+      </div>
+
+      <div data-hf-id="hf-zv5o" id="fin" class="clip" data-start="0" data-duration="56.75" data-track-index="9">
+        <div data-hf-id="hf-f1oo" id="fin-bg"></div>
+        <svg data-hf-id="hf-113e" id="streaks" viewBox="0 0 2200 2200" />
+        <div data-hf-id="hf-zba4" id="core"></div>
+        <div data-hf-id="hf-s5dn" class="fcard" id="card0" style="left:60px;top:185px;--a:#c9773f;--b:#f0b07a;--g:rgba(230,163,107,.6)"><div data-hf-id="hf-x0q0" class="art" style="background-image:url(assets/endcards/c0.jpg)"></div><div data-hf-id="hf-n2fj" class="lab">BATTLE</div><i data-hf-id="hf-57iq" class="fl"></i></div>
+        <div data-hf-id="hf-q5xx" class="fcard" id="card1" style="left:740px;top:1445px;--a:#8d99b3;--b:#eef2f8;--g:rgba(223,230,242,.5)"><div data-hf-id="hf-3mdf" class="art" style="background-image:url(assets/endcards/c1.jpg)"></div><div data-hf-id="hf-tawi" class="lab">YOU WIN</div><i data-hf-id="hf-p6za" class="fl"></i></div>
+        <div data-hf-id="hf-hsca" class="fcard" id="card2" style="left:740px;top:185px;--a:#b58300;--b:#ffd35a;--g:rgba(255,211,90,.6)"><div data-hf-id="hf-vgoq" class="art" style="background-image:url(assets/endcards/c2.jpg)"></div><div data-hf-id="hf-boyf" class="lab">HISTORY</div><i data-hf-id="hf-plab" class="fl"></i></div>
+        <div data-hf-id="hf-qm84" class="fcard" id="card3" style="left:60px;top:1445px;--a:#0a6f94;--b:#7ce7ff;--g:rgba(124,231,255,.65)"><div data-hf-id="hf-7g91" class="art" style="background-image:url(assets/endcards/c3.jpg)"></div><div data-hf-id="hf-8p9s" class="lab">FLASHCARDS</div><i data-hf-id="hf-pzlc" class="fl"></i></div>
+        <div data-hf-id="hf-iktm" class="fcard" id="card4" style="left:56px;top:815px;--a:#c9773f;--b:#f0b07a;--g:rgba(230,163,107,.6)"><div data-hf-id="hf-c3ek" class="art" style="background-image:url(assets/endcards/c4.jpg)"></div><div data-hf-id="hf-zfac" class="lab">REVIEW MODE</div><i data-hf-id="hf-n7g5" class="fl"></i></div>
+        <div data-hf-id="hf-e51a" class="fcard" id="card5" style="left:744px;top:815px;--a:#8d99b3;--b:#eef2f8;--g:rgba(223,230,242,.5)"><div data-hf-id="hf-1id3" class="art" style="background-image:url(assets/endcards/c5.jpg)"></div><div data-hf-id="hf-cbw8" class="lab">TEXTBOOKS</div><i data-hf-id="hf-nlr6" class="fl"></i></div>
+        <div data-hf-id="hf-jthq" class="fcard" id="card6" style="left:400px;top:115px;--a:#b58300;--b:#ffd35a;--g:rgba(255,211,90,.6)"><div data-hf-id="hf-oxke" class="art" style="background-image:url(assets/endcards/c6.jpg)"></div><div data-hf-id="hf-2jo5" class="lab">LEADERBOARDS</div><i data-hf-id="hf-o027" class="fl"></i></div>
+        <div data-hf-id="hf-42hs" class="fcard" id="card7" style="left:400px;top:1515px;--a:#0a6f94;--b:#7ce7ff;--g:rgba(124,231,255,.65)"><div data-hf-id="hf-s3yh" class="art" style="background-image:url(assets/endcards/c7.jpg)"></div><div data-hf-id="hf-n7ix" class="lab">BADGES</div><i data-hf-id="hf-oed8" class="fl"></i></div>
+        <div data-hf-id="hf-8h2s" id="lg-glow"></div>
+        <div data-hf-id="hf-dogc" class="rg" id="rg-a"></div><div data-hf-id="hf-mcc7" class="rg" id="rg-b"></div>
+        <div data-hf-id="hf-ihol" id="fs-wrap"></div>
+        <div data-hf-id="hf-y6ty" id="lg"><div data-hf-id="hf-spxr" class="lg-tint" id="lg-r"></div><div data-hf-id="hf-3p0u" class="lg-tint" id="lg-c"></div><img data-hf-id="hf-spiz" src="assets/figma/logo.png" alt="MedRoyale"><div data-hf-id="hf-q2r0" id="lg-shine"></div></div>
+      </div>
+
+      <div data-hf-id="hf-eu41" id="captions" class="clip" data-start="0" data-duration="56.75" data-track-index="4">
+        <div data-hf-id="hf-h5qz" class="cap" id="cap1"><div data-hf-id="hf-81oz" class="kick"><i data-hf-id="hf-wt6k"></i>Step 01<i data-hf-id="hf-zeb8"></i></div>
+          <div data-hf-id="hf-z992" class="head"><span data-hf-id="hf-7yfe" class="m"><span data-hf-id="hf-3gj2">Find</span></span> <span data-hf-id="hf-48ge" class="m"><span data-hf-id="hf-zhz4">a</span></span> <span data-hf-id="hf-4mrf" class="m"><span data-hf-id="hf-0kup" class="acc">match</span></span></div></div>
+        <div data-hf-id="hf-8hv4" class="cap" id="cap2"><div data-hf-id="hf-7ndy" class="kick"><i data-hf-id="hf-y7e5"></i>Step 02<i data-hf-id="hf-ylp6"></i></div>
+          <div data-hf-id="hf-gwvu" class="head"><span data-hf-id="hf-512g" class="m"><span data-hf-id="hf-7n2u">No</span></span> <span data-hf-id="hf-28x9" class="m"><span data-hf-id="hf-ge67">match?</span></span> <span data-hf-id="hf-2n8a" class="m"><span data-hf-id="hf-hxpw" class="acc">Play a bot</span></span></div></div>
+        <div data-hf-id="hf-99ix" class="cap" id="cap3"><div data-hf-id="hf-792x" class="kick"><i data-hf-id="hf-0l8b"></i>Step 03<i data-hf-id="hf-0zjc"></i></div>
+          <div data-hf-id="hf-hb6v" class="head"><span data-hf-id="hf-31jb" class="m"><span data-hf-id="hf-li25">Swipe</span></span> <span data-hf-id="hf-3fuc" class="m"><span data-hf-id="hf-43u5" class="acc">to answer</span></span></div></div>
+        <div data-hf-id="hf-0ln2" class="cap" id="cap4"><div data-hf-id="hf-6urw" class="kick"><i data-hf-id="hf-zsm9"></i>Step 04<i data-hf-id="hf-06xa"></i></div>
+          <div data-hf-id="hf-hphw" class="head"><span data-hf-id="hf-70ll" class="m"><span data-hf-id="hf-ksct">Win</span></span> <span data-hf-id="hf-7ewm" class="m"><span data-hf-id="hf-5pk8">or</span></span> <span data-hf-id="hf-ydwa" class="m"><span data-hf-id="hf-4g52" class="acc">learn</span></span></div></div>
+        <div data-hf-id="hf-4jr3" class="cap" id="cap5"><div data-hf-id="hf-6ctg" class="kick"><i data-hf-id="hf-26gf"></i>Step 04<i data-hf-id="hf-2krg"></i></div>
+          <div data-hf-id="hf-i3sx" class="head"><span data-hf-id="hf-xzl9" class="m"><span data-hf-id="hf-l8rh">Review</span></span> <span data-hf-id="hf-z6ic" class="m"><span data-hf-id="hf-6vkx" class="acc">every question</span></span></div></div>
+        <div data-hf-id="hf-to9g" class="cap" id="cap6"><div data-hf-id="hf-6ggv" class="kick"><i data-hf-id="hf-oz7w"></i>Step 05<i data-hf-id="hf-okwv"></i></div>
+          <div data-hf-id="hf-ii3y" class="head"><span data-hf-id="hf-ys7b" class="m"><span data-hf-id="hf-4w5q">Tap</span></span> <span data-hf-id="hf-zz4e" class="m"><span data-hf-id="hf-3501" class="acc">a question</span></span></div></div>
+        <div data-hf-id="hf-ufx9" class="cap" id="cap7"><div data-hf-id="hf-625u" class="kick"><i data-hf-id="hf-o6lu"></i>Step 06<i data-hf-id="hf-jqbp"></i></div>
+          <div data-hf-id="hf-iwez" class="head"><span data-hf-id="hf-zktd" class="m"><span data-hf-id="hf-sxv1">Open</span></span> <span data-hf-id="hf-0rqg" class="m"><span data-hf-id="hf-tdhz" class="acc">its flashcard</span></span></div></div>
+        <div data-hf-id="hf-eufq" class="cap" id="capL"><div data-hf-id="hf-5nut" class="kick"><i data-hf-id="hf-qkg0"></i>Step 07<i data-hf-id="hf-q64z"></i></div>
+          <div data-hf-id="hf-jaq0" class="head"><span data-hf-id="hf-0dff" class="m"><span data-hf-id="hf-fvle">Swipe up</span></span> <span data-hf-id="hf-1kci" class="m"><span data-hf-id="hf-3d3a" class="acc">for the answer</span></span></div></div>
+        <div data-hf-id="hf-4n8i" class="cap" id="cap8"><div data-hf-id="hf-59js" class="kick"><i data-hf-id="hf-prty"></i>Step 08<i data-hf-id="hf-pdix"></i></div>
+          <div data-hf-id="hf-jp11" class="head"><span data-hf-id="hf-161h" class="m"><span data-hf-id="hf-ozq2">Like it?</span></span><br data-hf-id="hf-x5px"><span data-hf-id="hf-chg1" class="m"><span data-hf-id="hf-gr0v" class="acc">Add it to review mode</span></span></div></div>
+        <div data-hf-id="hf-8lcj" class="cap" id="cap9"><div data-hf-id="hf-4v8r" class="kick"><i data-hf-id="hf-hqsk"></i>Step 09<i data-hf-id="hf-hchj"></i></div>
+          <div data-hf-id="hf-k3c2" class="head"><span data-hf-id="hf-cvr2" class="m"><span data-hf-id="hf-yiap">Open</span></span> <span data-hf-id="hf-hc17" class="m"><span data-hf-id="hf-ep67" class="acc">review mode</span></span></div></div>
+        <div data-hf-id="hf-q5e1" class="cap" id="cap10"><div data-hf-id="hf-qah5" class="kick"><i data-hf-id="hf-8d0n"></i>Step 10<i data-hf-id="hf-8rbo"></i></div>
+          <div data-hf-id="hf-cn7i" class="head"><span data-hf-id="hf-hqc8" class="m"><span data-hf-id="hf-zp7s">Open</span></span> <span data-hf-id="hf-aw7x" class="m"><span data-hf-id="hf-ukrh" class="acc">it</span></span></div></div>
+        <div data-hf-id="hf-pdq8" class="cap" id="cap11"><div data-hf-id="hf-qos6" class="kick"><i data-hf-id="hf-7kel"></i>Step 11<i data-hf-id="hf-7ypm"></i></div>
+          <div data-hf-id="hf-c8wh" class="head"><span data-hf-id="hf-baiy" class="m"><span data-hf-id="hf-dsoi">Rate it:</span></span> <span data-hf-id="hf-botz" class="m"><span data-hf-id="hf-gcue" class="acc">Easy</span></span></div></div>
+        <div data-hf-id="hf-y1m3" class="cap" id="cap12"><div data-hf-id="hf-r337" class="kick"><i data-hf-id="hf-9y8r"></i>Step 12<i data-hf-id="hf-acjs"></i></div>
+          <div data-hf-id="hf-dftk" class="head"><span data-hf-id="hf-c350" class="m"><span data-hf-id="hf-zawr">Open</span></span> <span data-hf-id="hf-jpvd" class="m"><span data-hf-id="hf-tejr" class="acc">the textbook</span></span></div></div>
+        <div data-hf-id="hf-u3i2" class="cap" id="cap13"><div data-hf-id="hf-rhe8" class="kick"><i data-hf-id="hf-95mp"></i>Step 13<i data-hf-id="hf-9jxq"></i></div>
+          <div data-hf-id="hf-d1ij" class="head"><span data-hf-id="hf-k46e" class="m"><span data-hf-id="hf-xbdm">Open</span></span> <span data-hf-id="hf-frrc" class="m"><span data-hf-id="hf-beb7" class="acc">another one</span></span></div></div>
+        <div data-hf-id="hf-dje5" class="cap" id="cap14"><div data-hf-id="hf-op91" class="kick"><i data-hf-id="hf-bjgv"></i>Step 14<i data-hf-id="hf-bxrw"></i></div>
+          <div data-hf-id="hf-b1ze" class="head"><span data-hf-id="hf-fdgb" class="m"><span data-hf-id="hf-d6sl">Two</span></span> <span data-hf-id="hf-ez5a" class="m"><span data-hf-id="hf-5up6" class="acc">at once</span></span></div></div>
+        <div data-hf-id="hf-ak4k" class="cap" id="cap15"><div data-hf-id="hf-p3k2" class="kick"><i data-hf-id="hf-7lcu"></i>Step 15<i data-hf-id="hf-771t"></i></div>
+          <div data-hf-id="hf-anod" class="head"><span data-hf-id="hf-eku9" class="m"><span data-hf-id="hf-fl14">Check the</span></span> <span data-hf-id="hf-e6j8" class="m"><span data-hf-id="hf-4aec" class="acc">leaderboards</span></span></div></div>
+        <div data-hf-id="hf-lfm7" class="cap" id="cap16"><div data-hf-id="hf-phv3" class="kick"><i data-hf-id="hf-8dyw"></i>Step 16<i data-hf-id="hf-7znv"></i></div>
+          <div data-hf-id="hf-bulg" class="head"><span data-hf-id="hf-9q93" class="m"><span data-hf-id="hf-p645">Find your</span></span> <span data-hf-id="hf-9by2" class="m"><span data-hf-id="hf-rl80" class="acc">university</span></span></div></div>
+        <div data-hf-id="hf-hhi6" class="cap" id="cap17"><div data-hf-id="hf-pw64" class="kick"><i data-hf-id="hf-604q"></i>Step 17<i data-hf-id="hf-5ltp"></i></div>
+          <div data-hf-id="hf-bgaf" class="head"><span data-hf-id="hf-8xn1" class="m"><span data-hf-id="hf-djlk">Display your</span></span> <span data-hf-id="hf-iy7k" class="m"><span data-hf-id="hf-wvew" class="acc">badges</span></span></div></div>
+        <div data-hf-id="hf-hkzl" class="cap" id="cap18"><div data-hf-id="hf-n40x" class="kick"><i data-hf-id="hf-6sqs"></i>Step 18<i data-hf-id="hf-6efr"></i></div>
+          <div data-hf-id="hf-jvmu" class="head"><span data-hf-id="hf-ijwj" class="m"><span data-hf-id="hf-wrtl">Make your way</span></span><br data-hf-id="hf-rsrt"><span data-hf-id="hf-w0tj" class="m"><span data-hf-id="hf-1jhc">to</span></span> <span data-hf-id="hf-wf4k" class="m"><span data-hf-id="hf-mt5o" class="acc">Diamond</span></span></div></div>
+      </div>
+
+
+      <div data-hf-id="hf-q5bc" id="flash" class="clip" data-start="0" data-duration="56.75" data-track-index="6"></div>
+
+      <audio data-hf-id="hf-rmh2" id="bed" src="assets/audio/beat-5675-duck.wav" data-start="0" data-duration="56.75" data-track-index="10" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-zg73" id="vo01" src="assets/vo/vo01.wav" data-start="0.30" data-duration="1.28" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-ksjv" id="vo02" src="assets/vo/vo02.wav" data-start="1.55" data-duration="2.06" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-p81h" id="vo03" src="assets/vo/vo03.wav" data-start="4.48" data-duration="2.02" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-o5oc" id="vo04" src="assets/vo/vo04.wav" data-start="6.52" data-duration="1.54" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-iuv1" id="vo05" src="assets/vo/vo05.wav" data-start="9.20" data-duration="1.52" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-auvq" id="vo06" src="assets/vo/vo06.wav" data-start="10.80" data-duration="1.62" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-x1g1" id="vo07" src="assets/vo/vo07.wav" data-start="12.50" data-duration="4.53" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-ghq8" id="vo08" src="assets/vo/vo08.wav" data-start="17.40" data-duration="1.52" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-4ehx" id="vo09" src="assets/vo/vo09.wav" data-start="19.50" data-duration="1.53" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-6wdu" id="vo10" src="assets/vo/vo10.wav" data-start="21.60" data-duration="2.00" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-ykoy" id="vo11" src="assets/vo/vo11.wav" data-start="23.80" data-duration="1.79" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-rvzb" id="vo12" src="assets/vo/vo12.wav" data-start="27.15" data-duration="1.54" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-lg0u" id="vo13" src="assets/vo/vo13.wav" data-start="28.75" data-duration="1.63" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-fu7o" id="vo14" src="assets/vo/vo14.wav" data-start="30.65" data-duration="2.73" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-j35e" id="vo15" src="assets/vo/vo15.wav" data-start="33.90" data-duration="1.58" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-ys7n" id="vo16" src="assets/vo/vo16.wav" data-start="37.55" data-duration="2.45" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-z7hb" id="vo17" src="assets/vo/vo17.wav" data-start="40.90" data-duration="1.32" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-rwej" id="vo18" src="assets/vo/vo18.wav" data-start="43.80" data-duration="3.20" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-dqvd" id="vo19" src="assets/vo/vo19.wav" data-start="48.00" data-duration="1.57" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-cqr4" id="vo20" src="assets/vo/vo20.wav" data-start="51.25" data-duration="1.59" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-5mbn" id="vo21" src="assets/vo/vo21.wav" data-start="55.10" data-duration="0.86" data-track-index="30" data-volume="1"></audio>
+      <audio data-hf-id="hf-zrw3" id="sx-in" src="assets/sfx/whoosh-short.mp3" data-start="0.05" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-ua1r" id="sx-t1" src="assets/sfx/click.mp3" data-start="1.15" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-4v5p" id="sx-w1" src="assets/sfx/whoosh-short.mp3" data-start="1.35" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-nkj0" id="sx-k1" src="assets/sfx/pop.mp3" data-start="2" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-88vv" id="sx-k2" src="assets/sfx/pop.mp3" data-start="2.3" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-lk2a" id="sx-k3" src="assets/sfx/pop.mp3" data-start="2.6" data-duration="0.2" data-track-index="13" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-v6gr" id="sx-k4" src="assets/sfx/pop.mp3" data-start="2.9" data-duration="0.2" data-track-index="14" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-9ekv" id="sx-t2" src="assets/sfx/click.mp3" data-start="3.3" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-krx2" id="sx-w2" src="assets/sfx/whoosh.mp3" data-start="3.45" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-gdiv" id="sx-elift" src="assets/sfx/pop.mp3" data-start="4.2" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-268t" id="sx-eswipe" src="assets/sfx/whoosh-short.mp3" data-start="4.55" data-duration="0.57" data-track-index="14" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-6alq" id="sx-estrike" src="assets/sfx/click.mp3" data-start="4.98" data-duration="0.36" data-track-index="12" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-rni0" id="sx-lift" src="assets/sfx/pop.mp3" data-start="6.1" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-mh9y" id="sx-swipe" src="assets/sfx/whoosh-short.mp3" data-start="6.48" data-duration="0.57" data-track-index="14" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-chd5" id="sx-ok" src="assets/sfx/ping.mp3" data-start="7.05" data-duration="1.0" data-track-index="15" data-volume="0.45"></audio>
+      <audio data-hf-id="hf-tync" id="sx-w3" src="assets/sfx/whoosh-short.mp3" data-start="8.2" data-duration="0.57" data-track-index="11" data-volume="0.35"></audio>
+      <audio data-hf-id="hf-dd09" id="sx-t4" src="assets/sfx/click.mp3" data-start="10.53" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-47xa" id="sx-w4" src="assets/sfx/whoosh-short.mp3" data-start="10.65" data-duration="0.57" data-track-index="14" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-v0cf" id="r-c1" src="assets/sfx/click.mp3" data-start="12.5" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-dh4h" id="r-w1" src="assets/sfx/whoosh-short.mp3" data-start="12.65" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-spva" id="r-p1" src="assets/sfx/pop.mp3" data-start="13.15" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-86ny" id="r-w2" src="assets/sfx/whoosh-short.mp3" data-start="13.55" data-duration="0.57" data-track-index="14" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-ocwh" id="r-c2" src="assets/sfx/click.mp3" data-start="15.65" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-pgx0" id="r-p2" src="assets/sfx/pop.mp3" data-start="15.7" data-duration="0.4" data-track-index="13" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-4hzs" id="r-c3" src="assets/sfx/click.mp3" data-start="17.65" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-zr41" id="r-w3" src="assets/sfx/whoosh-short.mp3" data-start="17.8" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-7kbw" id="r-c4" src="assets/sfx/click.mp3" data-start="18.4" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-51qs" id="r-p3" src="assets/sfx/pop.mp3" data-start="18.5" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-mow5" id="r-w4" src="assets/sfx/whoosh-short.mp3" data-start="19.55" data-duration="0.57" data-track-index="14" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-6ot5" id="r-w5" src="assets/sfx/whoosh-short.mp3" data-start="21.6" data-duration="0.57" data-track-index="11" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-uy3l" id="r-c5" src="assets/sfx/click.mp3" data-start="22.3" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-izc6" id="r-p4" src="assets/sfx/pop.mp3" data-start="22.35" data-duration="0.4" data-track-index="13" data-volume="0.32"></audio>
+      <audio data-hf-id="hf-y5ls" id="r-ok1" src="assets/sfx/ping.mp3" data-start="22.4" data-duration="1.0" data-track-index="15" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-39lt" id="r-c6" src="assets/sfx/click.mp3" data-start="24.2" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-0jj9" id="r-w6" src="assets/sfx/whoosh-short.mp3" data-start="24.35" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-vson" id="r-c7" src="assets/sfx/click.mp3" data-start="25" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-707f" id="r-w7" src="assets/sfx/whoosh-short.mp3" data-start="25.15" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-w094" id="r-w8" src="assets/sfx/whoosh-short.mp3" data-start="27.2" data-duration="0.57" data-track-index="14" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-0rej" id="r-c8" src="assets/sfx/click.mp3" data-start="29.2" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-nyha" id="r-p5" src="assets/sfx/pop.mp3" data-start="29.25" data-duration="0.4" data-track-index="13" data-volume="0.32"></audio>
+      <audio data-hf-id="hf-rnw0" id="r-ok2" src="assets/sfx/ping.mp3" data-start="29.4" data-duration="1.0" data-track-index="16" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-kiaf" id="v2-c1" src="assets/sfx/click.mp3" data-start="30.95" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-kl2c" id="v2-w1" src="assets/sfx/whoosh-short.mp3" data-start="31.1" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-1w52" id="v2-c2" src="assets/sfx/click.mp3" data-start="31.9" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-qr50" id="v2-w2" src="assets/sfx/whoosh-short.mp3" data-start="32.05" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-v3f0" id="v2-c3" src="assets/sfx/click.mp3" data-start="34.35" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-3o2a" id="v2-w3" src="assets/sfx/whoosh-short.mp3" data-start="34.5" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-zkj2" id="v2-c4" src="assets/sfx/click.mp3" data-start="35.4" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-xmpl" id="v2-w4" src="assets/sfx/whoosh-short.mp3" data-start="35.55" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-n5qo" id="v2-c5" src="assets/sfx/click.mp3" data-start="36.4" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-9srn" id="v2-w5" src="assets/sfx/whoosh-short.mp3" data-start="36.55" data-duration="0.57" data-track-index="11" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-uttk" id="v2-c6" src="assets/sfx/click.mp3" data-start="39" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-z1ab" id="v2-w6" src="assets/sfx/whoosh-short.mp3" data-start="39.1" data-duration="0.57" data-track-index="11" data-volume="0.18"></audio>
+      <audio data-hf-id="hf-7fzs" id="v2-c7" src="assets/sfx/click.mp3" data-start="38.9" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-0fmp" id="v2-w7" src="assets/sfx/whoosh-short.mp3" data-start="39" data-duration="0.57" data-track-index="11" data-volume="0.18"></audio>
+      <audio data-hf-id="hf-c0l7" id="v2-c8" src="assets/sfx/click.mp3" data-start="39.8" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-qlsu" id="v2-w8" src="assets/sfx/whoosh-short.mp3" data-start="39.9" data-duration="0.57" data-track-index="11" data-volume="0.18"></audio>
+      <audio data-hf-id="hf-o98q" id="v2-c9" src="assets/sfx/click.mp3" data-start="41.1" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-ekbs" id="v2-w9" src="assets/sfx/whoosh-short.mp3" data-start="41.25" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-hqyt" id="w-c1" src="assets/sfx/click.mp3" data-start="44" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-ncv5" id="w-p1" src="assets/sfx/pop.mp3" data-start="44.15" data-duration="0.4" data-track-index="13" data-volume="0.28"></audio>
+      <audio data-hf-id="hf-nvbj" id="w-c2" src="assets/sfx/click.mp3" data-start="45" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-5mgz" id="w-k0" src="assets/sfx/click.mp3" data-start="45.15" data-duration="0.36" data-track-index="12" data-volume="0.2"></audio>
+      <audio data-hf-id="hf-hxgd" id="w-k1" src="assets/sfx/click.mp3" data-start="45.29" data-duration="0.36" data-track-index="12" data-volume="0.2"></audio>
+      <audio data-hf-id="hf-dds8" id="w-k2" src="assets/sfx/click.mp3" data-start="45.43" data-duration="0.36" data-track-index="12" data-volume="0.2"></audio>
+      <audio data-hf-id="hf-zvvj" id="w-k3" src="assets/sfx/click.mp3" data-start="45.57" data-duration="0.36" data-track-index="12" data-volume="0.2"></audio>
+      <audio data-hf-id="hf-hkhu" id="w-c3" src="assets/sfx/click.mp3" data-start="46.6" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-w2df" id="w-w1" src="assets/sfx/whoosh-short.mp3" data-start="46.8" data-duration="0.57" data-track-index="11" data-volume="0.22"></audio>
+      <audio data-hf-id="hf-9zhe" id="w-c4" src="assets/sfx/click.mp3" data-start="48.35" data-duration="0.36" data-track-index="12" data-volume="0.55"></audio>
+      <audio data-hf-id="hf-zuml" id="w-w2" src="assets/sfx/whoosh-short.mp3" data-start="48.5" data-duration="0.57" data-track-index="11" data-volume="0.25"></audio>
+      <audio data-hf-id="hf-hucv" id="w-p2" src="assets/sfx/pop.mp3" data-start="50.05" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-8zxl" id="w-w3" src="assets/sfx/whoosh.mp3" data-start="50.6" data-duration="0.57" data-track-index="11" data-volume="0.35"></audio>
+      <audio data-hf-id="hf-ogb3" id="w-p3" src="assets/sfx/pop.mp3" data-start="51.55" data-duration="0.4" data-track-index="13" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-rt8w" id="w-p4" src="assets/sfx/pop.mp3" data-start="52.05" data-duration="0.4" data-track-index="13" data-volume="0.33"></audio>
+      <audio data-hf-id="hf-45ze" id="w-p5" src="assets/sfx/pop.mp3" data-start="52.55" data-duration="0.4" data-track-index="13" data-volume="0.36"></audio>
+      <audio data-hf-id="hf-cxqg" id="w-imp" src="assets/sfx/impact-bass-2.mp3" data-start="53.05" data-duration="1.4" data-track-index="13" data-volume="0.48"></audio>
+      <audio data-hf-id="hf-rzpu" id="w-sp" src="assets/sfx/sparkle.mp3" data-start="53.1" data-duration="1.3" data-track-index="17" data-volume="0.36"></audio>
+      <audio data-hf-id="hf-9805" id="e-w0" src="assets/sfx/whoosh-short.mp3" data-start="53.55" data-duration="0.57" data-track-index="11" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-50hd" id="e-s0" src="assets/sfx/pop.mp3" data-start="53.93" data-duration="0.2" data-track-index="13" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-y5xa" id="e-s1" src="assets/sfx/pop.mp3" data-start="54.03" data-duration="0.2" data-track-index="14" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-kamx" id="e-s2" src="assets/sfx/pop.mp3" data-start="54.13" data-duration="0.2" data-track-index="13" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-ag2y" id="e-s3" src="assets/sfx/pop.mp3" data-start="54.23" data-duration="0.2" data-track-index="14" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-iykx" id="e-s4" src="assets/sfx/pop.mp3" data-start="54.33" data-duration="0.2" data-track-index="13" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-2092" id="e-s5" src="assets/sfx/pop.mp3" data-start="54.43" data-duration="0.2" data-track-index="14" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-4ope" id="e-s6" src="assets/sfx/pop.mp3" data-start="54.53" data-duration="0.2" data-track-index="13" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-h6u9" id="e-s7" src="assets/sfx/pop.mp3" data-start="54.63" data-duration="0.2" data-track-index="14" data-volume="0.34"></audio>
+      <audio data-hf-id="hf-2qzx" id="e-rise" src="assets/sfx/riser.mp3" data-start="54.45" data-duration="0.75" data-track-index="18" data-volume="0.38"></audio>
+      <audio data-hf-id="hf-0xzv" id="e-imp" src="assets/sfx/whoosh.mp3" data-start="55" data-duration="0.57" data-track-index="11" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-rxtj" id="e-slam" src="assets/sfx/impact-bass-2.mp3" data-start="55.2" data-duration="1.4" data-track-index="16" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-r1wi" id="e-end" src="assets/sfx/chime.mp3" data-start="56.1" data-duration="0.65" data-track-index="20" data-volume="0.3"></audio>
+      <audio data-hf-id="hf-xj9z" id="yw-pop" src="assets/sfx/pop.mp3" data-start="8.65" data-duration="0.4" data-track-index="13" data-volume="0.4"></audio>
+      <audio data-hf-id="hf-xnmd" id="yw-spk" src="assets/sfx/sparkle.mp3" data-start="8.68" data-duration="1.0" data-track-index="17" data-volume="0.28"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+gsap.set("#glare", { x: -172, y: -376 });
+      const tl = gsap.timeline({ paused: true });
+      const W = 402, SC = 1.4502, CX = 201, CY = 437, PX = 539.5, PY = 1145.5;
+
+      // v6 web-desktop: the whole phone must stay inside the 1080x1920 frame (the website
+      // shows this video with object-contain), so every camera state is clamped here.
+      // FRAME_TOP ≈ bottom of the caption text, FRAME_BOTTOM leaves 40px under the phone.
+      const PHW = 303.5, PHH = 645.5;                       // half of #phone (607 x 1291)
+      const FRAME_TOP = 330, FRAME_BOTTOM = 1920 - 40, FRAME_SIDE = 16;
+      const S_MAX = Math.min((FRAME_BOTTOM - FRAME_TOP) / (2 * PHH), (1080 - 2 * FRAME_SIDE) / (2 * PHW)); // ≈ 1.2
+      const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+      const fitCam = ({ scale, x, y }) => {
+        const s = Math.min(scale, S_MAX);
+        const cx = clamp(PX + x, FRAME_SIDE + PHW * s, 1080 - FRAME_SIDE - PHW * s);
+        const cy = clamp(PY + y, FRAME_TOP + PHH * s, FRAME_BOTTOM - PHH * s);
+        return { scale: s, x: cx - PX, y: cy - PY };
+      };
+
+      // camera — frame screen point (sx, sy) at stage (540, ty) with zoom s, then fit to the frame
+      const camState = (sx, sy, s, ty = 1145.5) => fitCam({ scale: s, x: 540 - PX - (sx - CX) * SC * s, y: ty - PY - (sy - CY) * SC * s });
+      const cam = (sx, sy, s, t, d, ease = "power3.inOut", ty) => { tl.to("#phone", Object.assign(camState(sx, sy, s, ty), { duration: d, ease }), t); };
+      const camWide = (t, d, ease = "expo.out") => tl.to("#phone", { scale: 1, x: 0, y: 0, duration: d, ease }, t);
+      // screen px → stage px for a given camera state
+      const toStage = (sx, sy, c) => [PX + (sx - CX) * SC * c.scale + c.x, PY + (sy - CY) * SC * c.scale + c.y];
+
+      // sparks
+      const burst = document.getElementById("burst");
+      const colors = ["#6b7bff", "#22c55e", "#ffffff", "#9db4ff", "#ffcf4a"];
+      const sparks = [];
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("div"); s.className = "spark"; s.style.background = colors[i % 5]; burst.appendChild(s);
+        const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.2, r = 260 + (i % 4) * 70;
+        sparks.push({ el: s, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.6, rot: (i % 2 ? 1 : -1) * (120 + i * 17) });
+      }
+
+      // initial
+      gsap.set(["#s-find", "#s-q", "#s-res", "#s-hist"], { x: W });
+      gsap.set("#phone", { y: 160, scale: 0.9, rotationX: 14, rotationY: -10, opacity: 0 });
+      gsap.set(".head .m > span", { yPercent: 110 });
+      gsap.set("#touch", { x: 330, y: 820 });
+
+      const capIn = (id, t) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo(id + " .kick", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, t);
+        tl.to(id + " .head .m > span", { yPercent: 0, duration: 0.42, ease: "power4.out", stagger: 0.05 }, t + 0.04);
+      };
+      const capOut = (id, t) => tl.to(id, { opacity: 0, y: -26, duration: 0.18, ease: "power2.in" }, t);
+      const tap = (x, y, tMove, tTap) => {
+        tl.to("#touch", { opacity: 1, duration: 0.1 }, tMove);
+        tl.to("#touch", { x, y, duration: tTap - tMove, ease: "power3.inOut" }, tMove);
+        tl.to("#touch-dot", { scale: 0.72, duration: 0.07 }, tTap);
+        tl.to("#touch-dot", { scale: 1, duration: 0.16, ease: "back.out(3)" }, tTap + 0.07);
+        tl.fromTo("#rp1", { scale: 1, opacity: 0.9 }, { scale: 3.2, opacity: 0, duration: 0.45, ease: "power2.out", immediateRender: false }, tTap);
+        tl.fromTo("#rp2", { scale: 1, opacity: 0.6 }, { scale: 2.2, opacity: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, tTap + 0.06);
+        tl.to("#touch", { opacity: 0, duration: 0.12 }, tTap + 0.18);
+      };
+      const push = (from, to, t, d = 0.34) => {
+        tl.to(to, { x: 0, duration: d, ease: "power3.inOut" }, t);
+        tl.to(from, { x: -W * 0.3, filter: "brightness(0.45)", duration: d, ease: "power3.inOut" }, t);
+        tl.set(from, { opacity: 0 }, t + d);
+      };
+
+      tl.fromTo("#bg-glow", { scale: 0.85, opacity: 0.6 }, { scale: 1.1, opacity: 1, duration: 56.75, ease: "none" }, 0);
+      tl.fromTo("#bg-glow2", { x: 0, y: 0 }, { x: -220, y: 120, duration: 56.75, ease: "none" }, 0);
+      tl.to("#stage", { "--so": 1, duration: 0.4 }, 0.3); // alpha version of the old scrim: fades the phone under the caption zone
+
+      // ===== S1 Home (0.0–1.4) — phone arrives, one slow push toward "Find match", tap
+      tl.to("#phone", { y: 0, scale: 1, rotationX: 0, rotationY: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 0);
+      capIn("#cap1", 0.1);
+      cam(201, 504, 1.35, 0.45, 0.65, "power2.inOut", 1200);
+      tap(201, 504, 0.75, 1.15);
+
+      // ===== S2 Finding match (1.4–3.5) — stays framed, timer counts up, drift to the bot link
+      push("#s-home", "#s-find", 1.35, 0.4);
+      cam(201, 420, 1.3, 1.35, 0.5, "power2.inOut", 1200);
+      capOut("#cap1", 1.3);
+      capIn("#cap2", 1.45);
+      [["#f4", 2.0], ["#f5", 2.3], ["#f6", 2.6], ["#f7", 2.9]].forEach(([id, t]) => {
+        tl.set(id, { opacity: 1 }, t);
+        tl.fromTo("#tick-ring", { scale: 1, opacity: 0.9 }, { scale: 1.4, opacity: 0, duration: 0.25, ease: "power2.out", immediateRender: false }, t);
+      });
+      cam(200, 600, 1.3, 2.0, 1.2, "sine.inOut", 1200);
+      tap(200, 732, 2.95, 3.3);
+
+      // ===== S3 Question (3.5–6.3) — one move to the options, swipe-right lifted out of the phone
+      tl.set("#s-q", { x: 0, scale: 1.08, opacity: 0, transformOrigin: "50% 80%" }, 3.45);
+      tl.to("#s-q", { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 3.45);
+      tl.to("#s-find", { opacity: 0, duration: 0.25 }, 3.45);
+      const QC = camState(201, 461.5, 1.3, 1180);
+      tl.to("#phone", Object.assign({}, QC, { duration: 0.55, ease: "power2.inOut" }), 3.45);
+      capOut("#cap2", 3.4);
+      capIn("#cap3", 3.55);
+      const [ox, oy] = toStage(15.5, 396.5, QC), os = SC * QC.scale;
+      tl.set("#bo-opt", { x: ox, y: oy, scale: os, opacity: 1 }, 4.2);
+      tl.set("#opt-cover", { opacity: 1 }, 4.2);
+      tl.to("#stage", { filter: "brightness(0.55)", duration: 0.3 }, 4.2);
+      const LIFT = 2.2, lx = 540 - 185 * LIFT, ly = 1060;
+      tl.to("#bo-opt", { x: lx, y: ly, scale: LIFT, duration: 0.3, ease: "back.out(1.5)" }, 4.2);
+      tl.to("#bo-hint", { opacity: 1, duration: 0.15 }, 4.35);
+      const fx = lx + 60 * LIFT, fy = ly + 25 * LIFT, DX = 120;
+      tl.set("#bo-touch", { x: fx, y: fy + 40 }, 4.3);
+      tl.to("#bo-touch", { opacity: 1, y: fy, duration: 0.15, ease: "power2.out" }, 4.4);
+      tl.to("#bo-touch .dot", { scale: 0.8, duration: 0.08 }, 4.52);
+      tl.to("#bo-touch", { x: fx + DX, duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-trail", { width: 220, x: -220, duration: 0.45, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-opt", { x: lx + DX, rotation: 2.5, duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-hint", { opacity: 0, duration: 0.5, ease: "power1.in" }, 4.9);
+      tl.to("#bo-green", { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power2.inOut" }, 4.6);
+      tl.to("#bo-trail", { opacity: 0, duration: 0.15 }, 5.05);
+      tl.to("#bo-touch", { opacity: 0, duration: 0.15 }, 5.12);
+      tl.fromTo("#bo-check", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(3)" }, 5.15);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.08, duration: 0.05 }, 5.15);
+      tl.to("#flash", { opacity: 0, duration: 0.25 }, 5.2);
+      tl.to("#bo-opt", { x: lx, rotation: 0, duration: 0.2, ease: "back.out(2)" }, 5.55);
+      tl.to("#bo-opt", { x: ox, y: oy, scale: os, duration: 0.28, ease: "power3.in" }, 5.75);
+      tl.to("#stage", { filter: "brightness(1)", duration: 0.25 }, 5.8);
+      tl.set("#qB", { opacity: 1 }, 6.03);
+      tl.set("#opt-cover", { opacity: 0 }, 6.03);
+      tl.set("#bo-opt", { opacity: 0 }, 6.03);
+      tl.fromTo("#plus20", { y: 8, opacity: 0, scale: 0.6 }, { y: -6, opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, 6.05);
+
+      // ===== S4 Result (6.3–8.1) — the ONE zoom-out: phone steps back, "YOU WIN!" breaks out
+      tl.set("#s-res", { x: 0, opacity: 0 }, 6.3);
+      tl.set(".sb-time", { opacity: 1 }, 6.3);
+      tl.to("#s-res", { opacity: 1, duration: 0.2 }, 6.3);
+      tl.to("#s-q", { opacity: 0, duration: 0.2 }, 6.3);
+      const RC = camState(201, 433, 1.45, 1000); // v2: go straight to the YOU WIN area, no zoom-out
+      tl.to("#phone", Object.assign({}, RC, { duration: 0.5, ease: "power3.inOut" }), 6.3);
+      capOut("#cap3", 6.25);
+      const [wx, wy] = toStage(16, 390, RC), ws = SC * RC.scale;
+      const WS = 2.5, wxBig = 540 - 185 * WS, wyBig = 360;
+      tl.set("#bo-win", { x: wx, y: wy, scale: ws, opacity: 0, filter: "brightness(0) invert(1)" }, 6.4);
+      tl.to("#bo-win", { opacity: 1, x: wxBig, y: wyBig, scale: WS, duration: 0.45, ease: "back.out(1.6)" }, 6.42);
+      tl.set("#burst", { y: -80 }, 6.4);
+      sparks.forEach((p, i) => tl.fromTo(p.el, { x: 0, y: 0, opacity: 1, rotation: 0, scale: 1 },
+        { x: p.x, y: p.y + 60, rotation: p.rot, opacity: 0, scale: 0.5, duration: 0.9, ease: "power3.out", immediateRender: false }, 6.46 + (i % 3) * 0.02));
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.12, duration: 0.05, immediateRender: false }, 6.44);
+      tl.to("#flash", { opacity: 0, duration: 0.3 }, 6.49);
+      tl.to("#res-pill1", { opacity: 1, duration: 0.25 }, 6.6);
+      tl.to("#res-pill2", { opacity: 1, duration: 0.25 }, 6.68);
+      tl.to("#bo-win", { x: wx, y: wy, scale: ws, filter: "brightness(1) invert(0)", duration: 0.25, ease: "power3.in" }, 7.4);
+      tl.set("#bo-win", { opacity: 0 }, 7.65);
+      tl.set("#res-win-in", { opacity: 1 }, 7.65);
+      cam(201, 802, 1.35, 7.62, 0.4, "power3.inOut", 1400);
+      tl.to("#stage", { "--sh": "800px", duration: 0.4, ease: "power3.inOut" }, 7.62);
+      tl.to("#stage", { "--sh": "620px", duration: 0.4 }, 8.1);
+      tap(145, 802, 7.7, 7.98);
+      capIn("#cap4", 6.55); // v2: caption lands with YOU WIN so it stays readable
+      capOut("#cap4", 8.05);
+
+      // ===== S5 History (8.1–9.1) — push in, phone settles back to normal size, cards stagger
+      push("#s-res", "#s-hist", 8.1, 0.4);
+      tl.to("#phone", { scale: 1, x: 0, y: 0, duration: 0.55, ease: "power2.inOut" }, 8.1);
+      capIn("#cap5", 8.2);
+      ["#h1", "#h2", "#h3"].forEach((id, i) => tl.fromTo(id, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 8.35 + i * 0.1));
+
+      // ===== End timing marker (pushed to the very end by the later shiftChildren calls)
+      capOut("#cap5", 9.05);
+      tl.to({}, { duration: 0.01 }, 9.98);
+
+      // ===== Eliminate demo (swipe left) — inserted at 4.2, rest of the timeline shifted by DT
+      const DT = 1.4;
+      tl.shiftChildren(DT, false, 4.15);
+      const [ex, ey] = toStage(15.5, 338.5, QC);
+      const LIFT2 = 2.0, eLX = 540 - 185.5 * LIFT2, eLY = ly, SL = 55, efx = eLX + 300 * LIFT2, efy = eLY + 25 * LIFT2;
+      tl.set("#elim-cover", { opacity: 1 }, 4.2);
+      tl.set("#bo-elim", { x: ex, y: ey, scale: os, rotation: 0, opacity: 1 }, 4.2);
+      tl.to("#stage", { filter: "brightness(0.93) saturate(0.85)", duration: 0.3 }, 4.2);
+      tl.to("#bo-elim", { x: eLX, y: eLY, scale: LIFT2, duration: 0.3, ease: "back.out(1.5)" }, 4.2);
+      tl.to("#bo-hint2", { opacity: 1, duration: 0.15 }, 4.35);
+      tl.set("#bo-touch", { x: efx, y: efy + 40 }, 4.3);
+      tl.to("#bo-touch", { opacity: 1, y: efy, duration: 0.15, ease: "power2.out" }, 4.4);
+      tl.to("#bo-touch .dot", { scale: 0.8, duration: 0.08 }, 4.52);
+      tl.to("#bo-touch", { x: efx - SL * LIFT2, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-elim .slide", { x: -SL, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-elim", { rotation: -2.5, duration: 0.4, ease: "power2.inOut" }, 4.55);
+      tl.to("#bo-hint2", { opacity: 0, duration: 0.5, ease: "power1.in" }, 4.85);
+      tl.to("#bo-elim .strike", { width: 262, duration: 0.3, ease: "none" }, 4.98);
+      tl.to("#bo-elim .dim", { opacity: 0, duration: 0.3 }, 4.98);
+      tl.to("#bo-touch", { opacity: 0, duration: 0.12 }, 5.0);
+      tl.to("#bo-touch .dot", { scale: 1, duration: 0.1 }, 5.0);
+      tl.to("#bo-elim .undo", { opacity: 1, duration: 0.2 }, 5.25);
+      tl.to("#bo-elim .slide", { x: 0, duration: 0.2, ease: "power2.out" }, 5.35);
+      tl.to("#bo-elim", { rotation: 0, duration: 0.2, ease: "power2.out" }, 5.35);
+      tl.to("#bo-elim", { x: ex, y: ey, scale: os, duration: 0.25, ease: "power3.in" }, 5.5);
+      tl.set("#q-elim", { opacity: 1 }, 5.75);
+      tl.set("#bo-elim", { opacity: 0 }, 5.75);
+
+      // ===== Steps 05–11 (release 6): helpers + initial states here; the steps themselves are written after Steps 12–End (they need the +4.0s shift)
+      const HC = (sx, sy) => camState(sx, sy, 1.3, 1250);
+      const WIDE = fitCam({ scale: 1.1, x: 0, y: 60 });
+      const camTo = (c, t, d = 0.55, ease = "power2.inOut") => tl.to("#phone", Object.assign({}, c, { duration: d, ease }), t);
+      const pop = (from, to, t, d = 0.36) => {
+        tl.set(to, { opacity: 1, x: -W * 0.3, filter: "brightness(0.45)" }, t);
+        tl.to(to, { x: 0, filter: "brightness(1)", duration: d, ease: "power3.inOut" }, t);
+        tl.to(from, { x: W, duration: d, ease: "power3.inOut" }, t);
+      };
+      gsap.set(["#s-hist2", "#s-det"], { x: W });
+      gsap.set("#sheet-d", { y: 610 });
+      gsap.set("#sheet-h", { y: 468 });
+      gsap.set("#s-home2", { opacity: 0 });
+      gsap.set("#s-rn", { x: W });
+      gsap.set("#s-ra", { opacity: 0 });
+      gsap.set("#rsheet", { y: 537 });
+
+      // ===== v2 pacing: hold the swipe hints and "Win or learn" longer (+3.0s total)
+      // v4: swipes start with the VO word "swipe" (no waiting); small gap only so the first VO line can finish before the second swipe
+      tl.shiftChildren(0.5, false, 5.5);
+      tl.shiftChildren(1.0, false, 9.25);  // YOU WIN + "Win or learn" held ~1s longer
+
+      // ===== v2: Steps 12–18 + end card, written in final timeline coordinates (after the pacing shifts)
+      gsap.set(["#s-hist4", "#s-list1", "#s-lbw", "#s-lba", "#s-prof"], { opacity: 0 });
+      gsap.set(["#s-tb1", "#s-tb2", "#s-cardio"], { x: W });
+      gsap.set(["#sheet-u", "#sheet-ub"], { y: 600 });
+      gsap.set("#tiers", { opacity: 0 });
+
+      // S12 Open the textbook: History tab → "Chronic heart failure" topic link → textbook (bottom nav stays)
+      capOut("#cap11", 27.15);
+      capIn("#cap12", 27.35);
+      camTo(camState(120, 803, 1.3, 1150), 27.2, 0.5);
+      tap(120, 803, 27.45, 27.8);
+      tl.to("#s-hist4", { opacity: 1, duration: 0.2, ease: "power1.out" }, 27.95);
+      camTo(HC(112, 380), 28.0, 0.55);
+      tap(112, 380, 28.4, 28.75);
+      push("#s-hist4", "#s-tb1", 28.9, 0.4);
+      camTo(WIDE, 28.9, 0.6);
+
+      // S13 Open another one: Textbook tab → Cardiology → Acute heart failure (bottom nav stays)
+      capOut("#cap12", 30.45);
+      capIn("#cap13", 30.6);
+      camTo(camState(40, 803, 1.3, 1150), 30.55, 0.5);
+      tap(40, 803, 30.85, 31.2);
+      tl.to("#s-list1", { opacity: 1, duration: 0.2, ease: "power1.out" }, 31.35);
+      tl.set("#s-tb1", { opacity: 0 }, 31.6);
+      camTo(HC(300, 230), 31.4, 0.55);
+      tap(300, 230, 31.9, 32.25);
+      push("#s-list1", "#s-cardio", 32.4, 0.4);
+      camTo(camState(201, 298, 1.2, 1250), 32.4, 0.5);
+      tap(160, 298, 32.9, 33.25);
+      push("#s-cardio", "#s-tb2", 33.4, 0.4);
+      camTo(WIDE, 33.4, 0.6);
+      tl.set(["#s-list1", "#s-cardio"], { opacity: 0 }, 33.9);
+
+      // S14 Two at once: toggle between the History and Textbook buttons in the bottom nav
+      capOut("#cap13", 35.1);
+      capIn("#cap14", 35.25);
+      camTo({ scale: 1, x: 0, y: 0 }, 35.1, 0.5);
+      tap(120, 803, 35.5, 35.85);
+      tl.set("#s-tb1", { opacity: 1 }, 35.9);
+      tl.to("#s-tb2", { opacity: 0, duration: 0.18 }, 35.95);
+      tap(40, 803, 36.4, 36.75);
+      tl.to("#s-tb2", { opacity: 1, duration: 0.18 }, 36.85);
+      tap(120, 803, 37.3, 37.65);
+      tl.to("#s-tb2", { opacity: 0, duration: 0.18 }, 37.75);
+      camTo(WIDE, 38.05, 0.4);
+
+      // S15 Check the leaderboards: trophy tab
+      capOut("#cap14", 38.4);
+      capIn("#cap15", 38.6);
+      camTo(camState(281, 803, 1.2, 1150), 38.5, 0.45);
+      tap(281, 803, 38.6, 38.95);
+      tl.to("#s-lbw", { opacity: 1, duration: 0.2, ease: "power1.out" }, 39.1);
+      camTo(WIDE, 39.1, 0.6);
+      camTo(camState(201, 470, 1.15, 1200), 39.9, 1.2, "sine.inOut");
+
+      // S16 Find your university: View by… → sheet → tap search → type "manc" → results → University of Manchester
+      capOut("#cap15", 41.25);
+      capIn("#cap16", 41.4);
+      camTo(camState(201, 94, 1.2, 1000), 41.2, 0.5);
+      tap(300, 94, 41.5, 41.85);
+      tl.to("#dim2", { opacity: 0.25, duration: 0.35, ease: "power2.out" }, 42.0);
+      tl.to("#sheet-u", { y: 0, duration: 0.5, ease: "expo.out" }, 42.0);
+      camTo(camState(201, 398, 1.25, 1250), 42.1, 0.5);
+      tap(200, 396, 42.5, 42.85);
+      tl.set("#typed", { opacity: 1 }, 42.9);
+      tl.fromTo("#caret", { opacity: 1 }, { opacity: 0, duration: 0.18, yoyo: true, repeat: 5, ease: "steps(1)" }, 42.9);
+      [43.0, 43.14, 43.28, 43.42].forEach((t, k) => tl.set("#typed .tc:nth-of-type(" + (k + 1) + ")", { opacity: 1 }, t));
+      camTo(camState(201, 462, 1.2, 1250), 43.7, 0.45);
+      tl.set("#sheet-u", { opacity: 0 }, 43.75);
+      tl.set("#sheet-ub", { y: 0, opacity: 1 }, 43.75);
+      tap(110, 462, 44.1, 44.45);
+      tl.fromTo("#pick", { opacity: 0 }, { opacity: 1, duration: 0.12, immediateRender: false }, 44.45);
+      tl.to("#sheet-ub", { y: 600, duration: 0.32, ease: "power3.in" }, 44.65);
+      tl.set("#typed", { opacity: 0 }, 44.65);
+      tl.to("#dim2", { opacity: 0, duration: 0.3 }, 44.7);
+      tl.to("#s-lba", { opacity: 1, duration: 0.25, ease: "power1.out" }, 44.85);
+      camTo(WIDE, 44.7, 0.55);
+
+      // S17 Display your badges: Profile tab, push into the banner, then the three badges lift out of the phone
+      capOut("#cap16", 45.55);
+      capIn("#cap17", 45.7);
+      camTo(camState(361, 803, 1.2, 1150), 45.6, 0.45);
+      tap(361, 803, 45.85, 46.2);
+      tl.to("#s-prof", { opacity: 1, duration: 0.2, ease: "power1.out" }, 46.35);
+      camTo(WIDE, 46.35, 0.55);
+      const C17 = camState(201, 311, 1.5, 1150);
+      tl.to("#phone", Object.assign({}, C17, { duration: 0.5, ease: "power2.inOut" }), 47.25);
+      const [bgx, bgy] = toStage(6, 278, C17), bgs = SC * C17.scale, BL = 3.2;
+      tl.set("#bo-badges", { x: bgx, y: bgy, scale: bgs, opacity: 1 }, 47.85);
+      tl.to("#stage", { filter: "brightness(0.5)", duration: 0.3 }, 47.85);
+      tl.to("#bo-badges", { x: 540 - 107 * BL, y: 985 - 33 * BL, scale: BL, duration: 0.5, ease: "back.out(1.3)" }, 47.85);
+      capOut("#cap17", 48.35);
+      // iris: navy circle grows from the badges and becomes the tier-climb background
+      tl.fromTo("#iris", { scale: 0, opacity: 1 }, { scale: 18, opacity: 1, duration: 0.45, ease: "power3.in", immediateRender: false }, 48.45);
+      tl.to("#bo-badges", { opacity: 0, scale: BL * 1.35, x: 540 - 107 * BL * 1.35, y: 985 - 33 * BL * 1.35, duration: 0.25, ease: "power2.in" }, 48.7);
+      tl.to("#tiers", { opacity: 1, duration: 0.2, ease: "power1.out" }, 48.8);
+      tl.set("#iris", { opacity: 0 }, 49.05);
+      tl.to("#stage", { opacity: 0, duration: 0.2 }, 48.8); // transparent build: no navy iris/bg to hide the phone, so fade it out for the tier climb + end card
+
+      // S18 Make your way to Diamond: tier climb (stone → bronze → silver → gold → diamond), ported from the 15s promo
+      capIn("#cap18", 49.0);
+      const tNames = ["#t-stone", "#t-bronze", "#t-silver", "#t-gold", "#t-diamond"];
+      const TT = 48.9, tierAt = [0, 0.5, 1.0, 1.5, 2.0].map(x => TT + x);
+      gsap.set(tNames, { opacity: 0 });
+      gsap.set(".t-tl", { yPercent: 150 });
+      gsap.set("#t-fill", { scaleX: 0 });
+      const tburst = (el, from, to, t) => {
+        tl.fromTo(el, Object.assign({}, from, { opacity: 0 }), { opacity: from.opacity == null ? 1 : from.opacity, duration: 0.001, immediateRender: false }, t);
+        tl.to(el, to, t + 0.001);
+      };
+      tl.fromTo("#t-rays", { rotation: 0 }, { rotation: 60, duration: 3.6, ease: "none" }, TT);
+      tl.fromTo("#t-raysd", { rotation: 0 }, { rotation: -40, duration: 3.0, ease: "none" }, tierAt[4]);
+      tl.fromTo("#t-wrap", { y: 0 }, { y: -24, duration: 0.75, ease: "sine.inOut", yoyo: true, repeat: 3 }, TT);
+      tl.fromTo(["#t-streak", "#t-cap"], { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", stagger: 0.06 }, TT + 0.1);
+      tNames.forEach((id, i) => {
+        const t = tierAt[i];
+        tl.fromTo(id, { opacity: 0, scale: i === 0 ? 0.4 : 1.35, rotationY: i === 0 ? 0 : -70, transformPerspective: 1400 },
+          { opacity: 1, scale: 1, rotationY: 0, duration: i === 0 ? 0.5 : 0.36, ease: i === 0 ? "back.out(1.6)" : "back.out(2)" }, t);
+        if (i > 0) tl.to(tNames[i - 1], { opacity: 0, scale: 0.8, duration: 0.12, ease: "power2.in" }, t);
+        tl.fromTo("#t-tl" + i, { yPercent: 150 }, { yPercent: 0, duration: 0.3, ease: "expo.out" }, t + 0.02);
+        if (i > 0) tl.to("#t-tl" + (i - 1), { yPercent: -150, duration: 0.25, ease: "power3.in" }, t);
+        tl.to("#t-d" + i + " i", { opacity: 1, duration: 0.15 }, t + 0.05);
+        tl.to("#t-d" + i, { color: "#ffffff", borderColor: "rgba(255,255,255,.9)", duration: 0.15 }, t + 0.05);
+        tl.fromTo("#t-d" + i, { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, t + 0.05);
+        tl.to("#t-fill", { scaleX: i / 4, duration: 0.3, ease: "power2.out" }, t);
+        if (i > 0) tl.fromTo("#t-bg", { scale: 1.06 }, { scale: 1, duration: 0.4, ease: "power2.out" }, t);
+      });
+      const D = tierAt[4];
+      tl.fromTo("#t-flash", { opacity: 0 }, { opacity: 0.85, duration: 0.03, immediateRender: false }, D);
+      tl.to("#t-flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, D + 0.03);
+      tburst("#t-shock", { scale: 0.5 }, { scale: 5, opacity: 0, duration: 0.8, ease: "expo.out" }, D);
+      tl.to("#t-raysd", { opacity: 1, duration: 0.2 }, D);
+      tl.to("#t-rays", { opacity: 0, duration: 0.2 }, D);
+      tl.fromTo("#t-wrap", { x: 0 }, { immediateRender: false, x: 14, duration: 0.04, repeat: 5, yoyo: true, ease: "none" }, D);
+      tl.to("#t-wrap", { scale: 1.08, duration: 0.4, ease: "power2.out" }, D + 0.05);
+      const tsp = document.getElementById("t-sparks");
+      let seed = 20260211;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < 22; i++) {
+        const sp = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sp.setAttribute("viewBox", "0 0 60 60"); sp.setAttribute("class", "t-spark"); sp.style.opacity = "0";
+        sp.innerHTML = '<path d="M30 0 C32 22 38 28 60 30 C38 32 32 38 30 60 C28 38 22 32 0 30 C22 28 28 22 30 0Z" fill="' + (i % 3 === 0 ? "#ffffff" : "#7ce7ff") + '"/>';
+        tsp.appendChild(sp);
+        const ang = rnd() * Math.PI * 2, dist = 260 + rnd() * 300, t0 = D + 0.02 + rnd() * 0.1;
+        tburst(sp, { x: 0, y: 0, scale: 0.2, rotation: 0 }, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, scale: 0.5 + rnd() * 0.9, rotation: 180, duration: 0.6 + rnd() * 0.3, ease: "expo.out" }, t0);
+        tl.to(sp, { opacity: 0, scale: 0, duration: 0.3, ease: "power2.in" }, D + 0.6 + rnd() * 0.2);
+      }
+
+      // End card (game-y): diamond shrinks into a glowing core, 8 feature cards slam in, charge up, implode into the MedRoyale logo
+      capOut("#cap18", 51.35);
+      tl.to(["#t-streak", "#t-cap", "#t-label"], { opacity: 0, duration: 0.2 }, 51.35);
+      tl.to("#t-wrap", { scale: 0.42, duration: 0.35, ease: "back.in(1.4)" }, 51.4);
+
+      // streak lines for the charge-up (drawn once, deterministic)
+      const svgNS = "http://www.w3.org/2000/svg", stk = document.getElementById("streaks");
+      for (let i = 0; i < 56; i++) {
+        const a = (i / 56) * Math.PI * 2, r1 = 430 + (i % 4) * 70, r2 = 1100;
+        const ln = document.createElementNS(svgNS, "line");
+        ln.setAttribute("x1", 1100 + Math.cos(a) * r1); ln.setAttribute("y1", 1100 + Math.sin(a) * r1);
+        ln.setAttribute("x2", 1100 + Math.cos(a) * r2); ln.setAttribute("y2", 1100 + Math.sin(a) * r2);
+        ln.setAttribute("stroke", i % 3 === 0 ? "#7ce7ff" : "#ffffff"); ln.setAttribute("stroke-opacity", "0.55");
+        ln.setAttribute("stroke-width", i % 2 ? 4 : 7); ln.setAttribute("stroke-linecap", "round");
+        stk.appendChild(ln);
+      }
+
+      // screen shake on both full-frame layers; odd repeat → even iteration count → ends back at 0
+      const shake = (t, amp, n) => tl.fromTo(["#tiers", "#fin"], { x: 0, y: 0 }, { x: amp, y: -amp * 0.7, duration: 0.035, repeat: n, yoyo: true, ease: "none", immediateRender: false }, t);
+
+      // 8 feature cards slam in, one every 0.1s, alternating around the core
+      const CARDS = [[200, 370, -9], [880, 1630, -9], [880, 370, 9], [200, 1630, 9], [196, 1000, -13], [884, 1000, 13], [540, 300, 0], [540, 1700, 0]];
+      CARDS.forEach(([cx, cy, rot], k) => {
+        const t = 51.6 + k * 0.1, dx = cx - 540, dy = cy - 1000, len = Math.hypot(dx, dy) || 1, id = "#card" + k;
+        tl.fromTo(id, { x: dx / len * 700, y: dy / len * 700, scale: 1.9, rotation: rot * 4, opacity: 0 },
+          { x: 0, y: 0, scale: 1, rotation: rot, opacity: 1, duration: 0.2, ease: "back.out(1.8)", immediateRender: false }, t);
+        tl.fromTo(id + " .fl", { opacity: 0.9 }, { opacity: 0, duration: 0.25, immediateRender: false }, t + 0.18);
+        shake(t + 0.18, 5, 1);
+        // charge-up tremble (12 iterations → back at x 0)
+        tl.fromTo(id, { x: 0 }, { x: k % 2 ? -7 : 7, duration: 0.032, repeat: 11, yoyo: true, ease: "none", immediateRender: false }, 52.5);
+        // implode into the core
+        tl.to(id, { x: 540 - cx, y: 1000 - cy, scale: 0.05, rotation: rot + 200, duration: 0.2, ease: "expo.in" }, 52.88 + k * 0.008);
+        tl.set(id, { opacity: 0 }, 53.09);
+      });
+
+      // charge-up: core glows, orb pulses, streaks rush inward
+      tl.fromTo("#core", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1.4, duration: 0.55, ease: "power2.in", immediateRender: false }, 52.35);
+      tl.to("#t-wrap", { scale: 0.5, duration: 0.12, yoyo: true, repeat: 3, ease: "sine.inOut" }, 52.4);
+      tl.fromTo("#streaks", { scale: 1.35, opacity: 0, rotation: 0 }, { scale: 0.45, opacity: 0.9, rotation: 12, duration: 0.5, ease: "power2.in", immediateRender: false }, 52.4);
+      tl.to("#streaks", { opacity: 0, duration: 0.08 }, 52.95);
+      tl.to("#t-wrap", { scale: 0, opacity: 0, duration: 0.2, ease: "expo.in" }, 52.88);
+
+      // implosion → white flash → clean logo reveal (no rays, no particles)
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.85, duration: 0.06, immediateRender: false }, 53.0);
+      tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 53.08);
+      tl.to("#core", { opacity: 0, duration: 0.3 }, 53.05);
+      tl.set("#fin-bg", { opacity: 1 }, 53.03);
+      tl.to("#tiers", { opacity: 0, duration: 0.12 }, 53.03); // transparent build: fin-bg no longer hides the tier rays
+      tl.fromTo("#lg", { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "expo.out", immediateRender: false }, 53.05);
+      tl.fromTo("#lg-glow", { opacity: 0, scale: 0.8 }, { opacity: 0.55, scale: 1, duration: 0.9, ease: "power2.out", immediateRender: false }, 53.05);
+
+      // tagline: both lines fade up, then a soft shine passes over the logo
+      tl.fromTo("#lg-shine", { backgroundPosition: "150% 0%" }, { backgroundPosition: "-50% 0%", duration: 0.7, ease: "power2.inOut", immediateRender: false }, 53.9);
+      tl.to({}, { duration: 0.01 }, 54.59);
+      // ===== Steps 05–11 (release 6 content). Steps 12–End move +4.0s (= 2 bars @120bpm) to make room; this block is written in final time + 0.35 (the −0.35 shift below applies to it too)
+      tl.shiftChildren(-1.0, false, 34.5); // v4 r2: AHF textbook held ~2.1s → ~1.1s (Aamir)
+      tl.shiftChildren(4.0, false, 26.9);
+      const f = t => t + 0.35;
+      const SD = "#sheet-d", SH = "#sheet-h";
+      // finger presses at (x, y0) and drags up to y1; the sheet is animated separately with the same timing
+      const dragUp = (t, x, y0, y1, d = 0.5) => {
+        tl.set("#touch", { x, y: y0 }, t - 0.25);
+        tl.to("#touch", { opacity: 1, duration: 0.1 }, t - 0.25);
+        tl.to("#touch-dot", { scale: 0.72, duration: 0.07 }, t);
+        tl.to("#touch", { y: y1, duration: d, ease: "power2.inOut" }, t + 0.05);
+        tl.to("#touch-dot", { scale: 1, duration: 0.1 }, t + 0.05 + d);
+        tl.to("#touch", { opacity: 0, duration: 0.12 }, t + 0.07 + d);
+      };
+
+      // Step 05 Tap a question: question 72yo → details → explanation sheet (swipe up) → tap the comments tab
+      tl.set("#s-hist2", { x: 0 }, f(13.05));
+      capIn("#cap6", f(13.25));
+      camTo(HC(200, 448), f(13.2), 0.55);
+      tap(200, 448, f(13.65), f(14.0));
+      push("#s-hist2", "#s-det", f(14.15), 0.4);
+      camTo(WIDE, f(14.15), 0.6);
+      tl.to(SD, { y: 462, duration: 0.3, ease: "power3.out" }, f(14.65));
+      dragUp(f(15.0), 201, 628, 166, 0.5);
+      tl.to(SD, { y: 0, duration: 0.5, ease: "power2.inOut" }, f(15.05));
+      tl.to("#dimd", { opacity: 0.25, duration: 0.4, ease: "power2.out" }, f(15.05));
+      camTo(camState(201, 420, 1.2, 1150), f(15.6), 0.55);
+      camTo(camState(290, 235, 1.3, 1100), f(16.65), 0.45);
+      tap(311, 199, f(16.8), f(17.15));
+      tl.to("#sl-c", { opacity: 1, duration: 0.18 }, f(17.2));
+      camTo(camState(201, 380, 1.2, 1150), f(17.3), 0.5);
+
+      // Step 06 Open the flashcard: back to history, View flashcard → sheet peeks with the front only
+      capOut("#cap6", f(18.6));
+      capIn("#cap7", f(18.75));
+      tl.to(SD, { y: 610, duration: 0.32, ease: "power3.in" }, f(18.65));
+      tl.to("#dimd", { opacity: 0, duration: 0.3 }, f(18.7));
+      camTo(camState(110, 94, 1.2, 1000), f(18.7), 0.5);
+      tap(24, 92, f(18.85), f(19.15));
+      pop("#s-det", "#s-hist2", f(19.3));
+      camTo(HC(295, 520), f(19.3), 0.6);
+      tap(295, 520, f(19.55), f(19.9));
+      tl.to("#dim", { opacity: 0.25, duration: 0.3 }, f(20.0));
+      tl.to(SH, { y: 320, duration: 0.3, ease: "power3.out" }, f(20.0));
+      camTo(camState(201, 690, 1.15, 1250), f(20.05), 0.5);
+
+      // Step 07 Like it?: swipe the sheet up to reveal the answer
+      capOut("#cap7", f(20.7));
+      capIn("#capL", f(20.85));
+      dragUp(f(21.0), 201, 628, 308, 0.5);
+      tl.to(SH, { y: 0, duration: 0.5, ease: "power2.inOut" }, f(21.05));
+      camTo(camState(201, 470, 1.15, 1150), f(21.5), 0.55);
+
+      // Step 08 Add it to review mode: sheet down, tap "Review mode +" on the same question → turns into Remove
+      capOut("#capL", f(22.9));
+      capIn("#cap8", f(23.05));
+      tl.to(SH, { y: 468, duration: 0.32, ease: "power3.in" }, f(23.1));
+      tl.to("#dim", { opacity: 0, duration: 0.3 }, f(23.15));
+      camTo(HC(107, 520), f(23.1), 0.55);
+      tap(107, 520, f(23.45), f(23.8));
+      tl.fromTo("#flip", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, f(23.85));
+      camTo({ scale: 1, x: 0, y: 0 }, f(24.45), 0.45);
+
+      // Step 09 Open review mode: Home tab → Review mode row
+      capOut("#cap8", f(25.1));
+      capIn("#cap9", f(25.25));
+      camTo(camState(201, 803, 1.3, 1150), f(25.2), 0.45);
+      tap(201, 803, f(25.4), f(25.7));
+      tl.to("#s-home2", { opacity: 1, duration: 0.2, ease: "power1.out" }, f(25.85));
+      camTo(HC(201, 732), f(25.9), 0.45);
+      tap(201, 732, f(26.2), f(26.5));
+      push("#s-home2", "#s-rn", f(26.65), 0.4);
+
+      // Step 10 Open it: the same flashcard in review mode, swipe "Show answer" up
+      capOut("#cap9", f(27.0));
+      capIn("#cap10", f(27.15));
+      camTo(camState(201, 225, 1.2, 900), f(26.7), 0.5); // v4: show the flashcard front (top of the screen) for ~1s first
+      camTo(camState(200, 740, 1.25, 1250), f(27.25), 0.5); // then zoom down to the bottom for the swipe
+      // timing and easing sampled frame-by-frame (60fps) from the screen recording of the real swipe: 0.517s, fast in the middle, slow at the top,
+      // slight overshoot (~8pt) then settles; the rating row fades in while the sheet rises (0.097s → 0.317s after the start)
+      const SWP = [0, 0.013, 0.025, 0.049, 0.083, 0.136, 0.178, 0.230, 0.281, 0.330, 0.377, 0.422, 0.466, 0.507, 0.549, 0.587, 0.625, 0.660, 0.694, 0.727, 0.757, 0.788, 0.815, 0.842, 0.868, 0.892, 0.915, 0.935, 0.955, 0.973, 0.986, 1];
+      const swipeEase = u => { const x = Math.min(Math.max(u, 0), 1) * (SWP.length - 1), i = Math.min(Math.floor(x), SWP.length - 2); return SWP[i] + (SWP[i + 1] - SWP[i]) * (x - i); };
+      const tM = f(27.7), TR = 544.6, SWD = 31 / 60;
+      tl.set("#touch", { x: 200, y: 726 }, tM - 0.4);
+      tl.to("#touch", { opacity: 1, duration: 0.1 }, tM - 0.4);
+      tl.to("#touch-dot", { scale: 0.72, duration: 0.07 }, tM - 0.12);
+      tl.to("#touch", { y: 726 - TR, duration: SWD, ease: swipeEase }, tM);
+      tl.to("#touch-dot", { scale: 1, duration: 0.1 }, tM + SWD);
+      tl.to("#touch", { opacity: 0, duration: 0.12 }, tM + SWD + 0.02);
+      tl.set("#s-ra", { opacity: 1 }, tM - 0.02);
+      tl.to("#rsheet", { y: 537 - TR, duration: SWD, ease: swipeEase }, tM);
+      tl.to("#rsheet", { y: 0, duration: 0.5, ease: "sine.inOut" }, tM + SWD + 0.02);
+      tl.to("#rrate", { opacity: 1, duration: 0.22, ease: "none" }, tM + 0.097);
+      camTo(WIDE, tM + 0.05, 0.65);
+
+      // Step 11 Rate it: Easy → comes back in 2.2 months (as labelled on the screen)
+      capOut("#cap10", f(28.9));
+      capIn("#cap11", f(29.05));
+      camTo(HC(201, 737), f(28.95), 0.5);
+      tap(344, 737, f(29.4), f(29.7));
+      tl.fromTo("#easy-on", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)", immediateRender: false }, f(29.75));
+      tl.fromTo("#tip", { opacity: 0, y: 10, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2.2)", immediateRender: false }, f(29.9));
+      camTo({ scale: 1, x: 0, y: 0 }, f(30.35), 0.4);
+      tl.set("#s-ra", { opacity: 0 }, f(32.0)); // Step 12 history is fully opaque by now
+
+      // v4: Step 10 holds ~1s on the flashcard front before zooming down; then pull Steps 05–End forward 1.5s (the swipe pacing at the start is shorter now)
+      tl.shiftChildren(1.0, false, f(27.2));
+      tl.shiftChildren(-1.5, false, 13.0);
+
+      // ===== v2 Step 04: result screen stays in the phone, camera focuses the middle (YOU WIN), then taps Question history
+      tl.to("#stage", { "--so": 0, duration: 0.3 }, 8.25);
+      tl.fromTo("#res-win-in", { scale: 0.55, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.6)", immediateRender: false }, 8.65);
+      tl.fromTo(["#res-pill1", "#res-pill2"], { y: 12 }, { y: 0, duration: 0.3, ease: "power3.out", stagger: 0.06, immediateRender: false }, 8.7);
+      tl.to("#stage", { "--so": 1, duration: 0.25 }, 10.95); // lands at 12.1 after the −0.35 shift below
+      // Step 04 is now ~0.35s shorter: pull everything after it forward
+      tl.shiftChildren(-0.35, false, 10.3);
+tl.set("#glare", { width: 756, height: 1644 }, 0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

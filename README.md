@@ -2,7 +2,7 @@
 
 Internal web tool: Imelda or Aamir drops a raw 1v1 "Medic vs medics" video, the AI suggests hooks and edits it on a locked HyperFrames style (Blue or Black), they approve, and it posts to @medroyaleuk as a trial reel. Results come back to Google Sheets for a weekly recap.
 
-**Start here: [docs/HANDOVER.md](docs/HANDOVER.md).**
+**Imelda leaves MedRoyale at the end of December 2026. Aamir: start with [HANDOVER.md](HANDOVER.md).**
 
 Plan: [docs/plan/2026-11-09-website-automation-plan.md](docs/plan/2026-11-09-website-automation-plan.md) (copy of `../website-automation/docs/…`)
 Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)

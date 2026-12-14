@@ -1,0 +1,8 @@
+renders/
+.hyperframes/
+node_modules/
+.thumbnails/
+.waveform-cache/
+*.log
+# rendered by taps-overlay, copied in by hand before rendering phone-3d
+download-app-phone/phone-3d/flow-hero-6-taps-png.mp4
