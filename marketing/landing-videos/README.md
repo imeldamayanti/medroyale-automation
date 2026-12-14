@@ -6,6 +6,31 @@ The website itself is a different repo, `Medroyale/medroyale-landing-page`. It o
 
 This repo normally keeps images and video out of git. This folder is the exception: its screens, music and screen recording were added on purpose (`git add -f`), so the videos can be rebuilt without Imelda's Mac.
 
+## What they look like
+
+The files in `preview/` are copies of what is live on 14 December 2026. The GIFs play right on this page without sound. GitHub cannot play an MP4 inside a page: click the MP4, then download it or open it with **View raw**.
+
+### Home hero card (56.8 s, with music)
+
+![Home hero card, the whole video](preview/home-hero-card.gif)
+
+Full video: [preview/home-hero-card.mp4](preview/home-hero-card.mp4). This is the live `hero-card-v7.mp4`, HEVC: it opens in QuickTime or Safari.
+
+| | | | |
+| --- | --- | --- | --- |
+| ![0:02](preview/screens/home-hero-card-02s.jpg)<br>0:02 No match? Play a bot | ![0:08](preview/screens/home-hero-card-08s.jpg)<br>0:08 Swipe to answer | ![0:15](preview/screens/home-hero-card-15s.jpg)<br>0:15 Tap a question | ![0:22](preview/screens/home-hero-card-22s.jpg)<br>0:22 Like it? Add it to review mode |
+| ![0:29](preview/screens/home-hero-card-29s.jpg)<br>0:29 Rate it: Easy | ![0:36](preview/screens/home-hero-card-36s.jpg)<br>0:36 Open another one | ![0:43](preview/screens/home-hero-card-43s.jpg)<br>0:43 Check the leaderboards | ![0:52](preview/screens/home-hero-card-52s.jpg)<br>0:52 Make your way to Diamond |
+
+### Download-app phone (12 s, silent loop)
+
+![Download-app phone, the whole video](preview/download-app-phone.gif)
+
+Full video: [preview/download-app-phone.mp4](preview/download-app-phone.mp4). This is the live `hero-iphone-v2.mp4`, H.264.
+
+| | | | |
+| --- | --- | --- | --- |
+| ![0:01](preview/screens/download-app-phone-01s.jpg)<br>0:01 Home, tap Find match | ![0:04](preview/screens/download-app-phone-04s.jpg)<br>0:04 Match found | ![0:07](preview/screens/download-app-phone-07s.jpg)<br>0:07 You win | ![0:10](preview/screens/download-app-phone-10s.jpg)<br>0:10 Leaderboard filtered by university |
+
 ## 1. What is live
 
 | Video | Where on the site | Files in the website repo's `public/video/` | Spec | Source here |
