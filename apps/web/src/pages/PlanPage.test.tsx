@@ -8,7 +8,7 @@ import { PlanSourceProvider } from '../data/planSource';
 import { SAMPLE_PLAN_DATA } from '../features/plan/sample';
 import { PlanPage } from './PlanPage';
 
-function renderPlan(over: { live?: boolean; note?: string | null } = {}) {
+function renderPlan(over: { live?: boolean; note?: string | null; now?: Date } = {}) {
   const source: PlanSource = { load: async (): Promise<PlanLoad> => ({ data: SAMPLE_PLAN_DATA, live: over.live ?? true, note: over.note ?? null }), write: vi.fn() };
   const data = new MockDataSource({ latencyMs: 0 });
   render(
@@ -16,7 +16,7 @@ function renderPlan(over: { live?: boolean; note?: string | null } = {}) {
       <PlanSourceProvider source={source}>
         <MemoryRouter initialEntries={['/plan']}>
           <Routes>
-            <Route path="/plan" element={<PlanPage initialWeek="2026-11-16" />} />
+            <Route path="/plan" element={<PlanPage initialWeek="2026-11-16" now={over.now} />} />
             <Route path="/videos/:id/:step" element={<p>Editor open</p>} />
           </Routes>
         </MemoryRouter>
@@ -118,6 +118,36 @@ describe('PlanPage', () => {
     await waitFor(() => expect(row).toHaveAccessibleName('Rank 1, Approved'));
     fireEvent.click(within(row).getAllByRole('cell')[1]!);
     expect(await screen.findByText('Editor open')).toBeInTheDocument();
+  });
+
+  it('adds an extra video picked by the analysis, posted today at 18:30 UK, and approves it like any other row', async () => {
+    const { data } = renderPlan({ now: new Date('2026-11-19T14:00:00Z') });
+    expect(await screen.findByText('0 of 4 approved')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a video' }));
+    const row = await rowOf(5);
+    expect(row).toHaveAccessibleName('Rank 5, Draft');
+    expect(within(row).getByText('Thu 19 Nov')).toBeInTheDocument();
+    expect(within(row).getByText(/18:30 UK/)).toBeInTheDocument();
+    expect(screen.getByText('0 of 5 approved')).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole('button', { name: 'Approve rank 5' }));
+    await waitFor(() => expect(row).toHaveAccessibleName('Rank 5, Approved'));
+    const extra = (await trials(data)).find((v) => v.trial!.rank === 5)!;
+    expect(extra).toMatchObject({ status: 'schedule_pending', trial: { weekStart: '2026-11-16', rank: 5 } });
+    expect(extra.postAtUk).toBe('2026-11-19T18:30:00.000Z');
+  });
+
+  it('generates the extra video again with the next best reel, and lets more be added', async () => {
+    renderPlan({ now: new Date('2026-11-19T14:00:00Z') });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a video' }));
+    const row = await rowOf(5);
+    const title = () => row.querySelector('.plan-title')!.textContent;
+    const first = title();
+    fireEvent.click(within(row).getByRole('button', { name: 'Generate another video for rank 5' }));
+    await waitFor(() => expect(title()).not.toBe(first));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a video' }));
+    expect(await rowOf(6)).toHaveAccessibleName('Rank 6, Draft');
+    // The second extra is a different reel from the first.
+    expect((await rowOf(6)).querySelector('.plan-title')!.textContent).not.toBe(title());
   });
 
   it('opens the hook in the editor, saving the row as a trial reel first', async () => {

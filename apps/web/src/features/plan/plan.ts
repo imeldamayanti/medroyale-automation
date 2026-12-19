@@ -20,7 +20,8 @@ export type Rules = {
 export const DEFAULT_RULES: Rules = { minAgeDays: 28, minDurationS: 25, avoid: ['nigeria', 'qmul', 'scrubs'], kurangMaxViewsX: 1.5, sedengMinViewsX: 2 };
 
 /** All Full, 4 posts a week (Imelda, 9 Nov): Tue, Thu, Sat, Sun at 18:00 UK; Monday is skipped. `day` = days after Monday. */
-export const SLOTS: { rank: number; day: number; tier: Tier }[] = [
+export type Slot = { rank: number; day: number; tier: Tier; /** "HH:MM" on a London clock. 18:00 when missing. */ time?: string };
+export const SLOTS: Slot[] = [
   { rank: 1, day: 1, tier: 'Top' },
   { rank: 2, day: 3, tier: 'Top' },
   { rank: 3, day: 5, tier: 'Mid' },
@@ -41,8 +42,8 @@ export function weekStartOf(d: Date): string {
   return addDays(ymd, -((dow + 6) % 7));
 }
 
-/** 18:00 on a London clock, `day` days after the Monday (handles GMT and BST). */
-export const slotPost = (weekStart: string, day: number): string => ukWallToIso(`${addDays(weekStart, day)}T18:00`);
+/** 18:00 (or `time`) on a London clock, `day` days after the Monday (handles GMT and BST). */
+export const slotPost = (weekStart: string, day: number, time = '18:00'): string => ukWallToIso(`${addDays(weekStart, day)}T${time}`);
 
 export const retention3s = (r: SourceReel): number | null => (r.skipRate === null ? null : 100 - r.skipRate);
 
@@ -193,13 +194,13 @@ function whyPicked(tier: Tier, c: Candidate, medianViews: number, syncedAt: stri
 }
 
 /** One slot filled with one candidate; the screen also uses it when a person swaps the video by hand. */
-export function makePick(weekStart: string, slot: { rank: number; day: number; tier: Tier }, c: Candidate, medianViews: number, syncedAt: string): Pick {
+export function makePick(weekStart: string, slot: Slot, c: Candidate, medianViews: number, syncedAt: string): Pick {
   const day = addDays(weekStart, slot.day);
   const weeks = Math.round(daysBetween(ukDay(c.reel.publishedAt), day) / 7);
   return {
     rank: slot.rank,
     tier: slot.tier,
-    post: slotPost(weekStart, slot.day),
+    post: slotPost(weekStart, slot.day, slot.time),
     reel: c.reel,
     videoId: c.videoId,
     retention3s: c.retention3s,
@@ -267,4 +268,31 @@ export function pickWeek(data: PlanData, weekStart: string, rules: Rules = DEFAU
   }
 
   return { weekStart, knownCount: known.length, medianViews, medianRetention, poolSize: candidates.length, unmatched: unmatched.length, candidates, picks };
+}
+
+/** Extra videos start at rank 5 (the four planned slots are 1 to 4); a trial reel's rank goes up to 8. */
+export const EXTRA_FIRST_RANK = 5;
+export const MAX_RANK = 8;
+/** Extras are posted at 18:30 UK, half an hour after the planned slots, so they never share a minute with one. */
+const EXTRA_TIME = '18:30';
+/** An extra needs this long before its post time to be approved, rendered and sent. */
+const EXTRA_LEAD_MS = 15 * 60_000;
+
+/** The slot of an extra video: today at 18:30 UK while that is still 15 minutes away, else the next day; never past Sunday. */
+export function extraSlot(weekStart: string, rank: number, now: Date): Slot {
+  for (let day = 0; day < 7; day++) {
+    if (Date.parse(slotPost(weekStart, day, EXTRA_TIME)) - now.getTime() >= EXTRA_LEAD_MS) return { rank, day, tier: 'Mid', time: EXTRA_TIME };
+  }
+  return { rank, day: 6, tier: 'Mid', time: EXTRA_TIME };
+}
+
+/**
+ * The analysis for an extra video: the best quality reel (retention, watch time, shares and saves) that is well above the
+ * account median, like the Mid slot, among the reels the week is not using and that are not resting on `day`. When none is
+ * above that line, the one with the most views. Undefined when nothing is left.
+ */
+export function pickExtra(plan: WeekPlan, taken: ReadonlySet<string>, day: string, rules: Rules = DEFAULT_RULES): Candidate | undefined {
+  const open = plan.candidates.filter((c) => !taken.has(c.videoId) && c.eligibleFrom <= day);
+  const midMin = Math.min(plan.medianViews * rules.sedengMinViewsX, median(plan.candidates.map((c) => c.reel.views)));
+  return open.filter((c) => c.reel.views >= midMin).sort((a, b) => b.score - a.score)[0] ?? open[0];
 }

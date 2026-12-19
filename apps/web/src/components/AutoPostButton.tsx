@@ -8,6 +8,8 @@ export type PostStatus = {
   /** `off` = no Instagram token; `dry-run` = only says what it would post; `live` = posts for real. */
   mode: 'off' | 'dry-run' | 'live';
   armed: { videoId: string; hook: string; postAtUk: string; status: string }[];
+  /** The engine has an Instagram token, so videos can be armed (the poster may be this Mac's or the cloud's). */
+  canArm: boolean;
 };
 export type ArmResult = { changed: string[]; skippedLate: string[] };
 
@@ -45,7 +47,7 @@ export function AutoPostButton({ load = loadStatus, arm = armWeek, pollMs = 8000
     };
   }, [load, pollMs]);
 
-  if (!s || s.mode === 'off') return null;
+  if (!s || !s.canArm) return null;
 
   const change = async (on: boolean) => {
     setBusy(true);
