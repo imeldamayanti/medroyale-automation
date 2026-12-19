@@ -66,11 +66,11 @@ walkthrough-master/  (9:16 walkthrough, 1080×1920)  --render 4K, transparent-->
 rays-layer/          (16:9 light rays only)          --render------------------>  rays-1920x1080.webm --------+
 ```
 
-The two projects share `home-hero-card/assets/`: the app screens exported from Figma, fonts and the music. The 9:16 walkthrough sits in the middle of the 16:9 card, and the rays layer fills the sides around it.
+The two projects share `home-hero-card/assets/`: the app screen images, fonts and the music. The 9:16 walkthrough sits in the middle of the 16:9 card, and the rays layer fills the sides around it.
 
 ### To change the walkthrough (a screen, a caption, a timing)
 
-1. Edit `home-hero-card/walkthrough-master/index.html`, or replace a PNG in `home-hero-card/assets/figma-light/` with the same name.
+1. Edit `home-hero-card/walkthrough-master/index.html`, or replace an app screen PNG in `home-hero-card/assets/` with a new one of the same name.
 2. `rays-layer/index.html` also contains the walkthrough timeline, which it uses to place the rays around the phone. If you change a timing, make the same change there, then check a composed frame (step 5) to see that the rays still line up.
 3. Check it: run `npx --yes hyperframes@0.8.96 preview` in `walkthrough-master/`.
 4. Render the transparent 4K master. It takes about 20 minutes:
