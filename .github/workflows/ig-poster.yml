@@ -4,7 +4,7 @@
 #
 # GitHub only runs scheduled workflows from the default branch, so this file has to be on main.
 # Secrets (Settings > Secrets and variables > Actions): IG_ACCESS_TOKEN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-# GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_URL. Variable IG_AUTOPOST: dry-run (default) or live. See docs/HANDOVER.md.
+# GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_URL. Variable IG_AUTOPOST: dry-run (default) or live. See HANDOVER.md (section 5).
 name: Instagram poster
 
 on:

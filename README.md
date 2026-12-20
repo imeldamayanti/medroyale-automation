@@ -33,4 +33,4 @@ Continuing this project needs Imelda's permission. Secrets live in GitHub Secret
 
 ## Status
 
-- See docs/HANDOVER.md → Current state and Next tasks.
+- See HANDOVER.md, section 5 → Current state and Next tasks.
